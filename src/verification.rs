@@ -245,19 +245,43 @@ fn the_interrupt_interval_is_the_exponent_the_specification_asks_for() {
     );
 }
 
-/// Falsification: replayable `falsifications/verification.every_event_decodes_from_the_bits_the_specification_gives.patch`
-/// **Every event TRB decodes to the variant its type names, each field from exactly its own
-/// bits**, for any four dwords the controller writes (xHCI 1.2 sections 6.4.2.1 to 6.4.2.3). The
-/// Transfer Event's pointer reassembles from dwords 0 and 1, its residual is the 24-bit length,
-/// its completion code is the top byte of dword 2, its endpoint is the five-bit Endpoint ID and its
-/// slot is the top byte of dword 3. A Host Controller Event's code is the top byte of dword 2.
-/// The cycle bit never changes what an event says.
-#[kani::proof]
-fn every_event_decodes_from_the_bits_the_specification_gives() {
-    let words: [u32; 4] = kani::any();
-    let event = Event::decode(TransferRequestBlock(words));
+/// **The bits an event type leaves reserved, with the cycle bit**, dword by dword (xHCI 1.2
+/// Tables 6-37 to 6-57), written from the tables rather than from the decoder. A type with no
+/// variant of its own reserves nothing the harness knows of, so only its cycle bit is listed.
+fn reserved_bits(kind: u8) -> [u32; 4] {
+    match kind {
+        transfer_request_block_type::TRANSFER_EVENT => [0, 0, 0, 0x00e0_03fb],
+        transfer_request_block_type::COMMAND_COMPLETION => [0xf, 0, 0, 0x3ff],
+        transfer_request_block_type::PORT_STATUS_CHANGE => {
+            [0x00ff_ffff, u32::MAX, 0x00ff_ffff, 0xffff_03ff]
+        }
+        transfer_request_block_type::BANDWIDTH_REQUEST => {
+            [u32::MAX, u32::MAX, 0x00ff_ffff, 0x00ff_03ff]
+        }
+        transfer_request_block_type::DOORBELL => [0xffff_ffe0, u32::MAX, 0x00ff_ffff, 0x3ff],
+        transfer_request_block_type::DEVICE_NOTIFICATION => [0xf, 0, 0x00ff_ffff, 0x00ff_03ff],
+        transfer_request_block_type::HOST_CONTROLLER_EVENT
+        | transfer_request_block_type::MICROFRAME_INDEX_WRAP => {
+            [u32::MAX, u32::MAX, 0x00ff_ffff, 0xffff_03ff]
+        }
+        _ => [0, 0, 0, 1],
+    }
+}
+
+/// The completion code is the top byte of dword 2 and the slot the top byte of dword 3, in every
+/// event type that has both.
+fn assert_code_and_slot(words: [u32; 4], code: CompletionCode, slot: Option<SlotId>) {
+    assert_eq!(code.get() as u32, words[2] >> 24);
+    assert_eq!(slot.map_or(0, SlotId::get) as u32, words[3] >> 24);
+}
+
+/// The fields of the three events that answer a TRB on a transfer or command ring: a Transfer
+/// Event with its Event Data bit clear or set, and a Command Completion Event. Each field comes
+/// from exactly its own bits.
+fn assert_transfer_ring_event(words: [u32; 4], event: Event) {
     let pointer = words[0] as u64 | (words[1] as u64) << 32;
     let kind = ((words[3] >> 10) & 0x3f) as u8;
+    let event_data_bit = words[3] & 1 << 2 != 0;
     match event {
         Event::Transfer {
             transfer_request_block,
@@ -267,45 +291,126 @@ fn every_event_decodes_from_the_bits_the_specification_gives() {
             endpoint,
         } => {
             assert_eq!(kind, transfer_request_block_type::TRANSFER_EVENT);
+            assert!(!event_data_bit);
             assert_eq!(transfer_request_block, pointer);
             assert_eq!(residual, words[2] & 0x00ff_ffff);
-            assert_eq!(code.get() as u32, words[2] >> 24);
+            assert_code_and_slot(words, code, slot);
             assert_eq!(
                 endpoint.map_or(0, DeviceContextIndex::get) as u32,
                 (words[3] >> 16) & 0x1f
             );
-            assert_eq!(slot.map_or(0, SlotId::get) as u32, words[3] >> 24);
+        }
+        Event::EventData {
+            data,
+            transferred,
+            code,
+            slot,
+            endpoint,
+        } => {
+            assert_eq!(kind, transfer_request_block_type::TRANSFER_EVENT);
+            assert!(event_data_bit);
+            assert_eq!(data, pointer);
+            assert_eq!(transferred, words[2] & 0x00ff_ffff);
+            assert_code_and_slot(words, code, slot);
+            assert_eq!(
+                endpoint.map_or(0, DeviceContextIndex::get) as u32,
+                (words[3] >> 16) & 0x1f
+            );
         }
         Event::Command {
             transfer_request_block,
+            parameter,
             code,
             slot,
+            virtual_function,
         } => {
             assert_eq!(kind, transfer_request_block_type::COMMAND_COMPLETION);
-            assert_eq!(transfer_request_block, pointer);
-            assert_eq!(code.get() as u32, words[2] >> 24);
-            assert_eq!(slot.map_or(0, SlotId::get) as u32, words[3] >> 24);
+            assert_eq!(transfer_request_block, pointer & !0xf);
+            assert_eq!(parameter, words[2] & 0x00ff_ffff);
+            assert_code_and_slot(words, code, slot);
+            assert_eq!(virtual_function as u32, (words[3] >> 16) & 0xff);
         }
-        Event::PortStatus { port } => {
+        _ => unreachable!("the harness passes only the three transfer ring events"),
+    }
+}
+
+/// Falsification: replayable `falsifications/verification.every_event_decodes_from_the_bits_the_specification_gives.patch`
+/// **Every event TRB decodes to the variant its type names, each field from exactly its own
+/// bits**, for any four dwords the controller writes (xHCI 1.2 sections 6.4.2.1 to 6.4.2.8). A
+/// Transfer Event is [`Event::Transfer`] when its Event Data bit (bit 2 of dword 3) is clear and
+/// [`Event::EventData`] when it is set; either way its pointer reassembles from dwords 0 and 1, its
+/// length is the low 24 bits of dword 2, its endpoint is the five-bit Endpoint ID and its slot is
+/// the top byte of dword 3. A Command Completion Event's pointer drops its four reserved low bits,
+/// its parameter is the low 24 bits of dword 2 and its virtual function is bits 16 to 23 of dword
+/// 3. Every completion code is the top byte of dword 2. The cycle bit and every bit the
+/// specification reserves in that type never change what an event says.
+#[kani::proof]
+fn every_event_decodes_from_the_bits_the_specification_gives() {
+    let words: [u32; 4] = kani::any();
+    let event = Event::decode(TransferRequestBlock(words));
+    let pointer = words[0] as u64 | (words[1] as u64) << 32;
+    let kind = ((words[3] >> 10) & 0x3f) as u8;
+    let code_bits = words[2] >> 24;
+    match event {
+        Event::Transfer { .. } | Event::EventData { .. } | Event::Command { .. } => {
+            assert_transfer_ring_event(words, event);
+        }
+        Event::PortStatus { port, code } => {
             assert_eq!(kind, transfer_request_block_type::PORT_STATUS_CHANGE);
             assert_eq!(port.map_or(0, PortNumber::get) as u32, words[0] >> 24);
+            assert_eq!(code.get() as u32, code_bits);
+        }
+        Event::BandwidthRequest { code, slot } => {
+            assert_eq!(kind, transfer_request_block_type::BANDWIDTH_REQUEST);
+            assert_code_and_slot(words, code, slot);
+        }
+        Event::Doorbell {
+            reason,
+            code,
+            slot,
+            virtual_function,
+        } => {
+            assert_eq!(kind, transfer_request_block_type::DOORBELL);
+            assert_eq!(reason as u32, words[0] & 0x1f);
+            assert_code_and_slot(words, code, slot);
+            assert_eq!(virtual_function as u32, (words[3] >> 16) & 0xff);
         }
         Event::HostController { code } => {
             assert_eq!(kind, transfer_request_block_type::HOST_CONTROLLER_EVENT);
-            assert_eq!(code.get() as u32, words[2] >> 24);
+            assert_eq!(code.get() as u32, code_bits);
+        }
+        Event::DeviceNotification {
+            notification_type,
+            data,
+            code,
+            slot,
+        } => {
+            assert_eq!(kind, transfer_request_block_type::DEVICE_NOTIFICATION);
+            assert_eq!(notification_type as u32, (words[0] >> 4) & 0xf);
+            assert_eq!(data, pointer >> 8);
+            assert_code_and_slot(words, code, slot);
+        }
+        Event::MicroframeIndexWrap { code } => {
+            assert_eq!(kind, transfer_request_block_type::MICROFRAME_INDEX_WRAP);
+            assert_eq!(code.get() as u32, code_bits);
         }
         Event::Other { kind: other } => {
             assert_eq!(other, kind);
             assert!(
-                kind != transfer_request_block_type::TRANSFER_EVENT
-                    && kind != transfer_request_block_type::COMMAND_COMPLETION
-                    && kind != transfer_request_block_type::PORT_STATUS_CHANGE
-                    && kind != transfer_request_block_type::HOST_CONTROLLER_EVENT
+                !(transfer_request_block_type::TRANSFER_EVENT
+                    ..=transfer_request_block_type::MICROFRAME_INDEX_WRAP)
+                    .contains(&kind)
             );
         }
     }
-    let mut flipped = words;
-    flipped[3] ^= 1;
+    let ignored = reserved_bits(kind);
+    let flips: [u32; 4] = kani::any();
+    let flipped = [
+        words[0] ^ (flips[0] & ignored[0]),
+        words[1] ^ (flips[1] & ignored[1]),
+        words[2] ^ (flips[2] & ignored[2]),
+        words[3] ^ (flips[3] & ignored[3]),
+    ];
     assert_eq!(Event::decode(TransferRequestBlock(flipped)), event);
 }
 
