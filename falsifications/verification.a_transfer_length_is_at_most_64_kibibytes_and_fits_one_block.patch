@@ -1,18 +1,18 @@
 Falsifies `extensible_host_controller_interface::verification::a_transfer_length_is_at_most_64_kibibytes_and_fits_one_block`.
 
-The defect: `TransferLength::new` accepts every value the 17-bit TRB Transfer Length field can hold, up to 131,071, not the 65,536 one TRB may carry, so a builder writes a TRB whose buffer crosses a 64 KiB boundary.
+The defect: `TransferByteCount::new` accepts every value the 17-bit TRB Transfer Length field can hold, up to 131,071, not the 65,536 one TRB may carry, so a builder writes a TRB whose buffer crosses a 64 KiB boundary.
 
 Expected to fail: the harness's check that a length `new` accepts is at most 65,536.
 
 diff --git a/src/transfer_request_block.rs b/src/transfer_request_block.rs
 --- a/src/transfer_request_block.rs
 +++ b/src/transfer_request_block.rs
-@@ -408,7 +408,7 @@ pub struct TransferLength(u32);
- impl TransferLength {
+@@ -411,7 +411,7 @@ pub struct TransferByteCount(u32);
+ impl TransferByteCount {
      /// The length `bytes`, or `None` above 65,536.
-     pub const fn new(bytes: u32) -> Option<TransferLength> {
+     pub const fn new(bytes: u32) -> Option<TransferByteCount> {
 -        if bytes > 0x1_0000 {
 +        if bytes > 0x1_ffff {
              None
          } else {
-             Some(TransferLength(bytes))
+             Some(TransferByteCount(bytes))

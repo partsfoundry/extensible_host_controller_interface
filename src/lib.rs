@@ -95,7 +95,8 @@ pub use event::Event;
 pub use identity::{DeviceContextIndex, PortNumber, PortSpeed, SlotId};
 pub use ring::{EventRing, ProducerRing, TransferRequestBlockPlacement};
 pub use transfer_request_block::{
-    Direction, TransferLength, TransferRequestBlock, TransferType, fits_one_transfer_request_block,
+    Direction, TransferByteCount, TransferRequestBlock, TransferType,
+    fits_one_transfer_request_block,
 };
 
 #[cfg(kani)]

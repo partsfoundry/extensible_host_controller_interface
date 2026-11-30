@@ -10,8 +10,8 @@ fn slot_id(n: u8) -> SlotId {
 }
 
 /// A transfer length of `bytes`, for a test that knows `bytes` is at most 65,536.
-fn length(bytes: u32) -> TransferLength {
-    TransferLength::new(bytes).unwrap()
+fn length(bytes: u32) -> TransferByteCount {
+    TransferByteCount::new(bytes).unwrap()
 }
 
 /// Device context index `n`, for a test that knows `n` is 1 to 31.
@@ -39,7 +39,7 @@ fn events_decode_by_type() {
         Event::decode(t),
         Event::Transfer {
             transfer_request_block: 0x7000,
-            residual: 2,
+            residual_bytes: 2,
             code: CompletionCode::SHORT_PACKET,
             slot: Some(slot_id(1)),
             endpoint: Some(index(3))
@@ -95,7 +95,7 @@ fn transfer_ring_events_decode_their_fields_and_ignore_their_reserved_bits() {
         ),
         Event::Transfer {
             transfer_request_block: 0x9_1234_5670,
-            residual: 0x10,
+            residual_bytes: 0x10,
             code: CompletionCode::SHORT_PACKET,
             slot: Some(slot_id(5)),
             endpoint: Some(index(3))
@@ -115,7 +115,7 @@ fn transfer_ring_events_decode_their_fields_and_ignore_their_reserved_bits() {
         ),
         Event::EventData {
             data: 0xfeed_f00d_dead_beef,
-            transferred: 0x00ab_cdef,
+            transferred_bytes: 0x00ab_cdef,
             code: CompletionCode::SUCCESS,
             slot: Some(slot_id(7)),
             endpoint: Some(index(31))
@@ -564,18 +564,21 @@ fn a_buffer_fits_one_transfer_request_block_until_it_crosses_64_kibibytes() {
 /// most one TRB carries, and 65,537 is refused.
 #[test]
 fn a_transfer_length_refuses_past_64_kibibytes() {
-    assert_eq!(TransferLength::new(0).map(TransferLength::get), Some(0));
     assert_eq!(
-        TransferLength::new(65_535).map(TransferLength::get),
+        TransferByteCount::new(0).map(TransferByteCount::get),
+        Some(0)
+    );
+    assert_eq!(
+        TransferByteCount::new(65_535).map(TransferByteCount::get),
         Some(65_535)
     );
     assert_eq!(
-        TransferLength::new(65_536).map(TransferLength::get),
+        TransferByteCount::new(65_536).map(TransferByteCount::get),
         Some(65_536)
     );
-    assert_eq!(TransferLength::new(65_537), None);
-    assert_eq!(TransferLength::new(0x1_ffff), None);
-    assert_eq!(TransferLength::new(u32::MAX), None);
+    assert_eq!(TransferByteCount::new(65_537), None);
+    assert_eq!(TransferByteCount::new(0x1_ffff), None);
+    assert_eq!(TransferByteCount::new(u32::MAX), None);
 }
 
 /// **A whole 64 KiB TRB at a 64 KiB-aligned buffer works end to end**: it fits one TRB, and both
