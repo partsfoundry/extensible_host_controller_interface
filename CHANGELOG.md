@@ -13,8 +13,8 @@ Every name below that is new is provisional until the first release.
   completion code and slot) and `MicroframeIndexWrap` (completion code). `Other` holds only the
   reserved and vendor-defined types and the type codes that name no event.
 - A Transfer Event whose Event Data bit is set decodes as the new `Event::EventData`, whose `data`
-  is the caller's Event Data value and whose `transferred` counts the bytes transferred. Before,
-  it decoded as `Transfer`, with that value where a transfer request block (TRB) address
+  is the caller's Event Data value and whose `transferred_bytes` counts the bytes transferred.
+  Before, it decoded as `Transfer`, with that value where a transfer request block (TRB) address
   belongs; `Transfer` now always carries a TRB address.
 - `Event::Command` carries the Command Completion Parameter (`parameter`) and the virtual function
   (`virtual_function`), and its TRB address drops the four low bits the specification reserves.
@@ -29,6 +29,9 @@ Every name below that is new is provisional until the first release.
   `fits_one_transfer_request_block` take it in place of a `u16`, and the builders stay infallible.
 - `TransferRequestBlock::from_dwords` and `TransferRequestBlock::dwords` are now
   `from_double_words` and `double_words`, ratified 2026-11-30.
+- `Event::EventData` field `transferred` and `Event::Transfer` field `residual` are now
+  `transferred_bytes` and `residual_bytes`, and the other event names are ratified as built,
+  2026-11-30.
 
 ## 0.1.0-pre.5
 

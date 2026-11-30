@@ -292,7 +292,7 @@ fn assert_transfer_ring_event(words: [u32; 4], event: Event) {
     match event {
         Event::Transfer {
             transfer_request_block,
-            residual,
+            residual_bytes,
             code,
             slot,
             endpoint,
@@ -300,7 +300,7 @@ fn assert_transfer_ring_event(words: [u32; 4], event: Event) {
             assert_eq!(kind, transfer_request_block_type::TRANSFER_EVENT);
             assert!(!event_data_bit);
             assert_eq!(transfer_request_block, pointer);
-            assert_eq!(residual, words[2] & 0x00ff_ffff);
+            assert_eq!(residual_bytes, words[2] & 0x00ff_ffff);
             assert_code_and_slot(words, code, slot);
             assert_eq!(
                 endpoint.map_or(0, DeviceContextIndex::get) as u32,
@@ -309,7 +309,7 @@ fn assert_transfer_ring_event(words: [u32; 4], event: Event) {
         }
         Event::EventData {
             data,
-            transferred,
+            transferred_bytes,
             code,
             slot,
             endpoint,
@@ -317,7 +317,7 @@ fn assert_transfer_ring_event(words: [u32; 4], event: Event) {
             assert_eq!(kind, transfer_request_block_type::TRANSFER_EVENT);
             assert!(event_data_bit);
             assert_eq!(data, pointer);
-            assert_eq!(transferred, words[2] & 0x00ff_ffff);
+            assert_eq!(transferred_bytes, words[2] & 0x00ff_ffff);
             assert_code_and_slot(words, code, slot);
             assert_eq!(
                 endpoint.map_or(0, DeviceContextIndex::get) as u32,

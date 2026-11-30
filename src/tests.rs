@@ -39,7 +39,7 @@ fn events_decode_by_type() {
         Event::decode(t),
         Event::Transfer {
             transfer_request_block: 0x7000,
-            residual: 2,
+            residual_bytes: 2,
             code: CompletionCode::SHORT_PACKET,
             slot: Some(slot_id(1)),
             endpoint: Some(index(3))
@@ -95,7 +95,7 @@ fn transfer_ring_events_decode_their_fields_and_ignore_their_reserved_bits() {
         ),
         Event::Transfer {
             transfer_request_block: 0x9_1234_5670,
-            residual: 0x10,
+            residual_bytes: 0x10,
             code: CompletionCode::SHORT_PACKET,
             slot: Some(slot_id(5)),
             endpoint: Some(index(3))
@@ -115,7 +115,7 @@ fn transfer_ring_events_decode_their_fields_and_ignore_their_reserved_bits() {
         ),
         Event::EventData {
             data: 0xfeed_f00d_dead_beef,
-            transferred: 0x00ab_cdef,
+            transferred_bytes: 0x00ab_cdef,
             code: CompletionCode::SUCCESS,
             slot: Some(slot_id(7)),
             endpoint: Some(index(31))
