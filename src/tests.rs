@@ -580,7 +580,8 @@ fn a_transfer_length_refuses_past_64_kibibytes() {
 
 /// **A whole 64 KiB TRB at a 64 KiB-aligned buffer works end to end**: it fits one TRB, and both
 /// builders put `0x1_0000` in the 17-bit TRB Transfer Length field (bits 16:0 of dword 2), with the
-/// TD Size and Interrupter Target above it still 0 (xHCI 1.2 sections 6.4.1.1 and 6.4.1.2.2).
+/// Transfer Descriptor (TD) Size and Interrupter Target above it still 0 (xHCI 1.2 sections 6.4.1.1
+/// and 6.4.1.2.2).
 #[test]
 fn a_whole_64_kibibyte_transfer_request_block_fits_and_encodes() {
     let whole = length(65_536);

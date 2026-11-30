@@ -515,7 +515,8 @@ fn every_command_trb_puts_its_slot_endpoint_and_pointer_in_their_fields() {
 /// past it, and a buffer fits one TRB exactly when it crosses no 64 KiB boundary** (xHCI 1.2
 /// sections 6.4.1 and 6.4.1.1). [`TransferLength::new`] accepts every `u32` up to 65,536 and gives
 /// it back, and refuses every one above. The Data Stage and Normal builders put the length in bits
-/// 16:0 of dword 2, so the TD Size and Interrupter Target fields above it stay 0. The 64 KiB check
+/// 16:0 of dword 2, so the Transfer Descriptor (TD) Size and Interrupter Target fields above it
+/// stay 0. The 64 KiB check
 /// agrees with the buffer's first and last byte lying in the same 64 KiB block, for every address,
 /// the last block of the address space included.
 #[kani::proof]
