@@ -30,8 +30,8 @@ Every name below that is new is provisional until the first release.
 - `TransferRequestBlock::from_dwords` and `TransferRequestBlock::dwords` are now
   `from_double_words` and `double_words`, ratified 2026-11-30.
 - `Event::EventData` field `transferred` and `Event::Transfer` field `residual` are now
-  `transferred_bytes` and `residual_bytes`, and the other event names are ratified as built,
-  2026-11-30.
+  `transferred_bytes` and `residual_bytes`. The maintainer ratified the other
+  event names as built on 2026-11-30.
 
 ## 0.1.0-pre.5
 
