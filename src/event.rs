@@ -181,7 +181,7 @@ impl Event {
     /// };
     ///
     /// // A Command Completion Event (type 33): the command at 0x1000 succeeded, for slot 1.
-    /// let written = TransferRequestBlock::from_dwords([0x1000, 0, 1 << 24, 1 << 24 | 33 << 10 | 1]);
+    /// let written = TransferRequestBlock::from_double_words([0x1000, 0, 1 << 24, 1 << 24 | 33 << 10 | 1]);
     /// match Event::decode(written) {
     ///     Event::Command { transfer_request_block, code, slot, .. } => {
     ///         assert_eq!(transfer_request_block, 0x1000);

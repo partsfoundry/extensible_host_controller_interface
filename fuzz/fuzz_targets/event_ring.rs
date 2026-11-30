@@ -100,7 +100,7 @@ fn check_transfer_ring_event(words: [u32; 4], event: Event) {
 
 /// Hold one decoded event to the TRB it came from.
 fn check_event(transfer_request_block: TransferRequestBlock) {
-    let words = transfer_request_block.dwords();
+    let words = transfer_request_block.double_words();
     let event = Event::decode(transfer_request_block);
     assert_eq!(event, Event::decode(transfer_request_block));
     let pointer = u64::from(words[0]) | u64::from(words[1]) << 32;
@@ -179,7 +179,7 @@ fuzz_target!(|data: &[u8]| {
     assert_eq!(table_entry[2], u32::from(entries));
 
     // The segment as memory: zeroed, so nothing reads as written until the controller writes it.
-    let mut segment = vec![TransferRequestBlock::from_dwords([0; 4]); usize::from(entries)];
+    let mut segment = vec![TransferRequestBlock::from_double_words([0; 4]); usize::from(entries)];
     let mut write_index = 0usize;
     for chunk in writes.as_chunks::<16>().0 {
         segment[write_index] = TransferRequestBlock::from_le_bytes(*chunk);
