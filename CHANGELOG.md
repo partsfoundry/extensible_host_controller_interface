@@ -23,15 +23,15 @@ Every name below that is new is provisional until the first release.
   `DOORBELL`, `DEVICE_NOTIFICATION` and `MICROFRAME_INDEX_WRAP`.
 - The event proof covers every event type, and holds that no bit the specification reserves in a
   type changes what the event says.
-- A TRB's transfer length is `TransferLength`, which holds 0 to 65,536 bytes and refuses more, with
-  `new` and `get`. One TRB may carry 65,536 bytes (xHCI 1.2 section 6.4.1.1), which a `u16` could
-  not hold. `TransferRequestBlock::data`, `TransferRequestBlock::normal` and
+- A TRB's transfer length is `TransferByteCount`, which holds 0 to 65,536 bytes and refuses more,
+  with `new` and `get`. One TRB may carry 65,536 bytes (xHCI 1.2 section 6.4.1.1), which a `u16`
+  could not hold. `TransferRequestBlock::data`, `TransferRequestBlock::normal` and
   `fits_one_transfer_request_block` take it in place of a `u16`, and the builders stay infallible.
 - `TransferRequestBlock::from_dwords` and `TransferRequestBlock::dwords` are now
   `from_double_words` and `double_words`, ratified 2026-11-30.
 - `Event::EventData` field `transferred` and `Event::Transfer` field `residual` are now
-  `transferred_bytes` and `residual_bytes`. The maintainer ratified the other
-  event names as built on 2026-11-30.
+  `transferred_bytes` and `residual_bytes`, and `TransferLength` is now `TransferByteCount`.
+  The maintainer ratified the other event names as built on 2026-11-30.
 
 ## 0.1.0-pre.5
 

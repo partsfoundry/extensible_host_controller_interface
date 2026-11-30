@@ -8,9 +8,9 @@ fn any_of<T>(make: fn(u8) -> Option<T>) -> T {
     made.unwrap()
 }
 
-/// Any length [`TransferLength::new`] accepts: a `u32` Kani chooses, kept to 0 to 65,536.
-fn any_transfer_length() -> TransferLength {
-    let made = TransferLength::new(kani::any());
+/// Any length [`TransferByteCount::new`] accepts: a `u32` Kani chooses, kept to 0 to 65,536.
+fn any_transfer_length() -> TransferByteCount {
+    let made = TransferByteCount::new(kani::any());
     kani::assume(made.is_some());
     made.unwrap()
 }
@@ -513,7 +513,7 @@ fn every_command_trb_puts_its_slot_endpoint_and_pointer_in_their_fields() {
 /// Falsification: replayable `falsifications/verification.a_transfer_length_is_at_most_64_kibibytes_and_fits_one_block.patch`
 /// **A transfer length is 0 to 65,536, it fills the 17-bit TRB Transfer Length field and nothing
 /// past it, and a buffer fits one TRB exactly when it crosses no 64 KiB boundary** (xHCI 1.2
-/// sections 6.4.1 and 6.4.1.1). [`TransferLength::new`] accepts every `u32` up to 65,536 and gives
+/// sections 6.4.1 and 6.4.1.1). [`TransferByteCount::new`] accepts every `u32` up to 65,536 and gives
 /// it back, and refuses every one above. The Data Stage and Normal builders put the length in bits
 /// 16:0 of dword 2, so the Transfer Descriptor (TD) Size and Interrupter Target fields above it
 /// stay 0. The 64 KiB check
@@ -522,7 +522,7 @@ fn every_command_trb_puts_its_slot_endpoint_and_pointer_in_their_fields() {
 #[kani::proof]
 fn a_transfer_length_is_at_most_64_kibibytes_and_fits_one_block() {
     let bytes: u32 = kani::any();
-    match TransferLength::new(bytes) {
+    match TransferByteCount::new(bytes) {
         Some(len) => {
             assert!(bytes <= 0x1_0000);
             assert_eq!(len.get(), bytes);
@@ -664,7 +664,7 @@ fn a_producer_and_a_consumer_agree_across_the_wrap() {
             produced += 1;
             let p = ring.enqueue(TransferRequestBlock::normal(
                 u64::from(produced),
-                TransferLength::new(8).unwrap(),
+                TransferByteCount::new(8).unwrap(),
             ));
             memory[p.index as usize] = p.transfer_request_block;
             if let Some((at, link)) = p.link {
