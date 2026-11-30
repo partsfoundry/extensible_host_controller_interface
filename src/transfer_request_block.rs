@@ -5,10 +5,10 @@
 use super::*;
 
 /// **One TRB**: four dwords, the cycle bit in bit 0 of the last. The controller reads each dword
-/// little-endian; [`TransferRequestBlock::dwords`] gives them in the host's order.
+/// little-endian; [`TransferRequestBlock::double_words`] gives them in the host's order.
 ///
 /// The dwords are private, so the builders below are the way to make one. A TRB the controller
-/// wrote, such as an event, comes in through [`TransferRequestBlock::from_dwords`].
+/// wrote, such as an event, comes in through [`TransferRequestBlock::from_double_words`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct TransferRequestBlock(pub(crate) [u32; 4]);
 
@@ -119,16 +119,18 @@ impl TransferRequestBlock {
     /// ```
     /// use extensible_host_controller_interface::TransferRequestBlock;
     ///
-    /// let t = TransferRequestBlock::from_dwords([0x1000, 0, 0, 1]);
-    /// assert_eq!((t.dwords(), t.is_cycle()), ([0x1000, 0, 0, 1], true));
+    /// let t = TransferRequestBlock::from_double_words([0x1000, 0, 0, 1]);
+    /// assert_eq!((t.double_words(), t.is_cycle()), ([0x1000, 0, 0, 1], true));
     /// ```
-    pub const fn from_dwords(dwords: [u32; 4]) -> TransferRequestBlock {
-        TransferRequestBlock(dwords)
+    #[doc(alias = "Dword")]
+    pub const fn from_double_words(double_words: [u32; 4]) -> TransferRequestBlock {
+        TransferRequestBlock(double_words)
     }
 
     /// **The four dwords**, in the host's order, for the caller to write to memory: dwords 0 to 2
     /// first, then dword 3, which holds the cycle bit.
-    pub const fn dwords(&self) -> [u32; 4] {
+    #[doc(alias = "Dword")]
+    pub const fn double_words(&self) -> [u32; 4] {
         self.0
     }
 
@@ -398,7 +400,7 @@ impl TransferRequestBlock {
 /// use extensible_host_controller_interface::{TransferLength, TransferRequestBlock};
 ///
 /// let whole = TransferLength::new(65_536).unwrap();
-/// assert_eq!(TransferRequestBlock::normal(0x2_0000, whole).dwords()[2], 0x1_0000);
+/// assert_eq!(TransferRequestBlock::normal(0x2_0000, whole).double_words()[2], 0x1_0000);
 /// assert_eq!(TransferLength::new(65_537), None);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

@@ -33,14 +33,14 @@ pub struct SupportedProtocol {
 
 impl SupportedProtocol {
     /// Decode the capability's dwords at offsets 0x00, 0x04 and 0x08.
-    pub const fn decode(dwords: [u32; 3]) -> SupportedProtocol {
+    pub const fn decode(double_words: [u32; 3]) -> SupportedProtocol {
         SupportedProtocol {
-            major_revision: (dwords[0] >> 24) as u8,
-            minor_revision: (dwords[0] >> 16) as u8,
-            name: dwords[1].to_le_bytes(),
-            first_port_number: PortNumber::new(dwords[2] as u8),
-            port_count: (dwords[2] >> 8) as u8,
-            speed_id_count: (dwords[2] >> 28) as u8,
+            major_revision: (double_words[0] >> 24) as u8,
+            minor_revision: (double_words[0] >> 16) as u8,
+            name: double_words[1].to_le_bytes(),
+            first_port_number: PortNumber::new(double_words[2] as u8),
+            port_count: (double_words[2] >> 8) as u8,
+            speed_id_count: (double_words[2] >> 28) as u8,
         }
     }
 

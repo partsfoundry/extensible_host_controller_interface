@@ -591,9 +591,9 @@ fn a_whole_64_kibibyte_transfer_request_block_fits_and_encodes() {
         TransferRequestBlock::normal(buffer, whole),
         TransferRequestBlock::data(buffer, whole, Direction::In),
     ] {
-        assert_eq!(built.dwords()[..3], [0x3_0000, 0, 0x1_0000]);
-        assert_eq!(built.dwords()[2] & 0x1_ffff, 0x1_0000);
-        assert_eq!(built.dwords()[2] >> 17, 0);
+        assert_eq!(built.double_words()[..3], [0x3_0000, 0, 0x1_0000]);
+        assert_eq!(built.double_words()[2] & 0x1_ffff, 0x1_0000);
+        assert_eq!(built.double_words()[2] >> 17, 0);
     }
 }
 
@@ -833,11 +833,16 @@ fn complete_counts_by_entry_index_across_the_wrap() {
 /// A TRB's dwords come back as they went in, and the Interrupt On Completion question reads bit 5
 /// of dword 3 alone.
 #[test]
-fn a_transfer_request_block_round_trips_its_dwords() {
+fn a_transfer_request_block_round_trips_its_double_words() {
     let words = [0x1234_5678, 0x9abc_def0, 0x0fed_cba9, 0x8765_4321];
-    assert_eq!(TransferRequestBlock::from_dwords(words).dwords(), words);
-    assert!(TransferRequestBlock::from_dwords([0, 0, 0, 1 << 5]).interrupt_on_completion());
-    assert!(!TransferRequestBlock::from_dwords([!0, !0, !0, !(1 << 5)]).interrupt_on_completion());
+    assert_eq!(
+        TransferRequestBlock::from_double_words(words).double_words(),
+        words
+    );
+    assert!(TransferRequestBlock::from_double_words([0, 0, 0, 1 << 5]).interrupt_on_completion());
+    assert!(
+        !TransferRequestBlock::from_double_words([!0, !0, !0, !(1 << 5)]).interrupt_on_completion()
+    );
     assert!(TransferRequestBlock::status(Direction::In).interrupt_on_completion());
     assert!(!TransferRequestBlock::setup(0, TransferType::NoDataStage).interrupt_on_completion());
 }
@@ -845,7 +850,12 @@ fn a_transfer_request_block_round_trips_its_dwords() {
 /// The byte form puts each dword's least significant byte first, and reads back to the same TRB.
 #[test]
 fn a_transfer_request_block_has_a_little_endian_byte_form() {
-    let t = TransferRequestBlock::from_dwords([0x0403_0201, 0x0807_0605, 0x0c0b_0a09, 0x100f_0e0d]);
+    let t = TransferRequestBlock::from_double_words([
+        0x0403_0201,
+        0x0807_0605,
+        0x0c0b_0a09,
+        0x100f_0e0d,
+    ]);
     let bytes = t.to_le_bytes();
     assert_eq!(bytes, core::array::from_fn(|i| i as u8 + 1));
     assert_eq!(TransferRequestBlock::from_le_bytes(bytes), t);

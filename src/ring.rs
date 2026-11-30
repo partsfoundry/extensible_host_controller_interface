@@ -203,9 +203,9 @@ impl ProducerRing {
 ///
 /// let mut events = EventRing::new(0x3000, 16);
 /// // A zeroed entry has cycle 0, so it is not yet an event.
-/// assert!(!events.is_ready(&TransferRequestBlock::from_dwords([0; 4])));
+/// assert!(!events.is_ready(&TransferRequestBlock::from_double_words([0; 4])));
 /// // The controller writes a Port Status Change Event (type 34) for port 1 with cycle 1.
-/// let written = TransferRequestBlock::from_dwords([1 << 24, 0, 1 << 24, 34 << 10 | 1]);
+/// let written = TransferRequestBlock::from_double_words([1 << 24, 0, 1 << 24, 34 << 10 | 1]);
 /// assert!(events.is_ready(&written));
 /// // Handle it, then advance and write the dequeue pointer to ERDP.
 /// events.advance();
