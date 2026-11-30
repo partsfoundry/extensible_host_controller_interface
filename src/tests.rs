@@ -351,6 +351,47 @@ fn an_event_ring_of_15_is_refused() {
     EventRing::new(0x2000, 15);
 }
 
+/// **`try_new` refuses the sizes `new` panics on, naming the size and the range, and makes the
+/// ring `new` makes at each end of the range.**
+#[test]
+fn try_new_refuses_what_new_panics_on() {
+    use std::string::ToString;
+    for (entries, made) in [(2, false), (3, true), (4096, true), (4097, false)] {
+        let ring = ProducerRing::try_new(0x1000, entries);
+        if made {
+            assert_eq!(ring, Ok(ProducerRing::new(0x1000, entries)));
+        } else {
+            assert_eq!(
+                ring,
+                Err(NewRingError::EntriesOutOfRange {
+                    entries,
+                    minimum: 3,
+                    maximum: 4096
+                })
+            );
+        }
+    }
+    for (entries, made) in [(15, false), (16, true), (4096, true), (4097, false)] {
+        let ring = EventRing::try_new(0x2000, entries);
+        if made {
+            assert_eq!(ring, Ok(EventRing::new(0x2000, entries)));
+        } else {
+            assert_eq!(
+                ring,
+                Err(NewRingError::EntriesOutOfRange {
+                    entries,
+                    minimum: 16,
+                    maximum: 4096
+                })
+            );
+        }
+    }
+    assert_eq!(
+        ProducerRing::try_new(0, 2).unwrap_err().to_string(),
+        "2 entries is outside the ring's range of 3 to 4096"
+    );
+}
+
 /// **An event ring segment over 4096 entries is refused** (xHCI 1.2 Table 6-95).
 #[test]
 #[should_panic(expected = "an event ring segment holds 16 to 4096 entries")]
@@ -516,7 +557,7 @@ fn try_enqueue_refuses_at_capacity_until_a_completion_frees_an_entry() {
         .unwrap();
     assert_eq!((a.index, b.index), (0, 1));
     assert_eq!(ring.try_enqueue(TransferRequestBlock::enable_slot()), None);
-    assert!(ring.complete(ring.entry_physical_address(a.index)));
+    assert_eq!(ring.complete(ring.entry_physical_address(a.index)), Ok(()));
     let c = ring
         .try_enqueue(TransferRequestBlock::enable_slot())
         .unwrap();
@@ -524,7 +565,7 @@ fn try_enqueue_refuses_at_capacity_until_a_completion_frees_an_entry() {
     assert!(c.link.is_some());
     assert_eq!(ring.try_enqueue(TransferRequestBlock::enable_slot()), None);
     // One event for the newest TRB frees both before it.
-    assert!(ring.complete(ring.entry_physical_address(c.index)));
+    assert_eq!(ring.complete(ring.entry_physical_address(c.index)), Ok(()));
     let d = ring
         .try_enqueue(TransferRequestBlock::enable_slot())
         .unwrap();
@@ -536,29 +577,70 @@ fn try_enqueue_refuses_at_capacity_until_a_completion_frees_an_entry() {
     assert_eq!(ring.try_enqueue(TransferRequestBlock::enable_slot()), None);
 }
 
-/// **`complete` refuses an address that is not an outstanding TRB of the ring**, and changes
-/// nothing: one below the ring, one not on a 16-byte boundary, the link entry, one past the
-/// ring, and one already reported.
+/// **`complete` refuses an address that is no TRB entry of the ring as foreign**, and changes
+/// nothing: one below the ring, one not on a 16-byte boundary, the link entry, and one past the
+/// ring.
 #[test]
-fn complete_refuses_what_is_not_outstanding() {
+fn complete_refuses_a_foreign_address() {
+    let mut ring = ProducerRing::new(0x1000, 4);
+    for _ in 0..2 {
+        assert!(
+            ring.try_enqueue(TransferRequestBlock::enable_slot())
+                .is_some()
+        );
+    }
+    let before = ring;
+    for physical_address in [0xff0, 0x1008, 0x1030, 0x1040, u64::MAX] {
+        assert_eq!(
+            ring.complete(physical_address),
+            Err(CompleteError::Foreign),
+            "{physical_address:#x}"
+        );
+        assert_eq!(ring, before);
+    }
+}
+
+/// **`complete` refuses an entry of the ring that holds no outstanding TRB as stale**, and
+/// changes nothing: an entry with none placed yet, and one already reported.
+#[test]
+fn complete_refuses_a_stale_address() {
     let mut ring = ProducerRing::new(0x1000, 4);
     let a = ring
         .try_enqueue(TransferRequestBlock::enable_slot())
         .unwrap();
+    let before = ring;
+    assert_eq!(ring.complete(0x1020), Err(CompleteError::Stale));
+    assert_eq!(ring, before);
     assert!(
         ring.try_enqueue(TransferRequestBlock::enable_slot())
             .is_some()
     );
+    assert_eq!(ring.complete(ring.entry_physical_address(a.index)), Ok(()));
     let before = ring;
-    for physical_address in [0xff0, 0x1008, 0x1030, 0x1040, 0x1020] {
-        assert!(!ring.complete(physical_address), "{physical_address:#x}");
-        assert_eq!(ring, before);
-    }
-    assert!(ring.complete(ring.entry_physical_address(a.index)));
-    assert!(!ring.complete(ring.entry_physical_address(a.index)));
-    assert!(ring.complete(0x1010));
-    assert!(!ring.complete(0x1010));
-    assert!(!ring.complete(0x1000));
+    assert_eq!(
+        ring.complete(ring.entry_physical_address(a.index)),
+        Err(CompleteError::Stale)
+    );
+    assert_eq!(ring, before);
+    assert_eq!(ring.complete(0x1010), Ok(()));
+    assert_eq!(ring.complete(0x1010), Err(CompleteError::Stale));
+    assert_eq!(ring.complete(0x1000), Err(CompleteError::Stale));
+}
+
+/// **Each refusal of `complete` reads as its cause**, in lower case with no closing period.
+#[test]
+fn a_complete_refusal_says_its_cause() {
+    use std::string::ToString;
+    assert_eq!(
+        CompleteError::Stale.to_string(),
+        "the address holds no outstanding transfer request block"
+    );
+    assert_eq!(
+        CompleteError::Foreign.to_string(),
+        "the address is not a transfer request block of this ring"
+    );
+    let error: &dyn core::error::Error = &CompleteError::Foreign;
+    assert!(error.source().is_none());
 }
 
 /// **`complete` refuses the link entry once the ring has wrapped, and frees exactly the TRBs up
@@ -575,7 +657,7 @@ fn complete_counts_by_entry_index_across_the_wrap() {
                 .is_some()
         );
     }
-    assert!(ring.complete(0x1010));
+    assert_eq!(ring.complete(0x1010), Ok(()));
     assert!(
         ring.try_enqueue(TransferRequestBlock::enable_slot())
             .is_some()
@@ -585,7 +667,7 @@ fn complete_counts_by_entry_index_across_the_wrap() {
             .is_some()
     );
     let before = ring;
-    assert!(!ring.complete(0x1030));
+    assert_eq!(ring.complete(0x1030), Err(CompleteError::Foreign));
     assert_eq!(ring, before);
 
     let mut ring = ProducerRing::new(0x1000, 8);
@@ -595,7 +677,7 @@ fn complete_counts_by_entry_index_across_the_wrap() {
                 .is_some()
         );
     }
-    assert!(ring.complete(0x1010));
+    assert_eq!(ring.complete(0x1010), Ok(()));
     for _ in 0..5 {
         assert!(
             ring.try_enqueue(TransferRequestBlock::enable_slot())

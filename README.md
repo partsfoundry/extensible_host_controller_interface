@@ -32,7 +32,7 @@ let mut ring = ProducerRing::new(0x1000, 4);
 let a = ring.try_enqueue(TransferRequestBlock::enable_slot()).unwrap();
 assert_eq!((a.index, a.transfer_request_block.is_cycle(), a.link), (0, true, None));
 // When the Command Completion Event names that TRB, report it, which frees its entry.
-assert!(ring.complete(0x1000));
+ring.complete(0x1000).unwrap();
 ```
 
 The caller writes each placed TRB (and the link, when `link` is `Some`) to DMA memory at
@@ -49,7 +49,7 @@ boot-keyboard driver. Run it with `cargo run --example boot_keyboard_layout`.
 
 ## What is proven
 
-Thirteen [Kani](https://github.com/model-checking/kani) harnesses, in `src/verification.rs`:
+Fourteen [Kani](https://github.com/model-checking/kani) harnesses, in `src/verification.rs`:
 
 - `a_producer_ring_stays_in_bounds`: from every reachable state, a producer ring never places a TRB
   on its link slot or past its end, and places the link exactly on the last slot.
@@ -60,7 +60,8 @@ Thirteen [Kani](https://github.com/model-checking/kani) harnesses, in `src/verif
 - `the_capability_walk_ends_and_stays_inside_the_limit`: for any start, limit and id, and any dword
   the controller returns at each read, `find_extended` makes at most 64 reads. Each read is at a nonzero
   offset whose whole dword is inside `limit` and past the previous read. The result is only an offset
-  it read whose id matched.
+  it read whose id matched. A refusal outside the limit names an offset whose dword does not end
+  inside it, and a refusal for its hops comes after exactly 64 reads.
 - `a_device_context_index_is_one_to_thirty_one_and_distinct`: for every endpoint address, the device
   context index is from 1 to 31, endpoint 0 is index 1 in both directions, two different endpoints
   never share an index. The offsets of every index lie inside a 32- or 64-byte-per-context
@@ -92,6 +93,10 @@ Thirteen [Kani](https://github.com/model-checking/kani) harnesses, in `src/verif
 - `a_producer_and_a_consumer_agree_across_the_wrap`: a modeled controller follows the cycle bits
   and the link of a ring of 3 to 5 entries, through any ten steps within the ring's capacity. It
   sees a TRB exactly when one is outstanding, in the order the producer placed them.
+- `complete_tells_a_stale_address_from_a_foreign_one`: from every reachable state of every ring
+  size, `ProducerRing::complete` refuses an address as foreign exactly when it is no TRB entry of
+  the ring, and as stale exactly when it is an entry with no outstanding TRB. A refusal changes
+  nothing, and an accepted report leaves outstanding only the TRBs after the one it names.
 
 Install Kani and run them as "Building and testing" below describes.
 
@@ -105,7 +110,9 @@ To produce a TRB on a command or transfer ring:
 
 1. Report each completion event's TRB pointer to `ring.complete`. The ring counts the TRBs
    outstanding (placed, with no completion event yet) from those reports, and
-   `ring.try_enqueue` refuses once `ring.capacity()` of them are.
+   `ring.try_enqueue` refuses once `ring.capacity()` of them are. `complete` refuses with
+   `CompleteError::Stale` an event for a TRB already reported, and with `CompleteError::Foreign`
+   an address that is no TRB of the ring.
 2. Call `ring.try_enqueue`, then write dwords 0 to 2 of the placed TRB at
    `ring.entry_physical_address(index)` with volatile writes.
 3. Issue a write barrier, then write dword 3, which holds the cycle bit. Until that bit matches,
@@ -148,7 +155,7 @@ cargo kani setup
 
 CI uses version 0.68.0, and another version may verify differently.
 
-Then `cargo kani`, from the crate's directory, runs all thirteen harnesses. On an x86_64 Linux
+Then `cargo kani`, from the crate's directory, runs all fourteen harnesses. On an x86_64 Linux
 desktop that takes about 2 minutes and peaks near 0.8 gigabytes of memory.
 `the_capability_walk_ends_and_stays_inside_the_limit` takes about half of that time. CI
 runs plain `cargo kani`, with no extra flags. To run one harness, give its full path and `--exact`:
@@ -169,7 +176,7 @@ A passing run prints several lines that look alarming. All of them are expected:
 - Source paths under `/home/runner/.rustup`, a directory that does not exist on your machine. They
   come from the toolchain Kani ships.
 
-Trust the last line of the run: `Complete - 13 successfully verified harnesses, 0 failures, 13 total.`
+Trust the last line of the run: `Complete - 14 successfully verified harnesses, 0 failures, 14 total.`
 
 ### Running one falsification patch
 

@@ -10,12 +10,12 @@ before `limit`.
 diff --git a/src/registers.rs b/src/registers.rs
 --- a/src/registers.rs
 +++ b/src/registers.rs
-@@ -239,7 +239,7 @@
- ) -> Option<u64> {
+@@ -391,7 +391,7 @@ pub fn find_extended(
+         kind: FindExtendedErrorKind::OutsideLimit,
+         offset: at,
+     };
+-    let inside = |at: u64| at.checked_add(4).is_some_and(|end| end <= limit);
++    let inside = |at: u64| at <= limit;
      let mut at = first;
      for _ in 0..64 {
--        if at == 0 || at.checked_add(4)? > limit {
-+        if at == 0 || at > limit {
-             return None;
-         }
-         let head = read(at);
+         if !inside(at) {

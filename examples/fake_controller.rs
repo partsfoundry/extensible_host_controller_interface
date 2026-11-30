@@ -162,7 +162,9 @@ fn main() {
                         SLOT.get(),
                         code.name()
                     );
-                    assert!(transfers.complete(transfer_request_block));
+                    transfers
+                        .complete(transfer_request_block)
+                        .expect("the event names an outstanding TRB of the transfer ring");
                     transfers_completed += 1;
                 }
                 other => panic!("the fake controller wrote no such event: {other:?}"),

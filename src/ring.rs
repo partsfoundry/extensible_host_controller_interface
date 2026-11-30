@@ -12,10 +12,10 @@ use super::*;
 /// Four entries are three usable slots and a link TRB, and [`capacity`](ProducerRing::capacity)
 /// is two. The third TRB of a lap also places the link, and the cycle flips for the next lap. A
 /// full ring refuses until the caller reports a completion event through
-/// [`complete`](ProducerRing::complete).
+/// [`complete`](ProducerRing::complete), which tells a stale address from a foreign one.
 ///
 /// ```
-/// use extensible_host_controller_interface::{ProducerRing, TransferRequestBlock};
+/// use extensible_host_controller_interface::{CompleteError, ProducerRing, TransferRequestBlock};
 ///
 /// let mut ring = ProducerRing::new(0x1000, 4);
 /// assert_eq!(ring.capacity(), 2);
@@ -24,14 +24,16 @@ use super::*;
 /// ring.try_enqueue(TransferRequestBlock::enable_slot()).unwrap();
 /// assert_eq!(ring.try_enqueue(TransferRequestBlock::enable_slot()), None); // two outstanding
 ///
-/// assert!(ring.complete(0x1000)); // the event for the first TRB frees its entry
+/// assert_eq!(ring.complete(0x1000), Ok(())); // the event for the first TRB frees its entry
+/// assert_eq!(ring.complete(0x1000), Err(CompleteError::Stale)); // reported once already
+/// assert_eq!(ring.complete(0x8000), Err(CompleteError::Foreign)); // not an entry of this ring
 /// let c = ring.try_enqueue(TransferRequestBlock::enable_slot()).unwrap();
 /// assert_eq!(c.index, 2);
 /// let (at, link) = c.link.unwrap(); // the third TRB fills the lap, so the link is written too
 /// assert_eq!(at, 3);
 /// assert!(link.is_cycle()); // stamped with the lap it ends, so the controller follows it
 ///
-/// assert!(ring.complete(0x1010));
+/// ring.complete(0x1010).unwrap();
 /// let d = ring.try_enqueue(TransferRequestBlock::enable_slot()).unwrap();
 /// assert_eq!((d.index, d.transfer_request_block.is_cycle()), (0, false)); // second lap, cycle flipped
 /// assert_eq!(ring.entry_physical_address(d.index), 0x1000);
@@ -83,19 +85,46 @@ impl ProducerRing {
     ///
     /// # Panics
     /// When `entries` is outside [`MINIMUM_SEGMENT_ENTRIES`](Self::MINIMUM_SEGMENT_ENTRIES) to
-    /// [`MAXIMUM_SEGMENT_ENTRIES`](Self::MAXIMUM_SEGMENT_ENTRIES); every caller passes a constant.
+    /// [`MAXIMUM_SEGMENT_ENTRIES`](Self::MAXIMUM_SEGMENT_ENTRIES). A size that is a constant
+    /// belongs here, where the check runs at compile time in a `const`; a size from configuration
+    /// goes to [`try_new`](Self::try_new), which refuses instead.
     pub const fn new(base: u64, entries: u16) -> ProducerRing {
-        assert!(
-            entries >= Self::MINIMUM_SEGMENT_ENTRIES && entries <= Self::MAXIMUM_SEGMENT_ENTRIES,
-            "a producer ring holds 3 to 4096 entries"
-        );
-        ProducerRing {
+        match Self::try_new(base, entries) {
+            Ok(ring) => ring,
+            Err(_) => panic!("a producer ring holds 3 to 4096 entries"),
+        }
+    }
+
+    /// **A ring of `entries` TRBs at physical `base`, or a refusal** when `entries` is outside
+    /// [`MINIMUM_SEGMENT_ENTRIES`](Self::MINIMUM_SEGMENT_ENTRIES) to
+    /// [`MAXIMUM_SEGMENT_ENTRIES`](Self::MAXIMUM_SEGMENT_ENTRIES). The ring is the one
+    /// [`new`](Self::new) makes.
+    ///
+    /// # Errors
+    /// [`NewRingError::EntriesOutOfRange`] when `entries` is outside that range.
+    ///
+    /// ```
+    /// use extensible_host_controller_interface::{NewRingError, ProducerRing};
+    ///
+    /// assert_eq!(ProducerRing::try_new(0x1000, 4).unwrap().capacity(), 2);
+    /// let refused = ProducerRing::try_new(0x1000, 2).unwrap_err();
+    /// assert!(matches!(refused, NewRingError::EntriesOutOfRange { entries: 2, .. }));
+    /// ```
+    pub const fn try_new(base: u64, entries: u16) -> Result<ProducerRing, NewRingError> {
+        if entries < Self::MINIMUM_SEGMENT_ENTRIES || entries > Self::MAXIMUM_SEGMENT_ENTRIES {
+            return Err(NewRingError::EntriesOutOfRange {
+                entries,
+                minimum: Self::MINIMUM_SEGMENT_ENTRIES,
+                maximum: Self::MAXIMUM_SEGMENT_ENTRIES,
+            });
+        }
+        Ok(ProducerRing {
             base,
             entries,
             enqueue: 0,
             cycle: true,
             completed: 0,
-        }
+        })
     }
 
     /// **The most TRBs the caller may have outstanding**: placed, and not yet consumed by the
@@ -119,7 +148,7 @@ impl ProducerRing {
 
     /// **How many TRBs are outstanding**: placed, and not yet reported through
     /// [`complete`](Self::complete).
-    const fn outstanding(&self) -> u16 {
+    pub(crate) const fn outstanding(&self) -> u16 {
         let usable = self.entries - 1;
         (self.enqueue + usable - self.completed) % usable
     }
@@ -149,24 +178,32 @@ impl ProducerRing {
 
     /// **Report a completion event** for the TRB at `transfer_request_block_physical_address`
     /// (the event's TRB pointer): the controller has consumed it and every TRB before it, so
-    /// their entries are free for [`try_enqueue`](Self::try_enqueue). Answers `false`, and changes
-    /// nothing, when the address is not an outstanding TRB of this ring, such as a stale or
-    /// foreign event.
-    #[must_use]
-    pub fn complete(&mut self, transfer_request_block_physical_address: u64) -> bool {
+    /// their entries are free for [`try_enqueue`](Self::try_enqueue).
+    ///
+    /// # Errors
+    /// The ring changes nothing on either refusal.
+    ///
+    /// - [`CompleteError::Foreign`] when the address is no TRB entry of this ring: below or past
+    ///   it, off a 16-byte boundary, or its link entry, which holds no TRB the caller placed.
+    /// - [`CompleteError::Stale`] when the address is an entry of this ring that holds no
+    ///   outstanding TRB: its TRB was reported already or overwritten, or none is placed there yet.
+    pub fn complete(
+        &mut self,
+        transfer_request_block_physical_address: u64,
+    ) -> Result<(), CompleteError> {
         let usable = self.entries - 1;
         let Some(offset) = transfer_request_block_physical_address.checked_sub(self.base) else {
-            return false;
+            return Err(CompleteError::Foreign);
         };
         if offset % 16 != 0 || offset / 16 >= u64::from(usable) {
-            return false;
+            return Err(CompleteError::Foreign);
         }
         let index = (offset / 16) as u16;
         if (index + usable - self.completed) % usable >= self.outstanding() {
-            return false;
+            return Err(CompleteError::Stale);
         }
         self.completed = (index + 1) % usable;
-        true
+        Ok(())
     }
 
     /// **Place one TRB**, and the link if this fills the lap, however many are outstanding:
@@ -237,19 +274,45 @@ impl EventRing {
     ///
     /// # Panics
     /// When `entries` is outside [`MINIMUM_SEGMENT_ENTRIES`](Self::MINIMUM_SEGMENT_ENTRIES) to
-    /// [`MAXIMUM_SEGMENT_ENTRIES`](Self::MAXIMUM_SEGMENT_ENTRIES), which a controller refuses; every
-    /// caller passes a constant.
+    /// [`MAXIMUM_SEGMENT_ENTRIES`](Self::MAXIMUM_SEGMENT_ENTRIES), which a controller refuses. A
+    /// size that is a constant belongs here, where the check runs at compile time in a `const`; a
+    /// size from configuration goes to [`try_new`](Self::try_new), which refuses instead.
     pub const fn new(base: u64, entries: u16) -> EventRing {
-        assert!(
-            entries >= Self::MINIMUM_SEGMENT_ENTRIES && entries <= Self::MAXIMUM_SEGMENT_ENTRIES,
-            "an event ring segment holds 16 to 4096 entries"
-        );
-        EventRing {
+        match Self::try_new(base, entries) {
+            Ok(ring) => ring,
+            Err(_) => panic!("an event ring segment holds 16 to 4096 entries"),
+        }
+    }
+
+    /// **A ring of one segment of `entries` TRBs at physical `base`, or a refusal** when
+    /// `entries` is outside [`MINIMUM_SEGMENT_ENTRIES`](Self::MINIMUM_SEGMENT_ENTRIES) to
+    /// [`MAXIMUM_SEGMENT_ENTRIES`](Self::MAXIMUM_SEGMENT_ENTRIES). The ring is the one
+    /// [`new`](Self::new) makes.
+    ///
+    /// # Errors
+    /// [`NewRingError::EntriesOutOfRange`] when `entries` is outside that range.
+    ///
+    /// ```
+    /// use extensible_host_controller_interface::{EventRing, NewRingError};
+    ///
+    /// assert_eq!(EventRing::try_new(0x3000, 16).unwrap().dequeue_pointer(), 0x3000);
+    /// let refused = EventRing::try_new(0x3000, 8).unwrap_err();
+    /// assert_eq!(refused.to_string(), "8 entries is outside the ring's range of 16 to 4096");
+    /// ```
+    pub const fn try_new(base: u64, entries: u16) -> Result<EventRing, NewRingError> {
+        if entries < Self::MINIMUM_SEGMENT_ENTRIES || entries > Self::MAXIMUM_SEGMENT_ENTRIES {
+            return Err(NewRingError::EntriesOutOfRange {
+                entries,
+                minimum: Self::MINIMUM_SEGMENT_ENTRIES,
+                maximum: Self::MAXIMUM_SEGMENT_ENTRIES,
+            });
+        }
+        Ok(EventRing {
             base,
             entries,
             dequeue: 0,
             cycle: true,
-        }
+        })
     }
 
     /// The entry the next event will be at.
@@ -299,3 +362,63 @@ impl EventRing {
         ]
     }
 }
+
+/// **Why [`ProducerRing::complete`] refused an address.** Either way the ring changed nothing.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum CompleteError {
+    /// The address is an entry of the ring that holds no outstanding TRB: its TRB was reported
+    /// already, or overwritten since, or none is placed there yet. A completion event the caller
+    /// has seen before, or one the controller wrote twice, lands here.
+    Stale,
+    /// The address is no TRB entry of the ring: below or past it, off a 16-byte boundary, or the
+    /// link entry. An event meant for another ring, or a TRB pointer the controller garbled,
+    /// lands here.
+    Foreign,
+}
+
+impl core::fmt::Display for CompleteError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.write_str(match self {
+            CompleteError::Stale => "the address holds no outstanding transfer request block",
+            CompleteError::Foreign => "the address is not a transfer request block of this ring",
+        })
+    }
+}
+
+impl core::error::Error for CompleteError {}
+
+/// **Why [`ProducerRing::try_new`] or [`EventRing::try_new`] refused to make a ring.**
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum NewRingError {
+    /// `entries` is outside `minimum` to `maximum`, the sizes the ring's constructor takes:
+    /// [`ProducerRing::MINIMUM_SEGMENT_ENTRIES`] to [`ProducerRing::MAXIMUM_SEGMENT_ENTRIES`], or
+    /// [`EventRing::MINIMUM_SEGMENT_ENTRIES`] to [`EventRing::MAXIMUM_SEGMENT_ENTRIES`].
+    #[non_exhaustive]
+    EntriesOutOfRange {
+        /// The size asked for.
+        entries: u16,
+        /// The fewest entries the ring takes.
+        minimum: u16,
+        /// The most entries the ring takes.
+        maximum: u16,
+    },
+}
+
+impl core::fmt::Display for NewRingError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        match self {
+            NewRingError::EntriesOutOfRange {
+                entries,
+                minimum,
+                maximum,
+            } => write!(
+                f,
+                "{entries} entries is outside the ring's range of {minimum} to {maximum}"
+            ),
+        }
+    }
+}
+
+impl core::error::Error for NewRingError {}

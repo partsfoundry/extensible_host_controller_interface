@@ -3,6 +3,26 @@
 Dates are UTC. One line per release, what changed and why, so a reader of the diff has the
 sentence beside it.
 
+## Unreleased
+
+Every name below that is new is provisional until the first release.
+
+- A refusal is a `Result` whose error says why, in one shape for every error: `#[non_exhaustive]`,
+  `Display` in lower case, `core::error::Error`, and `Clone`, `Copy`, `PartialEq`, `Eq` and
+  `Hash`.
+- Breaking: `ProducerRing::complete` returns `Result<(), CompleteError>` in place of a `bool`.
+  `CompleteError::Stale` is an entry of the ring with no outstanding TRB (reported already,
+  overwritten, or not placed yet), and `CompleteError::Foreign` is no TRB entry of the ring.
+- Breaking: `registers::find_extended` returns `Result<Option<u64>, FindExtendedError>`. `Ok(None)`
+  is an absent id or no list; `FindExtendedError` has `kind()`, `OutsideLimit` or `TooManyHops`
+  in `FindExtendedErrorKind`, and `offset()`, where the walk would have read next. A broken
+  controller no longer reads as an absent capability.
+- `ProducerRing::try_new` and `EventRing::try_new` refuse a size out of range with
+  `NewRingError::EntriesOutOfRange`, which names the size and the range; `new` still panics on
+  one, as its `# Panics` section says.
+- A new proof, `complete_tells_a_stale_address_from_a_foreign_one`, and the capability walk's proof
+  covers its refusals.
+
 ## 0.1.0-pre.5
 
 Every name below that is new is provisional until the first release.

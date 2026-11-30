@@ -7,12 +7,13 @@
 //! dword at a byte offset, with its length as the limit. The target holds every decoded field to
 //! the bits it comes from, every offset `Capabilities` computes to its stride, and the walk to the
 //! file: it reads only whole dwords inside the limit, at most 64 of them, and returns only an
-//! offset whose id matched.
+//! offset whose id matched; a refusal names an offset outside the limit or follows 64 reads.
 
 #![no_main]
 
 use extensible_host_controller_interface::registers::{
-    EVENT_RING_DEQUEUE_POINTER_REGISTER, INTERRUPTER_MANAGEMENT_REGISTER, find_extended,
+    EVENT_RING_DEQUEUE_POINTER_REGISTER, FindExtendedErrorKind, INTERRUPTER_MANAGEMENT_REGISTER,
+    find_extended,
 };
 use extensible_host_controller_interface::{Capabilities, PortNumber};
 use libfuzzer_sys::fuzz_target;
@@ -41,9 +42,22 @@ fn walk(file: &[u8], first: u64, id: u8) {
         let start = at as usize;
         dword(&file[start..start + 4])
     };
-    if let Some(found) = find_extended(first, limit, id, &mut read) {
-        let start = found as usize;
-        assert_eq!(dword(&file[start..start + 4]) as u8, id);
+    match find_extended(first, limit, id, &mut read) {
+        Ok(Some(found)) => {
+            let start = found as usize;
+            assert_eq!(dword(&file[start..start + 4]) as u8, id);
+        }
+        Ok(None) => {}
+        Err(refused) => match refused.kind() {
+            FindExtendedErrorKind::OutsideLimit => assert!(
+                refused.offset().checked_add(4).is_none_or(|end| end > limit),
+                "a walk refused as outside the limit names an offset outside it"
+            ),
+            FindExtendedErrorKind::TooManyHops => {
+                assert_eq!(reads, 64, "a walk refused for its hops read 64 entries")
+            }
+            _ => unreachable!("find_extended has no other refusal"),
+        },
     }
 }
 
