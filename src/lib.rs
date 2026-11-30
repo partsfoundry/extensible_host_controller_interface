@@ -97,7 +97,8 @@ pub use ring::{
     CompleteError, EventRing, NewRingError, ProducerRing, TransferRequestBlockPlacement,
 };
 pub use transfer_request_block::{
-    Direction, TransferLength, TransferRequestBlock, TransferType, fits_one_transfer_request_block,
+    Direction, TransferByteCount, TransferRequestBlock, TransferType,
+    fits_one_transfer_request_block,
 };
 
 #[cfg(kani)]

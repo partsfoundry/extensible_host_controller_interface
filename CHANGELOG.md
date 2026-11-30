@@ -13,8 +13,8 @@ Every name below that is new is provisional until the first release.
   completion code and slot) and `MicroframeIndexWrap` (completion code). `Other` holds only the
   reserved and vendor-defined types and the type codes that name no event.
 - A Transfer Event whose Event Data bit is set decodes as the new `Event::EventData`, whose `data`
-  is the caller's Event Data value and whose `transferred` counts the bytes transferred. Before,
-  it decoded as `Transfer`, with that value where a transfer request block (TRB) address
+  is the caller's Event Data value and whose `transferred_bytes` counts the bytes transferred.
+  Before, it decoded as `Transfer`, with that value where a transfer request block (TRB) address
   belongs; `Transfer` now always carries a TRB address.
 - `Event::Command` carries the Command Completion Parameter (`parameter`) and the virtual function
   (`virtual_function`), and its TRB address drops the four low bits the specification reserves.
@@ -23,12 +23,15 @@ Every name below that is new is provisional until the first release.
   `DOORBELL`, `DEVICE_NOTIFICATION` and `MICROFRAME_INDEX_WRAP`.
 - The event proof covers every event type, and holds that no bit the specification reserves in a
   type changes what the event says.
-- A TRB's transfer length is `TransferLength`, which holds 0 to 65,536 bytes and refuses more, with
-  `new` and `get`. One TRB may carry 65,536 bytes (xHCI 1.2 section 6.4.1.1), which a `u16` could
-  not hold. `TransferRequestBlock::data`, `TransferRequestBlock::normal` and
+- A TRB's transfer length is `TransferByteCount`, which holds 0 to 65,536 bytes and refuses more,
+  with `new` and `get`. One TRB may carry 65,536 bytes (xHCI 1.2 section 6.4.1.1), which a `u16`
+  could not hold. `TransferRequestBlock::data`, `TransferRequestBlock::normal` and
   `fits_one_transfer_request_block` take it in place of a `u16`, and the builders stay infallible.
 - `TransferRequestBlock::from_dwords` and `TransferRequestBlock::dwords` are now
   `from_double_words` and `double_words`, ratified 2026-11-30.
+- `Event::EventData` field `transferred` and `Event::Transfer` field `residual` are now
+  `transferred_bytes` and `residual_bytes`, and `TransferLength` is now `TransferByteCount`.
+  The maintainer ratified the other event names as built on 2026-11-30.
 - A refusal is a `Result` whose error says why, in one shape for every error: `#[non_exhaustive]`,
   `Display` in lower case, `core::error::Error`, and `Clone`, `Copy`, `PartialEq`, `Eq` and
   `Hash`.
@@ -42,6 +45,8 @@ Every name below that is new is provisional until the first release.
 - `ProducerRing::try_new` and `EventRing::try_new` refuse a size out of range with
   `NewRingError::EntriesOutOfRange`, which names the size and the range; `new` still panics on
   one, as its `# Panics` section says.
+- `CompleteError`, `NewRingError`, `FindExtendedError`, `FindExtendedErrorKind` and `try_new` were
+  ratified as built on 2026-11-30.
 - A new proof, `complete_tells_a_stale_address_from_a_foreign_one`, and the capability walk's proof
   covers its refusals.
 

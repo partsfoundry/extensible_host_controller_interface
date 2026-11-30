@@ -57,13 +57,13 @@ pub(crate) const CYCLE_BIT_AND_CLEARED_WORD_DO_NOT_OVERLAP: () = assert!(((!1u32
 /// whole 64 KiB at an aligned address fits.
 ///
 /// ```
-/// use extensible_host_controller_interface::{TransferLength, fits_one_transfer_request_block};
+/// use extensible_host_controller_interface::{TransferByteCount, fits_one_transfer_request_block};
 ///
-/// let whole = TransferLength::new(65_536).unwrap();
+/// let whole = TransferByteCount::new(65_536).unwrap();
 /// assert!(fits_one_transfer_request_block(0x2_0000, whole));
 /// assert!(!fits_one_transfer_request_block(0x2_0001, whole));
 /// ```
-pub const fn fits_one_transfer_request_block(buffer: u64, len: TransferLength) -> bool {
+pub const fn fits_one_transfer_request_block(buffer: u64, len: TransferByteCount) -> bool {
     (buffer & 0xffff) + len.get() as u64 <= 0x1_0000
 }
 
@@ -321,11 +321,11 @@ impl TransferRequestBlock {
     /// A control transfer's Data Stage: `len` bytes at `buffer` (physical), flowing `direction`,
     /// which agrees with the Setup Stage's [`TransferType`]. The bytes must not cross a 64 KiB
     /// boundary ([`fits_one_transfer_request_block`] says whether they do); this builder does not
-    /// check. `len` is at most 65,536, which [`TransferLength`] holds to.
+    /// check. `len` is at most 65,536, which [`TransferByteCount`] holds to.
     #[must_use]
     pub const fn data(
         buffer: u64,
-        len: TransferLength,
+        len: TransferByteCount,
         direction: Direction,
     ) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
@@ -345,11 +345,11 @@ impl TransferRequestBlock {
     ///
     /// ```
     /// use extensible_host_controller_interface::{
-    ///     Direction, TransferLength, TransferRequestBlock, TransferType,
+    ///     Direction, TransferByteCount, TransferRequestBlock, TransferType,
     /// };
     ///
     /// // GET_DESCRIPTOR: the device sends 18 bytes, and the status stage answers host to device.
-    /// let eighteen = TransferLength::new(18).unwrap();
+    /// let eighteen = TransferByteCount::new(18).unwrap();
     /// let stages = [
     ///     TransferRequestBlock::setup(0x0012_0000_0100_0680, TransferType::DeviceToHost),
     ///     TransferRequestBlock::data(0x20_0000, eighteen, Direction::In),
@@ -372,9 +372,9 @@ impl TransferRequestBlock {
     /// A Normal TRB: `len` bytes at `buffer` (physical), with an event on completion or a short
     /// packet. What an interrupt `IN` endpoint's ring holds. The bytes must not cross a 64 KiB
     /// boundary ([`fits_one_transfer_request_block`] says whether they do); this builder does not
-    /// check. `len` is at most 65,536, which [`TransferLength`] holds to.
+    /// check. `len` is at most 65,536, which [`TransferByteCount`] holds to.
     #[must_use]
-    pub const fn normal(buffer: u64, len: TransferLength) -> TransferRequestBlock {
+    pub const fn normal(buffer: u64, len: TransferByteCount) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
             buffer,
             [
@@ -393,27 +393,28 @@ impl TransferRequestBlock {
 /// (section 6.4.1); software chains several TRBs for more. A Data Stage TRB carries at least 1
 /// (Table 6-28), which the type does not hold to.
 ///
-/// [`new`](TransferLength::new) refuses with `None`, as each identity number's does: the refusal
+/// [`new`](TransferByteCount::new) refuses with `None`, as each identity number's does: the refusal
 /// has one cause, a length above 65,536.
 ///
 /// ```
-/// use extensible_host_controller_interface::{TransferLength, TransferRequestBlock};
+/// use extensible_host_controller_interface::{TransferByteCount, TransferRequestBlock};
 ///
-/// let whole = TransferLength::new(65_536).unwrap();
+/// let whole = TransferByteCount::new(65_536).unwrap();
 /// assert_eq!(TransferRequestBlock::normal(0x2_0000, whole).double_words()[2], 0x1_0000);
-/// assert_eq!(TransferLength::new(65_537), None);
+/// assert_eq!(TransferByteCount::new(65_537), None);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[doc(alias = "TRB Transfer Length")]
-pub struct TransferLength(u32);
+#[doc(alias = "Transfer Length")]
+pub struct TransferByteCount(u32);
 
-impl TransferLength {
+impl TransferByteCount {
     /// The length `bytes`, or `None` above 65,536.
-    pub const fn new(bytes: u32) -> Option<TransferLength> {
+    pub const fn new(bytes: u32) -> Option<TransferByteCount> {
         if bytes > 0x1_0000 {
             None
         } else {
-            Some(TransferLength(bytes))
+            Some(TransferByteCount(bytes))
         }
     }
 
