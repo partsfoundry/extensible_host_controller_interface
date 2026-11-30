@@ -7,12 +7,12 @@ Expected to fail: the harness's check that the endpoint is the five bits at 16 t
 diff --git a/src/event.rs b/src/event.rs
 --- a/src/event.rs
 +++ b/src/event.rs
-@@ -71,7 +71,7 @@ impl Event {
-                 residual: words[2] & 0x00ff_ffff,
-                 code,
-                 slot,
--                endpoint: DeviceContextIndex::new(((words[3] >> 16) & 0x1f) as u8),
-+                endpoint: DeviceContextIndex::new(((words[3] >> 16) & 0x3f) as u8),
-             },
-             transfer_request_block_type::COMMAND_COMPLETION => Event::Command {
-                 transfer_request_block: pointer,
+@@ -200,7 +200,7 @@
+         let virtual_function = (words[3] >> 16) as u8;
+         match transfer_request_block.kind() {
+             transfer_request_block_type::TRANSFER_EVENT => {
+-                let endpoint = DeviceContextIndex::new(((words[3] >> 16) & 0x1f) as u8);
++                let endpoint = DeviceContextIndex::new(((words[3] >> 16) & 0x3f) as u8);
+                 if words[3] & EVENT_DATA_MASK == 0 {
+                     Event::Transfer {
+                         transfer_request_block: pointer,

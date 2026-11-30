@@ -7,6 +7,22 @@ sentence beside it.
 
 Every name below that is new is provisional until the first release.
 
+- `Event` decodes every event type the xHCI 1.2 specification defines (section 6.4.2). The new
+  variants are `BandwidthRequest` (completion code and slot), `Doorbell` (`reason`, completion
+  code, slot and `virtual_function`), `DeviceNotification` (`notification_type`, `data`,
+  completion code and slot) and `MicroframeIndexWrap` (completion code). `Other` holds only the
+  reserved and vendor-defined types and the type codes that name no event.
+- A Transfer Event whose Event Data bit is set decodes as the new `Event::EventData`, whose `data`
+  is the caller's Event Data value and whose `transferred` counts the bytes transferred. Before,
+  it decoded as `Transfer`, with that value where a transfer request block (TRB) address
+  belongs; `Transfer` now always carries a TRB address.
+- `Event::Command` carries the Command Completion Parameter (`parameter`) and the virtual function
+  (`virtual_function`), and its TRB address drops the four low bits the specification reserves.
+  `Event::PortStatus` carries its completion code.
+- `transfer_request_block_type` names the event types 35, 36, 38 and 39: `BANDWIDTH_REQUEST`,
+  `DOORBELL`, `DEVICE_NOTIFICATION` and `MICROFRAME_INDEX_WRAP`.
+- The event proof covers every event type, and holds that no bit the specification reserves in a
+  type changes what the event says.
 - A refusal is a `Result` whose error says why, in one shape for every error: `#[non_exhaustive]`,
   `Display` in lower case, `core::error::Error`, and `Clone`, `Copy`, `PartialEq`, `Eq` and
   `Hash`.
