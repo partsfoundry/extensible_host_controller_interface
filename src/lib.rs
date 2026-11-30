@@ -10,10 +10,6 @@
 //! endpoint contexts; [`extended_capabilities`] holds the extended capability ids; [`port`] is the
 //! port status register.
 //!
-//! A refusal is a `Result` whose error names its cause: [`CompleteError`], [`NewRingError`] and
-//! [`registers::FindExtendedError`]. A constructor that panics, such as [`ProducerRing::new`], says
-//! so under `# Panics` and has a `try_new` beside it.
-//!
 //! # EXAMPLES
 //!
 //! Decode the capability registers, then place a TRB on a command ring:
@@ -46,9 +42,7 @@
 
 //! # BUGS
 //!
-//! - No streams, isochronous or bulk: the TRBs a keyboard needs and nothing more. The data
-//!   builders take a `u16` length, so one TRB carries at most 65,535 bytes of the 65,536 the
-//!   Transfer Length field allows.
+//! - No streams, isochronous or bulk: the TRBs a keyboard needs and nothing more.
 //! - Speeds are the default ids, the associated constants of [`PortSpeed`]: a controller whose
 //!   [`extended_capabilities::SupportedProtocol::speed_id_count`] is not 0 defines its own, and
 //!   nothing here decodes its Protocol Speed ID dwords.
@@ -103,7 +97,7 @@ pub use ring::{
     CompleteError, EventRing, NewRingError, ProducerRing, TransferRequestBlockPlacement,
 };
 pub use transfer_request_block::{
-    Direction, TransferRequestBlock, TransferType, fits_one_transfer_request_block,
+    Direction, TransferLength, TransferRequestBlock, TransferType, fits_one_transfer_request_block,
 };
 
 #[cfg(kani)]

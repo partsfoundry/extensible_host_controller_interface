@@ -23,6 +23,12 @@ Every name below that is new is provisional until the first release.
   `DOORBELL`, `DEVICE_NOTIFICATION` and `MICROFRAME_INDEX_WRAP`.
 - The event proof covers every event type, and holds that no bit the specification reserves in a
   type changes what the event says.
+- A TRB's transfer length is `TransferLength`, which holds 0 to 65,536 bytes and refuses more, with
+  `new` and `get`. One TRB may carry 65,536 bytes (xHCI 1.2 section 6.4.1.1), which a `u16` could
+  not hold. `TransferRequestBlock::data`, `TransferRequestBlock::normal` and
+  `fits_one_transfer_request_block` take it in place of a `u16`, and the builders stay infallible.
+- `TransferRequestBlock::from_dwords` and `TransferRequestBlock::dwords` are now
+  `from_double_words` and `double_words`, ratified 2026-11-30.
 - A refusal is a `Result` whose error says why, in one shape for every error: `#[non_exhaustive]`,
   `Display` in lower case, `core::error::Error`, and `Clone`, `Copy`, `PartialEq`, `Eq` and
   `Hash`.

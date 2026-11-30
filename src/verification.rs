@@ -8,6 +8,13 @@ fn any_of<T>(make: fn(u8) -> Option<T>) -> T {
     made.unwrap()
 }
 
+/// Any length [`TransferLength::new`] accepts: a `u32` Kani chooses, kept to 0 to 65,536.
+fn any_transfer_length() -> TransferLength {
+    let made = TransferLength::new(kani::any());
+    kani::assume(made.is_some());
+    made.unwrap()
+}
+
 /// Falsification: replayable `falsifications/verification.a_producer_ring_stays_in_bounds.patch`
 /// **A producer ring never places a TRB on its link slot or past the end**, and places the link
 /// exactly on the last slot, from every reachable state of every ring size
@@ -448,7 +455,7 @@ fn every_command_trb_puts_its_slot_endpoint_and_pointer_in_their_fields() {
     let pointer: u64 = kani::any();
     let slot = any_of(SlotId::new);
     let index = any_of(DeviceContextIndex::new);
-    let len: u16 = kani::any();
+    let len = any_transfer_length();
     let inbound: bool = kani::any();
     let direction = if inbound {
         Direction::In
@@ -514,7 +521,7 @@ fn every_command_trb_puts_its_slot_endpoint_and_pointer_in_their_fields() {
         TransferRequestBlock::data(pointer, len, direction),
         TransferRequestBlock::normal(pointer, len),
     ] {
-        assert_eq!(built.0[..3], [lo, hi, len as u32]);
+        assert_eq!(built.0[..3], [lo, hi, len.get()]);
         assert!(!built.is_cycle());
     }
     let data = TransferRequestBlock::data(pointer, len, direction);
@@ -524,6 +531,47 @@ fn every_command_trb_puts_its_slot_endpoint_and_pointer_in_their_fields() {
         TransferRequestBlock::normal(pointer, len).kind(),
         transfer_request_block_type::NORMAL
     );
+}
+
+/// Falsification: replayable `falsifications/verification.a_transfer_length_is_at_most_64_kibibytes_and_fits_one_block.patch`
+/// **A transfer length is 0 to 65,536, it fills the 17-bit TRB Transfer Length field and nothing
+/// past it, and a buffer fits one TRB exactly when it crosses no 64 KiB boundary** (xHCI 1.2
+/// sections 6.4.1 and 6.4.1.1). [`TransferLength::new`] accepts every `u32` up to 65,536 and gives
+/// it back, and refuses every one above. The Data Stage and Normal builders put the length in bits
+/// 16:0 of dword 2, so the Transfer Descriptor (TD) Size and Interrupter Target fields above it
+/// stay 0. The 64 KiB check
+/// agrees with the buffer's first and last byte lying in the same 64 KiB block, for every address,
+/// the last block of the address space included.
+#[kani::proof]
+fn a_transfer_length_is_at_most_64_kibibytes_and_fits_one_block() {
+    let bytes: u32 = kani::any();
+    match TransferLength::new(bytes) {
+        Some(len) => {
+            assert!(bytes <= 0x1_0000);
+            assert_eq!(len.get(), bytes);
+        }
+        None => assert!(bytes > 0x1_0000),
+    }
+
+    let len = any_transfer_length();
+    let buffer: u64 = kani::any();
+    let inbound: bool = kani::any();
+    let direction = if inbound {
+        Direction::In
+    } else {
+        Direction::Out
+    };
+    for built in [
+        TransferRequestBlock::data(buffer, len, direction),
+        TransferRequestBlock::normal(buffer, len),
+    ] {
+        assert_eq!(built.0[2] & 0x1_ffff, len.get());
+        assert_eq!(built.0[2] & !0x1_ffff, 0);
+    }
+
+    let first = u128::from(buffer);
+    let one_block = len.get() == 0 || first >> 16 == (first + u128::from(len.get()) - 1) >> 16;
+    assert_eq!(fits_one_transfer_request_block(buffer, len), one_block);
 }
 
 /// Falsification: replayable `falsifications/verification.the_capability_registers_decode_each_field_from_its_own_bits.patch`
@@ -637,7 +685,10 @@ fn a_producer_and_a_consumer_agree_across_the_wrap() {
         let outstanding = produced - consumed;
         if kani::any() && outstanding < u32::from(ring.capacity()) {
             produced += 1;
-            let p = ring.enqueue(TransferRequestBlock::normal(u64::from(produced), 8));
+            let p = ring.enqueue(TransferRequestBlock::normal(
+                u64::from(produced),
+                TransferLength::new(8).unwrap(),
+            ));
             memory[p.index as usize] = p.transfer_request_block;
             if let Some((at, link)) = p.link {
                 memory[at as usize] = link;

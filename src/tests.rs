@@ -9,6 +9,11 @@ fn slot_id(n: u8) -> SlotId {
     SlotId::new(n).unwrap()
 }
 
+/// A transfer length of `bytes`, for a test that knows `bytes` is at most 65,536.
+fn length(bytes: u32) -> TransferLength {
+    TransferLength::new(bytes).unwrap()
+}
+
 /// Device context index `n`, for a test that knows `n` is 1 to 31.
 fn index(n: u8) -> DeviceContextIndex {
     DeviceContextIndex::new(n).unwrap()
@@ -342,7 +347,7 @@ fn a_simulated_controller_runs_exactly_what_was_produced_across_laps() {
     for burst in [2u32, 1, 2, 2, 1, 2, 2] {
         let mut produced = std::vec::Vec::new();
         for _ in 0..burst {
-            let p = ring.enqueue(TransferRequestBlock::normal(u64::from(next), 8));
+            let p = ring.enqueue(TransferRequestBlock::normal(u64::from(next), length(8)));
             memory[p.index as usize] = p.transfer_request_block;
             if let Some((at, link)) = p.link {
                 memory[at as usize] = link;
@@ -385,7 +390,7 @@ fn control_transfers_agree_on_direction_in_all_three_shapes() {
         assert_eq!((status.0[3] >> 16) & 1 != 0, status_in);
         assert!(status.0[3] & INTERRUPT_ON_COMPLETION != 0);
         if let Some(inbound) = data_in {
-            let data = TransferRequestBlock::data(0x1_2345_6000, 18, direction(inbound));
+            let data = TransferRequestBlock::data(0x1_2345_6000, length(18), direction(inbound));
             assert_eq!(data.kind(), transfer_request_block_type::DATA);
             assert_eq!((data.0[0], data.0[1], data.0[2]), (0x2345_6000, 1, 18));
             assert_eq!((data.0[3] >> 16) & 1 != 0, inbound);
@@ -398,7 +403,7 @@ fn control_transfers_agree_on_direction_in_all_three_shapes() {
             );
         }
     }
-    let normal = TransferRequestBlock::normal(0x4000, 8);
+    let normal = TransferRequestBlock::normal(0x4000, length(8));
     assert_eq!(
         (normal.kind(), normal.0[2]),
         (transfer_request_block_type::NORMAL, 8)
@@ -581,14 +586,56 @@ fn an_event_ring_of_4097_is_refused() {
 /// boundary included (xHCI 1.2 section 6.4.1).
 #[test]
 fn a_buffer_fits_one_transfer_request_block_until_it_crosses_64_kibibytes() {
-    assert!(fits_one_transfer_request_block(0x1_0000, u16::MAX));
-    assert!(fits_one_transfer_request_block(0x1_0001, u16::MAX));
-    assert!(!fits_one_transfer_request_block(0x1_0002, u16::MAX));
-    assert!(fits_one_transfer_request_block(0x1_fff8, 8));
-    assert!(!fits_one_transfer_request_block(0x1_fff8, 9));
-    assert!(fits_one_transfer_request_block(0x1_ffff, 0));
-    assert!(fits_one_transfer_request_block(u64::MAX, 1));
-    assert!(!fits_one_transfer_request_block(u64::MAX, 2));
+    assert!(fits_one_transfer_request_block(0x1_0000, length(65_536)));
+    assert!(!fits_one_transfer_request_block(0x1_0001, length(65_536)));
+    assert!(fits_one_transfer_request_block(0x1_0001, length(65_535)));
+    assert!(!fits_one_transfer_request_block(0x1_0002, length(65_535)));
+    assert!(fits_one_transfer_request_block(0x1_fff8, length(8)));
+    assert!(!fits_one_transfer_request_block(0x1_fff8, length(9)));
+    assert!(fits_one_transfer_request_block(0x1_ffff, length(0)));
+    assert!(fits_one_transfer_request_block(u64::MAX, length(1)));
+    assert!(!fits_one_transfer_request_block(u64::MAX, length(2)));
+    assert!(fits_one_transfer_request_block(
+        0xffff_ffff_ffff_0000,
+        length(65_536)
+    ));
+}
+
+/// **A transfer length is 0 to 65,536** (xHCI 1.2 section 6.4.1.1, Table 6-21): 65,536 is the
+/// most one TRB carries, and 65,537 is refused.
+#[test]
+fn a_transfer_length_refuses_past_64_kibibytes() {
+    assert_eq!(TransferLength::new(0).map(TransferLength::get), Some(0));
+    assert_eq!(
+        TransferLength::new(65_535).map(TransferLength::get),
+        Some(65_535)
+    );
+    assert_eq!(
+        TransferLength::new(65_536).map(TransferLength::get),
+        Some(65_536)
+    );
+    assert_eq!(TransferLength::new(65_537), None);
+    assert_eq!(TransferLength::new(0x1_ffff), None);
+    assert_eq!(TransferLength::new(u32::MAX), None);
+}
+
+/// **A whole 64 KiB TRB at a 64 KiB-aligned buffer works end to end**: it fits one TRB, and both
+/// builders put `0x1_0000` in the 17-bit TRB Transfer Length field (bits 16:0 of dword 2), with the
+/// Transfer Descriptor (TD) Size and Interrupter Target above it still 0 (xHCI 1.2 sections 6.4.1.1
+/// and 6.4.1.2.2).
+#[test]
+fn a_whole_64_kibibyte_transfer_request_block_fits_and_encodes() {
+    let whole = length(65_536);
+    let buffer = 0x3_0000;
+    assert!(fits_one_transfer_request_block(buffer, whole));
+    for built in [
+        TransferRequestBlock::normal(buffer, whole),
+        TransferRequestBlock::data(buffer, whole, Direction::In),
+    ] {
+        assert_eq!(built.double_words()[..3], [0x3_0000, 0, 0x1_0000]);
+        assert_eq!(built.double_words()[2] & 0x1_ffff, 0x1_0000);
+        assert_eq!(built.double_words()[2] >> 17, 0);
+    }
 }
 
 /// **Each endpoint type writes its own code** (xHCI 1.2 Table 6-9) in bits 3 to 5, and bit 6,
@@ -868,11 +915,16 @@ fn complete_counts_by_entry_index_across_the_wrap() {
 /// A TRB's dwords come back as they went in, and the Interrupt On Completion question reads bit 5
 /// of dword 3 alone.
 #[test]
-fn a_transfer_request_block_round_trips_its_dwords() {
+fn a_transfer_request_block_round_trips_its_double_words() {
     let words = [0x1234_5678, 0x9abc_def0, 0x0fed_cba9, 0x8765_4321];
-    assert_eq!(TransferRequestBlock::from_dwords(words).dwords(), words);
-    assert!(TransferRequestBlock::from_dwords([0, 0, 0, 1 << 5]).interrupt_on_completion());
-    assert!(!TransferRequestBlock::from_dwords([!0, !0, !0, !(1 << 5)]).interrupt_on_completion());
+    assert_eq!(
+        TransferRequestBlock::from_double_words(words).double_words(),
+        words
+    );
+    assert!(TransferRequestBlock::from_double_words([0, 0, 0, 1 << 5]).interrupt_on_completion());
+    assert!(
+        !TransferRequestBlock::from_double_words([!0, !0, !0, !(1 << 5)]).interrupt_on_completion()
+    );
     assert!(TransferRequestBlock::status(Direction::In).interrupt_on_completion());
     assert!(!TransferRequestBlock::setup(0, TransferType::NoDataStage).interrupt_on_completion());
 }
@@ -880,7 +932,12 @@ fn a_transfer_request_block_round_trips_its_dwords() {
 /// The byte form puts each dword's least significant byte first, and reads back to the same TRB.
 #[test]
 fn a_transfer_request_block_has_a_little_endian_byte_form() {
-    let t = TransferRequestBlock::from_dwords([0x0403_0201, 0x0807_0605, 0x0c0b_0a09, 0x100f_0e0d]);
+    let t = TransferRequestBlock::from_double_words([
+        0x0403_0201,
+        0x0807_0605,
+        0x0c0b_0a09,
+        0x100f_0e0d,
+    ]);
     let bytes = t.to_le_bytes();
     assert_eq!(bytes, core::array::from_fn(|i| i as u8 + 1));
     assert_eq!(TransferRequestBlock::from_le_bytes(bytes), t);

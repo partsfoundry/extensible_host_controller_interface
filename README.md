@@ -85,6 +85,9 @@ Fourteen [Kani](https://github.com/model-checking/kani) harnesses, in `src/verif
 - `every_command_trb_puts_its_slot_endpoint_and_pointer_in_their_fields`: for every input, each
   command and data TRB holds its slot, endpoint and pointer where the specification puts them,
   and nothing outside its fields.
+- `a_transfer_length_is_at_most_64_kibibytes_and_fits_one_block`: a transfer length is 0 to
+  65,536 and fills the 17-bit TRB Transfer Length field and nothing past it, and a buffer fits one
+  TRB exactly when its first and last byte lie in the same 64 KiB block.
 - `the_capability_registers_decode_each_field_from_its_own_bits`: for any six capability
   registers, each decoded field comes from exactly its own bits at its own width.
 - `the_port_debounce_answers_by_its_timeout`: over four samples at times that do not run
@@ -198,8 +201,7 @@ the assertion that the patch breaks. `git checkout -- src` reverts the patch.
   has a speed id count other than 0 defines its own, and the crate does not decode its Protocol
   Speed ID dwords.
 - No streams, isochronous or bulk transfers: the crate builds the TRBs a boot keyboard needs and
-  nothing more. The data builders take a `u16` length, so one TRB carries at most 65,535 bytes of
-  the 65,536 the Transfer Length field allows.
+  nothing more.
 - `ProducerRing::try_enqueue` refuses at `ProducerRing::capacity` only while the caller reports
   every completion through `ProducerRing::complete`. A caller that stops reporting sees the ring
   fill and refuse, not overwrite: the ring cannot see the controller's dequeue pointer.

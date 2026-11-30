@@ -14,7 +14,7 @@
 
 use extensible_host_controller_interface::{
     CompletionCode, DeviceContextIndex, Direction, Event, EventRing, ProducerRing, SlotId,
-    TransferRequestBlock, TransferType, context, transfer_request_block_type,
+    TransferLength, TransferRequestBlock, TransferType, context, transfer_request_block_type,
 };
 
 /// Where the fake's physical memory starts, and how many TRBs it holds.
@@ -62,7 +62,7 @@ impl FakeController {
                 return;
             }
             if t.kind() == transfer_request_block_type::LINK {
-                let [low, high, _, control] = t.dwords();
+                let [low, high, _, control] = t.double_words();
                 // Toggle Cycle, bit 1 of the link's last dword.
                 if control & 1 << 1 != 0 {
                     self.consumer_cycle = !self.consumer_cycle;
@@ -80,7 +80,7 @@ impl FakeController {
     /// Write a Transfer Event (xHCI 1.2 section 6.4.2.1) for the TRB at `pointer`: nothing left
     /// untransferred, completion `code`, the slot and endpoint, and this lap's cycle bit.
     fn post_transfer_event(&mut self, memory: &mut Memory, pointer: u64, code: CompletionCode) {
-        let event = TransferRequestBlock::from_dwords([
+        let event = TransferRequestBlock::from_double_words([
             pointer as u32,
             (pointer >> 32) as u32,
             u32::from(code.get()) << 24,
@@ -100,7 +100,7 @@ impl FakeController {
 
 fn main() {
     let mut memory = Memory(vec![
-        TransferRequestBlock::from_dwords([0; 4]);
+        TransferRequestBlock::from_double_words([0; 4]);
         MEMORY_ENTRIES
     ]);
     let mut transfers = ProducerRing::new(TRANSFER_RING, TRANSFER_RING_ENTRIES);
@@ -115,6 +115,7 @@ fn main() {
 
     // GET_DESCRIPTOR (device, 18 bytes): request type 0x80, request 6, value 0x0100, length 18.
     let packet = 0x0012_0000_0100_0680;
+    let descriptor_length = TransferLength::new(18).expect("18 bytes fit one TRB");
     // Seven usable entries less the one that stays empty hold two control transfers of three
     // TRBs; each round below reports its transfer complete, so the ring always has room.
     assert_eq!(transfers.capacity(), 6);
@@ -122,7 +123,7 @@ fn main() {
     for round in 0..4 {
         let stages = [
             TransferRequestBlock::setup(packet, TransferType::DeviceToHost),
-            TransferRequestBlock::data(DESCRIPTOR_BUFFER, 18, Direction::In),
+            TransferRequestBlock::data(DESCRIPTOR_BUFFER, descriptor_length, Direction::In),
             TransferRequestBlock::status(Direction::Out),
         ];
         let mut status_at = 0;
