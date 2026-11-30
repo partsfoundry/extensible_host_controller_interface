@@ -30,5 +30,15 @@ pub const TRANSFER_EVENT: u8 = 32;
 pub const COMMAND_COMPLETION: u8 = 33;
 /// Port Status Change Event.
 pub const PORT_STATUS_CHANGE: u8 = 34;
+/// Bandwidth Request Event: a periodic endpoint asks for the bandwidth it was refused.
+pub const BANDWIDTH_REQUEST: u8 = 35;
+/// Doorbell Event: a virtual function rang a doorbell.
+#[doc(alias = "Doorbell Event")]
+pub const DOORBELL: u8 = 36;
 /// Host Controller Event: the controller reports a condition of its own, such as Event Ring Full.
 pub const HOST_CONTROLLER_EVENT: u8 = 37;
+/// Device Notification Event: a USB 3 device sent a Device Notification transaction packet.
+pub const DEVICE_NOTIFICATION: u8 = 38;
+/// Microframe Index Wrap Event: the microframe index register (`MFINDEX`) wrapped to 0.
+#[doc(alias = "MFINDEX Wrap")]
+pub const MICROFRAME_INDEX_WRAP: u8 = 39;

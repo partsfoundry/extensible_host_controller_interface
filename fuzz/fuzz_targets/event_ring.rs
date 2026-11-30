@@ -19,20 +19,26 @@ use libfuzzer_sys::fuzz_target;
 /// Where the segment sits: a page-aligned address with room for any entry count above it.
 const SEGMENT_BASE: u64 = 0x1_0000_0000;
 
-/// The four event type codes `Event::decode` gives a variant of its own (xHCI 1.2 Table 6-91).
+/// The event type codes `Event::decode` gives a variant of its own (xHCI 1.2 Table 6-91), written
+/// here from the table rather than taken from the crate, so the target checks the crate's codes too.
 const TRANSFER_EVENT: u8 = 32;
 const COMMAND_COMPLETION: u8 = 33;
 const PORT_STATUS_CHANGE: u8 = 34;
+const BANDWIDTH_REQUEST: u8 = 35;
+const DOORBELL: u8 = 36;
 const HOST_CONTROLLER_EVENT: u8 = 37;
+const DEVICE_NOTIFICATION: u8 = 38;
+const MICROFRAME_INDEX_WRAP: u8 = 39;
 
-/// Hold one decoded event to the TRB it came from.
-fn check_event(transfer_request_block: TransferRequestBlock) {
-    let words = transfer_request_block.dwords();
-    let event = Event::decode(transfer_request_block);
-    assert_eq!(event, Event::decode(transfer_request_block));
+/// Hold one of the three events that answer a TRB on a transfer or command ring to its dwords.
+fn check_transfer_ring_event(words: [u32; 4], event: Event) {
     let pointer = u64::from(words[0]) | u64::from(words[1]) << 32;
-    let kind = transfer_request_block.kind();
-    assert!(kind < 64, "the type code is six bits");
+    let kind = ((words[3] >> 10) & 0x3f) as u8;
+    let code_byte = (words[2] >> 24) as u8;
+    let slot_byte = (words[3] >> 24) as u8;
+    let event_data_bit = words[3] & 1 << 2 != 0;
+    let length = words[2] & 0x00ff_ffff;
+    let endpoint_bits = ((words[3] >> 16) & 0x1f) as u8;
     match event {
         Event::Transfer {
             transfer_request_block: address,
@@ -43,47 +49,116 @@ fn check_event(transfer_request_block: TransferRequestBlock) {
             ..
         } => {
             assert_eq!(kind, TRANSFER_EVENT);
+            assert!(
+                !event_data_bit,
+                "a Transfer Event with Event Data is EventData"
+            );
             assert_eq!(address, pointer);
-            assert!(residual < 1 << 24, "the residual length is 24 bits");
-            assert_eq!(residual, words[2] & 0x00ff_ffff);
-            assert_eq!(code.get(), (words[2] >> 24) as u8);
-            assert_eq!(slot.map_or(0, SlotId::get), (words[3] >> 24) as u8);
+            assert_eq!(residual, length);
+            assert_eq!(code.get(), code_byte);
+            assert_eq!(slot.map_or(0, SlotId::get), slot_byte);
             assert_eq!(
                 endpoint.map_or(0, DeviceContextIndex::get),
-                ((words[3] >> 16) & 0x1f) as u8,
+                endpoint_bits,
                 "the endpoint identifier is five bits"
             );
         }
+        Event::EventData {
+            data,
+            transferred,
+            code,
+            slot,
+            endpoint,
+            ..
+        } => {
+            assert_eq!(kind, TRANSFER_EVENT);
+            assert!(event_data_bit);
+            assert_eq!(data, pointer);
+            assert_eq!(transferred, length);
+            assert_eq!(code.get(), code_byte);
+            assert_eq!(slot.map_or(0, SlotId::get), slot_byte);
+            assert_eq!(endpoint.map_or(0, DeviceContextIndex::get), endpoint_bits);
+        }
         Event::Command {
             transfer_request_block: address,
+            parameter,
+            code,
+            slot,
+            virtual_function,
+            ..
+        } => {
+            assert_eq!(kind, COMMAND_COMPLETION);
+            assert_eq!(address, pointer & !0xf, "bits 0 to 3 are reserved");
+            assert_eq!(parameter, length);
+            assert_eq!(code.get(), code_byte);
+            assert_eq!(slot.map_or(0, SlotId::get), slot_byte);
+            assert_eq!(virtual_function, (words[3] >> 16) as u8);
+        }
+        _ => unreachable!("only the three transfer ring events come here"),
+    }
+}
+
+/// Hold one decoded event to the TRB it came from.
+fn check_event(transfer_request_block: TransferRequestBlock) {
+    let words = transfer_request_block.dwords();
+    let event = Event::decode(transfer_request_block);
+    assert_eq!(event, Event::decode(transfer_request_block));
+    let pointer = u64::from(words[0]) | u64::from(words[1]) << 32;
+    let kind = transfer_request_block.kind();
+    assert!(kind < 64, "the type code is six bits");
+    let code_byte = (words[2] >> 24) as u8;
+    let slot_byte = (words[3] >> 24) as u8;
+    match event {
+        Event::Transfer { .. } | Event::EventData { .. } | Event::Command { .. } => {
+            check_transfer_ring_event(words, event);
+        }
+        Event::PortStatus { port, code, .. } => {
+            assert_eq!(kind, PORT_STATUS_CHANGE);
+            assert_eq!(port.map_or(0, PortNumber::get), (words[0] >> 24) as u8);
+            assert_eq!(code.get(), code_byte);
+        }
+        Event::BandwidthRequest { code, slot, .. } => {
+            assert_eq!(kind, BANDWIDTH_REQUEST);
+            assert_eq!(code.get(), code_byte);
+            assert_eq!(slot.map_or(0, SlotId::get), slot_byte);
+        }
+        Event::Doorbell {
+            reason,
+            code,
+            slot,
+            virtual_function,
+            ..
+        } => {
+            assert_eq!(kind, DOORBELL);
+            assert_eq!(reason, (words[0] & 0x1f) as u8, "the reason is five bits");
+            assert_eq!(code.get(), code_byte);
+            assert_eq!(slot.map_or(0, SlotId::get), slot_byte);
+            assert_eq!(virtual_function, (words[3] >> 16) as u8);
+        }
+        Event::HostController { code, .. } => {
+            assert_eq!(kind, HOST_CONTROLLER_EVENT);
+            assert_eq!(code.get(), code_byte);
+        }
+        Event::DeviceNotification {
+            notification_type,
+            data,
             code,
             slot,
             ..
         } => {
-            assert_eq!(kind, COMMAND_COMPLETION);
-            assert_eq!(address, pointer);
-            assert_eq!(code.get(), (words[2] >> 24) as u8);
-            assert_eq!(slot.map_or(0, SlotId::get), (words[3] >> 24) as u8);
+            assert_eq!(kind, DEVICE_NOTIFICATION);
+            assert_eq!(notification_type, ((words[0] >> 4) & 0xf) as u8);
+            assert_eq!(data, pointer >> 8, "the data is bits 8 to 63");
+            assert_eq!(code.get(), code_byte);
+            assert_eq!(slot.map_or(0, SlotId::get), slot_byte);
         }
-        Event::PortStatus { port, .. } => {
-            assert_eq!(kind, PORT_STATUS_CHANGE);
-            assert_eq!(port.map_or(0, PortNumber::get), (words[0] >> 24) as u8);
-        }
-        Event::HostController { code, .. } => {
-            assert_eq!(kind, HOST_CONTROLLER_EVENT);
-            assert_eq!(code.get(), (words[2] >> 24) as u8);
+        Event::MicroframeIndexWrap { code, .. } => {
+            assert_eq!(kind, MICROFRAME_INDEX_WRAP);
+            assert_eq!(code.get(), code_byte);
         }
         Event::Other { kind: other, .. } => {
             assert_eq!(other, kind);
-            assert!(
-                ![
-                    TRANSFER_EVENT,
-                    COMMAND_COMPLETION,
-                    PORT_STATUS_CHANGE,
-                    HOST_CONTROLLER_EVENT
-                ]
-                .contains(&other)
-            );
+            assert!(!(TRANSFER_EVENT..=MICROFRAME_INDEX_WRAP).contains(&other));
         }
         // `Event` is non-exhaustive: a variant added later fails here until the target holds it.
         unknown => panic!("an event this target does not hold: {unknown:?}"),

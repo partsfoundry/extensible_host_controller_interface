@@ -79,8 +79,8 @@ Fourteen [Kani](https://github.com/model-checking/kani) harnesses, in `src/verif
   between 3 and 10, and any other is the device's exponent less one. The default control packet exists for
   speeds 1 to 5 and no others.
 - `every_event_decodes_from_the_bits_the_specification_gives`: for any four dwords, an event
-  decodes to the variant its type names, each field from exactly its own bits, and the cycle bit
-  never changes what it says.
+  decodes to the variant its type names, each field from exactly its own bits, and neither the
+  cycle bit nor any bit the specification reserves in that type changes what it says.
 - `every_command_trb_puts_its_slot_endpoint_and_pointer_in_their_fields`: for every input, each
   command and data TRB holds its slot, endpoint and pointer where the specification puts them,
   and nothing outside its fields.

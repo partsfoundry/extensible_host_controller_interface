@@ -27,8 +27,10 @@ fn events_decode_by_type() {
         Event::decode(t),
         Event::Command {
             transfer_request_block: 0x1000,
+            parameter: 0,
             code: CompletionCode::SUCCESS,
-            slot: Some(slot_id(1))
+            slot: Some(slot_id(1)),
+            virtual_function: 0
         }
     );
     // A transfer event on endpoint 3 (EP1 IN), short by 2.
@@ -47,7 +49,8 @@ fn events_decode_by_type() {
     assert_eq!(
         Event::decode(t),
         Event::PortStatus {
-            port: PortNumber::new(5)
+            port: PortNumber::new(5),
+            code: CompletionCode::SUCCESS
         }
     );
     // A TRB above 4 GiB keeps its high half.
@@ -59,6 +62,181 @@ fn events_decode_by_type() {
             ..
         }
     ));
+}
+
+/// Decode `words`, then decode them again with every bit of `reserved` set, and require the same
+/// event: an event decoder reads no bit the specification reserves.
+fn decode_ignoring(words: [u32; 4], reserved: [u32; 4]) -> Event {
+    let event = Event::decode(TransferRequestBlock(words));
+    let set = core::array::from_fn(|i| words[i] | reserved[i]);
+    assert_eq!(
+        Event::decode(TransferRequestBlock(set)),
+        event,
+        "{words:x?}"
+    );
+    event
+}
+
+/// **The three events that answer a ring's TRB decode their own fields** (xHCI 1.2 sections
+/// 6.4.2.1 and 6.4.2.2): the Event Data bit splits a Transfer Event in two, and setting every bit
+/// the type reserves, with the cycle bit, changes nothing.
+#[test]
+fn transfer_ring_events_decode_their_fields_and_ignore_their_reserved_bits() {
+    // Transfer Event (32), Event Data bit clear: the pointer is the TRB's address.
+    assert_eq!(
+        decode_ignoring(
+            [
+                0x1234_5670,
+                0x9,
+                13 << 24 | 0x10,
+                5 << 24 | 3 << 16 | 32 << 10
+            ],
+            [0, 0, 0, 0x00e0_03fb]
+        ),
+        Event::Transfer {
+            transfer_request_block: 0x9_1234_5670,
+            residual: 0x10,
+            code: CompletionCode::SHORT_PACKET,
+            slot: Some(slot_id(5)),
+            endpoint: Some(index(3))
+        }
+    );
+    // Transfer Event with the Event Data bit set: the pointer is the caller's value, and the
+    // length counts the bytes transferred.
+    assert_eq!(
+        decode_ignoring(
+            [
+                0xdead_beef,
+                0xfeed_f00d,
+                1 << 24 | 0x00ab_cdef,
+                7 << 24 | 31 << 16 | 32 << 10 | 1 << 2
+            ],
+            [0, 0, 0, 0x00e0_03fb]
+        ),
+        Event::EventData {
+            data: 0xfeed_f00d_dead_beef,
+            transferred: 0x00ab_cdef,
+            code: CompletionCode::SUCCESS,
+            slot: Some(slot_id(7)),
+            endpoint: Some(index(31))
+        }
+    );
+    // Command Completion Event (33): parameter and virtual function, pointer without its low four
+    // reserved bits.
+    assert_eq!(
+        decode_ignoring(
+            [
+                0x2000,
+                0x1,
+                1 << 24 | 0x00ff_fffe,
+                9 << 24 | 0xa5 << 16 | 33 << 10
+            ],
+            [0xf, 0, 0, 0x3ff]
+        ),
+        Event::Command {
+            transfer_request_block: 0x1_0000_2000,
+            parameter: 0x00ff_fffe,
+            code: CompletionCode::SUCCESS,
+            slot: Some(slot_id(9)),
+            virtual_function: 0xa5
+        }
+    );
+}
+
+/// **Every other event type the specification defines decodes to its own variant with its own
+/// fields** (xHCI 1.2 sections 6.4.2.3 to 6.4.2.8), setting every bit it reserves changes nothing,
+/// and every other type code is `Other`.
+#[test]
+fn other_event_types_decode_their_fields_and_ignore_their_reserved_bits() {
+    // Port Status Change Event (34).
+    assert_eq!(
+        decode_ignoring(
+            [4 << 24, 0, 1 << 24, 34 << 10],
+            [0x00ff_ffff, u32::MAX, 0x00ff_ffff, 0xffff_03ff]
+        ),
+        Event::PortStatus {
+            port: PortNumber::new(4),
+            code: CompletionCode::SUCCESS
+        }
+    );
+    // Bandwidth Request Event (35).
+    assert_eq!(
+        decode_ignoring(
+            [0, 0, 1 << 24, 12 << 24 | 35 << 10],
+            [u32::MAX, u32::MAX, 0x00ff_ffff, 0x00ff_03ff]
+        ),
+        Event::BandwidthRequest {
+            code: CompletionCode::SUCCESS,
+            slot: Some(slot_id(12))
+        }
+    );
+    // Doorbell Event (36): reason, slot and virtual function; slot 0 is the host controller's own
+    // doorbell.
+    assert_eq!(
+        decode_ignoring(
+            [0x1f, 0, 1 << 24, 3 << 16 | 36 << 10],
+            [0xffff_ffe0, u32::MAX, 0x00ff_ffff, 0x3ff]
+        ),
+        Event::Doorbell {
+            reason: 0x1f,
+            code: CompletionCode::SUCCESS,
+            slot: None,
+            virtual_function: 3
+        }
+    );
+    // Host Controller Event (37).
+    assert_eq!(
+        decode_ignoring(
+            [0, 0, 21 << 24, 37 << 10],
+            [u32::MAX, u32::MAX, 0x00ff_ffff, 0xffff_03ff]
+        ),
+        Event::HostController {
+            code: CompletionCode::EVENT_RING_FULL_ERROR
+        }
+    );
+    // Device Notification Event (38): Function Wake (type 1) from slot 2, the packet's bytes 5 to
+    // 11 in the data.
+    assert_eq!(
+        decode_ignoring(
+            [0x0706_0510, 0x0b0a_0908, 1 << 24, 2 << 24 | 38 << 10],
+            [0xf, 0, 0x00ff_ffff, 0x00ff_03ff]
+        ),
+        Event::DeviceNotification {
+            notification_type: 1,
+            data: 0x000b_0a09_0807_0605,
+            code: CompletionCode::SUCCESS,
+            slot: Some(slot_id(2))
+        }
+    );
+    // MFINDEX Wrap Event (39).
+    assert_eq!(
+        decode_ignoring(
+            [0, 0, 1 << 24, 39 << 10],
+            [u32::MAX, u32::MAX, 0x00ff_ffff, 0xffff_03ff]
+        ),
+        Event::MicroframeIndexWrap {
+            code: CompletionCode::SUCCESS
+        }
+    );
+    // Reserved (40 to 47), vendor-defined (48 to 63) and non-event types decode as `Other`.
+    for kind in [1, 31, 40, 47, 48, 63] {
+        assert_eq!(
+            Event::decode(TransferRequestBlock([
+                u32::MAX,
+                u32::MAX,
+                u32::MAX,
+                (kind as u32) << 10
+            ])),
+            Event::Other { kind }
+        );
+    }
+    // A type code is six bits, so the bits above it never reach it.
+    assert_eq!(
+        Event::decode(TransferRequestBlock([0, 0, 0, 39 << 10 | 1 << 16])),
+        Event::MicroframeIndexWrap {
+            code: CompletionCode::INVALID
+        }
+    );
 }
 
 /// The event ring's consumer flips its cycle at the wrap, so last lap's events read as stale.
@@ -295,10 +473,10 @@ fn every_command_decodes_back_to_its_slot_endpoint_and_pointer() {
             0x7001
         )
     );
-    // An event type the crate does not decode decodes as itself, never as a known one.
+    // A type the specification reserves decodes as itself, never as a known one.
     assert_eq!(
-        Event::decode(TransferRequestBlock([0, 0, 0, 38 << 10])),
-        Event::Other { kind: 38 }
+        Event::decode(TransferRequestBlock([0, 0, 0, 40 << 10])),
+        Event::Other { kind: 40 }
     );
     // A Host Controller Event keeps its code: Event Ring Full is 21.
     assert_eq!(
