@@ -4,19 +4,23 @@
 
 use super::*;
 
-/// **One event, decoded.** The fields a caller uses, by event type.
+/// **One event, decoded.** The fields a caller uses, by event type: every event TRB type the
+/// specification defines has a variant of its own (xHCI 1.2 section 6.4.2), and reserved and
+/// vendor-defined types decode as [`Other`](Self::Other). Bits the specification reserves are
+/// never read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum Event {
-    /// A transfer finished (or failed).
+    /// A transfer finished (or failed), and the TRB that asked for the event was a transfer TRB:
+    /// a Transfer Event whose Event Data bit is clear (xHCI 1.2 section 6.4.2.1).
     #[non_exhaustive]
     Transfer {
-        /// The physical address of the TRB it was about. That holds only while the caller issues
-        /// no Event Data TRBs: for one of those the controller sets the Event Data bit (bit 2 of
-        /// the last dword, xHCI 1.2 section 6.4.2.1) and puts the Event Data TRB's value here
-        /// instead, and this decoder does not read that bit. The crate builds no Event Data TRB.
+        /// The physical address of the TRB it was about, or 0 when the controller has no TRB to
+        /// name (see [`CompletionCode::RING_UNDERRUN`]).
         transfer_request_block: u64,
-        /// Bytes *not* transferred: zero for a full buffer, positive for a short packet.
+        /// Bytes *not* transferred: zero for a full buffer, positive for a short packet. With
+        /// [`CompletionCode::STOPPED_SHORT_PACKET`] it counts the bytes transferred instead, as
+        /// [`EventData`](Self::EventData)'s `transferred` does.
         residual: u32,
         /// The completion code.
         code: CompletionCode,
@@ -26,32 +30,126 @@ pub enum Event {
         /// 0, which names no endpoint.
         endpoint: Option<DeviceContextIndex>,
     },
-    /// A command finished.
+    /// A transfer reached an Event Data TRB: a Transfer Event whose Event Data bit (bit 2 of
+    /// dword 3) is set (xHCI 1.2 section 6.4.2.1). Its pointer field holds the value the caller
+    /// put in that Event Data TRB, not a TRB address, and its length field counts the bytes
+    /// transferred, not those left over.
+    #[doc(alias = "Event Data")]
+    #[doc(alias = "ED")]
+    #[non_exhaustive]
+    EventData {
+        /// The Event Data TRB's 64-bit Event Data field, as the caller wrote it.
+        data: u64,
+        /// Bytes transferred since the previous Event Data TRB of the same transfer descriptor,
+        /// or since its start: the controller's Event Data Transfer Length Accumulator.
+        #[doc(alias = "EDTLA")]
+        #[doc(alias = "Event Data Transfer Length Accumulator")]
+        transferred: u32,
+        /// The completion code.
+        code: CompletionCode,
+        /// The device slot, or `None` when the field reads 0, the reserved slot id.
+        slot: Option<SlotId>,
+        /// The endpoint's device context index (1 for endpoint 0), or `None` when the field reads
+        /// 0, which names no endpoint.
+        endpoint: Option<DeviceContextIndex>,
+    },
+    /// A command finished (xHCI 1.2 section 6.4.2.2).
+    #[doc(alias = "Command Completion Event")]
     #[non_exhaustive]
     Command {
-        /// The physical address of the command TRB.
+        /// The physical address of the command TRB. Its low four bits are reserved, so they read
+        /// as 0 whatever the controller wrote there.
         transfer_request_block: u64,
+        /// The 24-bit Command Completion Parameter, which a command defines for itself: no
+        /// command the crate builds defines one, and for those it reads 0.
+        #[doc(alias = "Command Completion Parameter")]
+        parameter: u32,
         /// The completion code.
         code: CompletionCode,
         /// The slot it concerns: for Enable Slot, the slot the controller chose. `None` when the
         /// field reads 0: a command that names no slot, or an Enable Slot the controller refused.
         slot: Option<SlotId>,
+        /// The virtual function that generated the event (xHCI 1.2 chapter 8), or 0 when virtual
+        /// functions are not enabled.
+        #[doc(alias = "VF ID")]
+        virtual_function: u8,
     },
-    /// A port's status changed: the caller reads `PORTSC` to learn how.
+    /// A port's status changed: the caller reads `PORTSC` to learn how (xHCI 1.2 section 6.4.2.3).
+    #[doc(alias = "Port Status Change Event")]
     #[non_exhaustive]
     PortStatus {
         /// The port, or `None` when the field reads 0, the reserved port number.
         port: Option<PortNumber>,
+        /// The completion code: [`CompletionCode::SUCCESS`] from a controller that follows the
+        /// specification.
+        code: CompletionCode,
+    },
+    /// The slot should evaluate the bandwidth its periodic endpoints need (xHCI 1.2 section
+    /// 6.4.2.4). The controller posts one for each candidate device after the caller issues a
+    /// Negotiate Bandwidth command (section 4.6.13), so that bandwidth nobody uses is given back.
+    #[doc(alias = "Bandwidth Request Event")]
+    #[non_exhaustive]
+    BandwidthRequest {
+        /// The completion code.
+        code: CompletionCode,
+        /// The device slot, or `None` when the field reads 0, the reserved slot id.
+        slot: Option<SlotId>,
+    },
+    /// A virtual function wrote a doorbell that the controller emulates, reported to the software
+    /// that manages the virtual functions (xHCI 1.2 section 6.4.2.5).
+    #[doc(alias = "Doorbell Event")]
+    #[non_exhaustive]
+    Doorbell {
+        /// The five-bit reason: the value written to the doorbell's DB Target field.
+        #[doc(alias = "DB Reason")]
+        reason: u8,
+        /// The completion code.
+        code: CompletionCode,
+        /// The slot whose doorbell rang, or `None` when the field reads 0: the host controller's
+        /// own doorbell, which serves the command ring.
+        slot: Option<SlotId>,
+        /// The virtual function that rang it.
+        #[doc(alias = "VF ID")]
+        virtual_function: u8,
     },
     /// The controller reports a condition of its own (xHCI 1.2 section 6.4.2.6), named by the
     /// code: [`CompletionCode::EVENT_RING_FULL_ERROR`] when the event ring filled and events were
     /// lost.
+    #[doc(alias = "Host Controller Event")]
     #[non_exhaustive]
     HostController {
         /// The completion code.
         code: CompletionCode,
     },
-    /// Any other event type, which this crate does not decode.
+    /// A USB 3 device sent a Device Notification transaction packet, and the controller passes it
+    /// on (xHCI 1.2 section 6.4.2.7). The controller sends these only for the notification types
+    /// the caller enabled in `DNCTRL`.
+    #[doc(alias = "Device Notification Event")]
+    #[non_exhaustive]
+    DeviceNotification {
+        /// The four-bit Notification Type of the packet, such as 1 for Function Wake (USB 3.2
+        /// section 8.5.6).
+        notification_type: u8,
+        /// The packet's bytes 5 to 11, the data that follows the type: byte 5 is the low byte of
+        /// this value, and the top byte is 0.
+        #[doc(alias = "Device Notification Data")]
+        data: u64,
+        /// The completion code.
+        code: CompletionCode,
+        /// The slot of the device that sent it, or `None` when the field reads 0, the reserved
+        /// slot id.
+        slot: Option<SlotId>,
+    },
+    /// The microframe index register (`MFINDEX`) wrapped from 3FFFh to 0 (xHCI 1.2 section
+    /// 6.4.2.8), so a caller that counts time in microframes adds one lap of 2048 milliseconds.
+    #[doc(alias = "MFINDEX Wrap Event")]
+    #[non_exhaustive]
+    MicroframeIndexWrap {
+        /// The completion code.
+        code: CompletionCode,
+    },
+    /// Any other type code: a type the specification reserves, a vendor-defined type, or a type
+    /// that names no event at all.
     #[non_exhaustive]
     Other {
         /// Its type code.
@@ -70,6 +168,9 @@ pub enum Event {
 #[allow(dead_code)]
 pub(crate) const EVENT_POINTER_HALVES_DO_NOT_OVERLAP: () =
     assert!((((u32::MAX as u64) << 32) & u32::MAX as u64) == 0);
+
+/// The Transfer Event's Event Data bit, in dword 3 (xHCI 1.2 section 6.4.2.1).
+const EVENT_DATA_MASK: u32 = 1 << 2;
 
 impl Event {
     /// Decode an event TRB. Total: every input is some variant.
@@ -93,25 +194,61 @@ impl Event {
     pub const fn decode(transfer_request_block: TransferRequestBlock) -> Event {
         let words = transfer_request_block.0;
         let pointer = words[0] as u64 | (words[1] as u64) << 32;
+        let length = words[2] & 0x00ff_ffff;
         let code = CompletionCode::new((words[2] >> 24) as u8);
         let slot = SlotId::new((words[3] >> 24) as u8);
+        let virtual_function = (words[3] >> 16) as u8;
         match transfer_request_block.kind() {
-            transfer_request_block_type::TRANSFER_EVENT => Event::Transfer {
-                transfer_request_block: pointer,
-                residual: words[2] & 0x00ff_ffff,
-                code,
-                slot,
-                endpoint: DeviceContextIndex::new(((words[3] >> 16) & 0x1f) as u8),
-            },
+            transfer_request_block_type::TRANSFER_EVENT => {
+                let endpoint = DeviceContextIndex::new(((words[3] >> 16) & 0x1f) as u8);
+                if words[3] & EVENT_DATA_MASK == 0 {
+                    Event::Transfer {
+                        transfer_request_block: pointer,
+                        residual: length,
+                        code,
+                        slot,
+                        endpoint,
+                    }
+                } else {
+                    Event::EventData {
+                        data: pointer,
+                        transferred: length,
+                        code,
+                        slot,
+                        endpoint,
+                    }
+                }
+            }
             transfer_request_block_type::COMMAND_COMPLETION => Event::Command {
-                transfer_request_block: pointer,
+                transfer_request_block: pointer & !0xf,
+                parameter: length,
                 code,
                 slot,
+                virtual_function,
             },
             transfer_request_block_type::PORT_STATUS_CHANGE => Event::PortStatus {
                 port: PortNumber::new((words[0] >> 24) as u8),
+                code,
+            },
+            transfer_request_block_type::BANDWIDTH_REQUEST => {
+                Event::BandwidthRequest { code, slot }
+            }
+            transfer_request_block_type::DOORBELL => Event::Doorbell {
+                reason: (words[0] & 0x1f) as u8,
+                code,
+                slot,
+                virtual_function,
             },
             transfer_request_block_type::HOST_CONTROLLER_EVENT => Event::HostController { code },
+            transfer_request_block_type::DEVICE_NOTIFICATION => Event::DeviceNotification {
+                notification_type: ((words[0] >> 4) & 0xf) as u8,
+                data: pointer >> 8,
+                code,
+                slot,
+            },
+            transfer_request_block_type::MICROFRAME_INDEX_WRAP => {
+                Event::MicroframeIndexWrap { code }
+            }
             kind => Event::Other { kind },
         }
     }

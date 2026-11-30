@@ -25,7 +25,7 @@ src/registers.rs:220 # the scratchpad count's high field at 5:9 and low field at
 src/context.rs:95 # the slot context's speed at 20:23 and entries at 27:31 share no bit, so `^` is `|` (SLOT_CONTEXT_FIELDS_DO_NOT_OVERLAP)
 src/context.rs:158 # the error count at 1:2, the endpoint type at 3:5 and packet size at 16:31 share no bit, so `^` is `|` (ENDPOINT_CONTEXT_FIELDS_DO_NOT_OVERLAP)
 src/context.rs:161 # the two u16 halves of the endpoint context's dword 4 share no bit, so `^` is `|` (ENDPOINT_CONTEXT_FIELDS_DO_NOT_OVERLAP)
-src/event.rs:95 # the pointer's low and high words share no bit, so `^` is `|` (EVENT_POINTER_HALVES_DO_NOT_OVERLAP)
+src/event.rs:196 # the pointer's low and high words share no bit, so `^` is `|` (EVENT_POINTER_HALVES_DO_NOT_OVERLAP)
 src/transfer_request_block.rs:179 # the word with bit 0 cleared and the bool cycle share no bit, so `^` is `|` (CYCLE_BIT_AND_CLEARED_WORD_DO_NOT_OVERLAP)
 src/transfer_request_block.rs:198 # the type at 10:15 and the toggle at 1 share no bit, so `^` is `|` (TRANSFER_CONTROL_FIELDS_DO_NOT_OVERLAP)
 src/transfer_request_block.rs:215 # the type at 10:15 and the slot at 24:31 share no bit, so `^` is `|` (TRANSFER_CONTROL_FIELDS_DO_NOT_OVERLAP)
