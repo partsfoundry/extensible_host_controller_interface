@@ -49,7 +49,7 @@ boot-keyboard driver. Run it with `cargo run --example boot_keyboard_layout`.
 
 ## What is proven
 
-Fourteen [Kani](https://github.com/model-checking/kani) harnesses, in `src/verification.rs`:
+Fifteen [Kani](https://github.com/model-checking/kani) harnesses, in `src/verification.rs`:
 
 - `a_producer_ring_stays_in_bounds`: from every reachable state, a producer ring never places a TRB
   on its link slot or past its end, and places the link exactly on the last slot.
@@ -158,7 +158,7 @@ cargo kani setup
 
 CI uses version 0.68.0, and another version may verify differently.
 
-Then `cargo kani`, from the crate's directory, runs all fourteen harnesses. On an x86_64 Linux
+Then `cargo kani`, from the crate's directory, runs all fifteen harnesses. On an x86_64 Linux
 desktop that takes about 2 minutes and peaks near 0.8 gigabytes of memory.
 `the_capability_walk_ends_and_stays_inside_the_limit` takes about half of that time. CI
 runs plain `cargo kani`, with no extra flags. To run one harness, give its full path and `--exact`:
@@ -179,7 +179,7 @@ A passing run prints several lines that look alarming. All of them are expected:
 - Source paths under `/home/runner/.rustup`, a directory that does not exist on your machine. They
   come from the toolchain Kani ships.
 
-Trust the last line of the run: `Complete - 14 successfully verified harnesses, 0 failures, 14 total.`
+Trust the last line of the run: `Complete - 15 successfully verified harnesses, 0 failures, 15 total.`
 
 ### Running one falsification patch
 
