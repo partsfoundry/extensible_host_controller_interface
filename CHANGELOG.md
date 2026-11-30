@@ -3,6 +3,15 @@
 Dates are UTC. One line per release, what changed and why, so a reader of the diff has the
 sentence beside it.
 
+## Unreleased
+
+Every name below that is new is provisional until the first release.
+
+- A TRB's transfer length is `TransferLength`, which holds 0 to 65,536 bytes and refuses more, with
+  `new` and `get`. One TRB may carry 65,536 bytes (xHCI 1.2 section 6.4.1.1), which a `u16` could
+  not hold. `TransferRequestBlock::data`, `TransferRequestBlock::normal` and
+  `fits_one_transfer_request_block` take it in place of a `u16`, and the builders stay infallible.
+
 ## 0.1.0-pre.5
 
 Every name below that is new is provisional until the first release.

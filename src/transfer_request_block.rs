@@ -53,10 +53,18 @@ pub(crate) const CYCLE_BIT_AND_CLEARED_WORD_DO_NOT_OVERLAP: () = assert!(((!1u32
 /// **Whether `len` bytes at physical `buffer` can be one transfer TRB's data**: true when they do
 /// not cross a 64 KiB boundary. A data buffer that a Transfer TRB references shall not span one
 /// (xHCI 1.2 section 6.4.1, the note on 64 KiB boundaries); software chains several TRBs for a
-/// buffer that does. A buffer that ends exactly at a boundary fits, and so does an empty one.
-/// `len` is a `u16`, as the TRB builders take it, so a whole 64 KiB buffer is not asked about.
-pub const fn fits_one_transfer_request_block(buffer: u64, len: u16) -> bool {
-    (buffer & 0xffff) + len as u64 <= 0x1_0000
+/// buffer that does. A buffer that ends exactly at a boundary fits, and so does an empty one, so a
+/// whole 64 KiB at an aligned address fits.
+///
+/// ```
+/// use extensible_host_controller_interface::{TransferLength, fits_one_transfer_request_block};
+///
+/// let whole = TransferLength::new(65_536).unwrap();
+/// assert!(fits_one_transfer_request_block(0x2_0000, whole));
+/// assert!(!fits_one_transfer_request_block(0x2_0001, whole));
+/// ```
+pub const fn fits_one_transfer_request_block(buffer: u64, len: TransferLength) -> bool {
+    (buffer & 0xffff) + len.get() as u64 <= 0x1_0000
 }
 
 /// **A control transfer's shape**: the Transfer Type field of its Setup Stage TRB (xHCI 1.2
@@ -311,17 +319,17 @@ impl TransferRequestBlock {
     /// A control transfer's Data Stage: `len` bytes at `buffer` (physical), flowing `direction`,
     /// which agrees with the Setup Stage's [`TransferType`]. The bytes must not cross a 64 KiB
     /// boundary ([`fits_one_transfer_request_block`] says whether they do); this builder does not
-    /// check.
-    ///
-    /// `len` is a `u16`, so one TRB carries at most 65,535 bytes, though the Transfer Length field
-    /// holds 17 bits and a TRB may carry 65,536 (xHCI 1.2 section 6.4.1.1). A control or interrupt
-    /// transfer never comes near that; a builder for bulk transfers would take a `u32`.
+    /// check. `len` is at most 65,536, which [`TransferLength`] holds to.
     #[must_use]
-    pub const fn data(buffer: u64, len: u16, direction: Direction) -> TransferRequestBlock {
+    pub const fn data(
+        buffer: u64,
+        len: TransferLength,
+        direction: Direction,
+    ) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
             buffer,
             [
-                len as u32,
+                len.get(),
                 control(transfer_request_block_type::DATA)
                     | direction.field() << 16
                     | INTERRUPT_ON_SHORT_PACKET,
@@ -334,12 +342,15 @@ impl TransferRequestBlock {
     /// event.
     ///
     /// ```
-    /// use extensible_host_controller_interface::{Direction, TransferRequestBlock, TransferType};
+    /// use extensible_host_controller_interface::{
+    ///     Direction, TransferLength, TransferRequestBlock, TransferType,
+    /// };
     ///
     /// // GET_DESCRIPTOR: the device sends 18 bytes, and the status stage answers host to device.
+    /// let eighteen = TransferLength::new(18).unwrap();
     /// let stages = [
     ///     TransferRequestBlock::setup(0x0012_0000_0100_0680, TransferType::DeviceToHost),
-    ///     TransferRequestBlock::data(0x20_0000, 18, Direction::In),
+    ///     TransferRequestBlock::data(0x20_0000, eighteen, Direction::In),
     ///     TransferRequestBlock::status(Direction::Out),
     /// ];
     /// assert!(stages[2].interrupt_on_completion());
@@ -359,21 +370,53 @@ impl TransferRequestBlock {
     /// A Normal TRB: `len` bytes at `buffer` (physical), with an event on completion or a short
     /// packet. What an interrupt `IN` endpoint's ring holds. The bytes must not cross a 64 KiB
     /// boundary ([`fits_one_transfer_request_block`] says whether they do); this builder does not
-    /// check.
-    ///
-    /// `len` is a `u16`, so one TRB carries at most 65,535 bytes, though the Transfer Length field
-    /// holds 17 bits and a TRB may carry 65,536 (xHCI 1.2 section 6.4.1.1). A control or interrupt
-    /// transfer never comes near that; a builder for bulk transfers would take a `u32`.
+    /// check. `len` is at most 65,536, which [`TransferLength`] holds to.
     #[must_use]
-    pub const fn normal(buffer: u64, len: u16) -> TransferRequestBlock {
+    pub const fn normal(buffer: u64, len: TransferLength) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
             buffer,
             [
-                len as u32,
+                len.get(),
                 control(transfer_request_block_type::NORMAL)
                     | INTERRUPT_ON_COMPLETION
                     | INTERRUPT_ON_SHORT_PACKET,
             ],
         )
+    }
+}
+
+/// **How many bytes one transfer TRB carries**: its TRB Transfer Length field, 0 to 65,536. The
+/// field holds 17 bits (bits 16:0 of dword 2), and its valid values are 0 to 64K (xHCI 1.2 section
+/// 6.4.1.1, Table 6-21). No more fits one TRB, since its buffer must not cross a 64 KiB boundary
+/// (section 6.4.1); software chains several TRBs for more. A Data Stage TRB carries at least 1
+/// (Table 6-28), which the type does not hold to.
+///
+/// [`new`](TransferLength::new) refuses with `None`, as each identity number's does: the refusal
+/// has one cause, a length above 65,536.
+///
+/// ```
+/// use extensible_host_controller_interface::{TransferLength, TransferRequestBlock};
+///
+/// let whole = TransferLength::new(65_536).unwrap();
+/// assert_eq!(TransferRequestBlock::normal(0x2_0000, whole).dwords()[2], 0x1_0000);
+/// assert_eq!(TransferLength::new(65_537), None);
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[doc(alias = "TRB Transfer Length")]
+pub struct TransferLength(u32);
+
+impl TransferLength {
+    /// The length `bytes`, or `None` above 65,536.
+    pub const fn new(bytes: u32) -> Option<TransferLength> {
+        if bytes > 0x1_0000 {
+            None
+        } else {
+            Some(TransferLength(bytes))
+        }
+    }
+
+    /// The length in bytes, 0 to 65,536.
+    pub const fn get(self) -> u32 {
+        self.0
     }
 }

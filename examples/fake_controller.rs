@@ -14,7 +14,7 @@
 
 use extensible_host_controller_interface::{
     CompletionCode, DeviceContextIndex, Direction, Event, EventRing, ProducerRing, SlotId,
-    TransferRequestBlock, TransferType, context, transfer_request_block_type,
+    TransferLength, TransferRequestBlock, TransferType, context, transfer_request_block_type,
 };
 
 /// Where the fake's physical memory starts, and how many TRBs it holds.
@@ -115,6 +115,7 @@ fn main() {
 
     // GET_DESCRIPTOR (device, 18 bytes): request type 0x80, request 6, value 0x0100, length 18.
     let packet = 0x0012_0000_0100_0680;
+    let descriptor_length = TransferLength::new(18).expect("18 bytes fit one TRB");
     // Seven usable entries less the one that stays empty hold two control transfers of three
     // TRBs; each round below reports its transfer complete, so the ring always has room.
     assert_eq!(transfers.capacity(), 6);
@@ -122,7 +123,7 @@ fn main() {
     for round in 0..4 {
         let stages = [
             TransferRequestBlock::setup(packet, TransferType::DeviceToHost),
-            TransferRequestBlock::data(DESCRIPTOR_BUFFER, 18, Direction::In),
+            TransferRequestBlock::data(DESCRIPTOR_BUFFER, descriptor_length, Direction::In),
             TransferRequestBlock::status(Direction::Out),
         ];
         let mut status_at = 0;
