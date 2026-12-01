@@ -1,4 +1,7 @@
 use super::*;
+use crate::context::{
+    Hub, RouteString, SlotContext, TransactionTranslator, TransactionTranslatorThinkTime,
+};
 use crate::registers::find_extended;
 
 /// Any value `make` accepts: a byte Kani chooses, kept to the ones `make` does not refuse.
@@ -176,6 +179,165 @@ fn a_slot_context_keeps_each_field_in_its_own_bits() {
     assert_eq!(slot[0] & !((0xf << 20) | (0x1f << 27)), 0);
     assert_eq!(slot[1], (port.get() as u32) << 16);
     assert_eq!(slot[2..], [0; 6]);
+}
+
+/// Any route string [`RouteString::new`] accepts: a 20-bit value Kani chooses, kept to the ones
+/// with no gap.
+fn any_route() -> RouteString {
+    let made = RouteString::new(kani::any());
+    kani::assume(made.is_some());
+    made.unwrap()
+}
+
+/// Any hub's fields, whatever its port count, translator count and think time.
+fn any_hub() -> Hub {
+    Hub {
+        ports: kani::any(),
+        multiple_transaction_translators: kani::any(),
+        think_time: any_of(|code| match code {
+            0 => Some(TransactionTranslatorThinkTime::EightBitTimes),
+            1 => Some(TransactionTranslatorThinkTime::SixteenBitTimes),
+            2 => Some(TransactionTranslatorThinkTime::TwentyFourBitTimes),
+            3 => Some(TransactionTranslatorThinkTime::ThirtyTwoBitTimes),
+            _ => None,
+        }),
+    }
+}
+
+/// Any slot context: any speed, root port, route, entries, hub fields or none, translator or none.
+fn any_slot_context() -> SlotContext {
+    let hub = if kani::any() { Some(any_hub()) } else { None };
+    let transaction_translator = if kani::any() {
+        Some(TransactionTranslator {
+            hub_slot: any_of(SlotId::new),
+            port: any_of(core::num::NonZeroU8::new),
+            multiple_transaction_translators: kani::any(),
+        })
+    } else {
+        None
+    };
+    SlotContext {
+        speed: any_of(PortSpeed::new),
+        root_hub_port: any_of(PortNumber::new),
+        route: any_route(),
+        entries: any_of(DeviceContextIndex::new),
+        hub,
+        transaction_translator,
+    }
+}
+
+/// Falsification: replayable `falsifications/verification.a_route_string_grows_by_one_tier_per_hub.patch`
+/// **A route string grows by exactly one four-bit tier per hub, and never past five** (xHCI 1.2
+/// section 8.9). For every route [`RouteString::new`] accepts and every port, `downstream` accepts
+/// exactly ports 1 to 15 below a route of fewer than five tiers; the new route keeps every tier of
+/// the old one, puts the port in the next tier, is itself a route `new` accepts, and has one tier
+/// more.
+#[kani::proof]
+fn a_route_string_grows_by_one_tier_per_hub() {
+    let route = any_route();
+    let port: u8 = kani::any();
+    let tiers = route.tiers();
+    assert!(tiers <= RouteString::MAXIMUM_TIERS);
+    assert!(route.get() >> 20 == 0);
+    match route.downstream(port) {
+        Some(below) => {
+            assert!((1..=15).contains(&port) && tiers < RouteString::MAXIMUM_TIERS);
+            let shift = 4 * tiers as u32;
+            assert_eq!(below.get() & ((1 << shift) - 1), route.get());
+            assert_eq!(below.get() >> shift, port as u32);
+            assert_eq!(below.tiers(), tiers + 1);
+            assert_eq!(RouteString::new(below.get()), Some(below));
+        }
+        None => assert!(port == 0 || port > 15 || tiers == RouteString::MAXIMUM_TIERS),
+    }
+}
+
+/// Falsification: replayable `falsifications/verification.a_hub_slot_context_keeps_each_field_in_its_own_bits.patch`
+/// **A slot context with a route, hub fields and a translator holds each field in its own bits,
+/// for every input** (xHCI 1.2 section 6.2.2). The route, speed, entries, root port, port count,
+/// translator slot and port read back from their fields; Hub is set exactly for a hub; MTT and the
+/// think time are set only as the specification allows; and the reserved bits and dwords stay 0.
+#[kani::proof]
+fn a_hub_slot_context_keeps_each_field_in_its_own_bits() {
+    let context = any_slot_context();
+    let w = context.double_words();
+    let is_high = context.speed == PortSpeed::HIGH;
+    assert_eq!(w[0] & 0xf_ffff, context.route.get());
+    assert_eq!((w[0] >> 20) & 0xf, context.speed.get() as u32);
+    assert_eq!(w[0] >> 27, context.entries.get() as u32);
+    assert_eq!((w[0] >> 26) & 1, context.hub.is_some() as u32);
+    assert_eq!((w[0] >> 24) & 1, 0, "dword 0 bit 24 is reserved");
+    assert_eq!((w[1] >> 16) & 0xff, context.root_hub_port.get() as u32);
+    assert_eq!(w[1] & 0xffff, 0, "the maximum exit latency stays 0");
+    let hub_multiple =
+        matches!(context.hub, Some(h) if is_high && h.multiple_transaction_translators);
+    let translator_multiple =
+        matches!(context.transaction_translator, Some(t) if t.multiple_transaction_translators);
+    assert_eq!((w[0] >> 25) & 1 == 1, hub_multiple || translator_multiple);
+    match context.hub {
+        Some(hub) => {
+            assert_eq!(w[1] >> 24, hub.ports as u32);
+            let think = if is_high { hub.think_time as u32 } else { 0 };
+            assert_eq!((w[2] >> 16) & 3, think);
+        }
+        None => assert_eq!((w[1] >> 24, (w[2] >> 16) & 3), (0, 0)),
+    }
+    match context.transaction_translator {
+        Some(t) => {
+            assert_eq!(w[2] & 0xff, t.hub_slot.get() as u32);
+            assert_eq!((w[2] >> 8) & 0xff, t.port.get() as u32);
+        }
+        None => assert_eq!(w[2] & 0xffff, 0),
+    }
+    assert_eq!(
+        w[2] >> 18,
+        0,
+        "the reserved bits and the interrupter target stay 0"
+    );
+    assert_eq!(w[3..], [0; 5]);
+}
+
+/// Falsification: replayable `falsifications/verification.a_device_behind_a_hub_talks_through_the_nearest_high_speed_hub.patch`
+/// **A device behind a hub keeps the hub's root port, extends its route, and talks through the
+/// translator xHCI 1.2 section 4.3.3 names**, for every hub context and every child. A low-speed or
+/// full-speed child of a high-speed hub uses that hub's translator on its own port; one below a
+/// slower hub inherits the hub's translator; a child at high speed or faster uses none. Only a hub
+/// has children, and only on ports it has.
+#[kani::proof]
+fn a_device_behind_a_hub_talks_through_the_nearest_high_speed_hub() {
+    let parent = any_slot_context();
+    let hub_slot = any_of(SlotId::new);
+    let port: u8 = kani::any();
+    let speed = any_of(PortSpeed::new);
+    let entries = any_of(DeviceContextIndex::new);
+    let Some(child) = parent.behind_hub(hub_slot, port, speed, entries) else {
+        assert!(
+            parent.hub.is_none_or(|hub| port > hub.ports)
+                || parent.route.downstream(port).is_none()
+        );
+        return;
+    };
+    let hub = parent.hub.unwrap();
+    assert!(port >= 1 && port <= hub.ports);
+    assert_eq!(Some(child.route), parent.route.downstream(port));
+    assert_eq!(child.root_hub_port, parent.root_hub_port);
+    assert_eq!(
+        (child.speed, child.entries, child.hub),
+        (speed, entries, None)
+    );
+    let is_slow = speed == PortSpeed::FULL || speed == PortSpeed::LOW;
+    let expected = if !is_slow {
+        None
+    } else if parent.speed == PortSpeed::HIGH {
+        Some(TransactionTranslator {
+            hub_slot,
+            port: core::num::NonZeroU8::new(port).unwrap(),
+            multiple_transaction_translators: hub.multiple_transaction_translators,
+        })
+    } else {
+        parent.transaction_translator
+    };
+    assert_eq!(child.transaction_translator, expected);
 }
 
 /// Falsification: replayable `falsifications/verification.an_endpoint_context_keeps_each_field_in_its_own_bits.patch`
