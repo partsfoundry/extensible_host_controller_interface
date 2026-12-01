@@ -32,6 +32,23 @@ Every name below that is new is provisional until the first release.
 - `Event::EventData` field `transferred` and `Event::Transfer` field `residual` are now
   `transferred_bytes` and `residual_bytes`, and `TransferLength` is now `TransferByteCount`.
   The maintainer ratified the other event names as built on 2026-11-30.
+- A refusal is a `Result` whose error says why, in one shape for every error: `#[non_exhaustive]`,
+  `Display` in lower case, `core::error::Error`, and `Clone`, `Copy`, `PartialEq`, `Eq` and
+  `Hash`.
+- Breaking: `ProducerRing::complete` returns `Result<(), CompleteError>` in place of a `bool`.
+  `CompleteError::Stale` is an entry of the ring with no outstanding TRB (reported already,
+  overwritten, or not placed yet), and `CompleteError::Foreign` is no TRB entry of the ring.
+- Breaking: `registers::find_extended` returns `Result<Option<u64>, FindExtendedError>`. `Ok(None)`
+  is an absent id or no list; `FindExtendedError` has `kind()`, `OutsideLimit` or `TooManyHops`
+  in `FindExtendedErrorKind`, and `offset()`, where the walk would have read next. A broken
+  controller no longer reads as an absent capability.
+- `ProducerRing::try_new` and `EventRing::try_new` refuse a size out of range with
+  `NewRingError::EntriesOutOfRange`, which names the size and the range; `new` still panics on
+  one, as its `# Panics` section says.
+- `CompleteError`, `NewRingError`, `FindExtendedError`, `FindExtendedErrorKind` and `try_new` were
+  ratified as built on 2026-11-30.
+- A new proof, `complete_tells_a_stale_physical_address_from_a_foreign_one`, and the capability walk's proof
+  covers its refusals.
 
 ## 0.1.0-pre.5
 

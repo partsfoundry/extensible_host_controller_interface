@@ -346,14 +346,23 @@ impl Capabilities {
 }
 
 /// **Find an extended capability** with id `id`, walking the list from `first` (the byte offset
-/// [`Capabilities::extended`] gives) through a `read` of dwords at byte offsets. `None` when the
-/// list has no such entry, ends, or leaves `limit` bytes.
+/// [`Capabilities::extended`] gives) through a `read` of dwords at byte offsets. `Ok(None)` when
+/// the list has no such entry or there is no list (`first` is 0).
 ///
 /// Bounded at 64 hops and by `limit`: the list is a linked list in a device's register file, so a
 /// broken controller must end the walk, not hang the caller walking it.
 ///
+/// # Errors
+/// Each refusal means a broken controller or a `limit` short of the register file, never an absent
+/// capability. [`FindExtendedError::offset`] is where the walk would have read next.
+///
+/// - [`FindExtendedErrorKind::OutsideLimit`] when the next entry's dword does not end at or before
+///   `limit`.
+/// - [`FindExtendedErrorKind::TooManyHops`] when 64 entries were read and the list goes on.
+///
 /// ```
 /// use extensible_host_controller_interface::{extended_capabilities, registers};
+/// use registers::FindExtendedErrorKind;
 ///
 /// // A legacy support capability (id 1) at 0x20 whose next is 4 dwords on, then a Supported
 /// // Protocol capability (id 2) at 0x30 that ends the list.
@@ -363,36 +372,103 @@ impl Capabilities {
 ///     _ => 0,
 /// };
 /// let id = extended_capabilities::SUPPORTED_PROTOCOL_EXTENDED_CAPABILITY_ID;
-/// assert_eq!(registers::find_extended(0x20, 0x1000, id, &mut read), Some(0x30));
-/// assert_eq!(registers::find_extended(0x20, 0x1000, 0xc0, &mut read), None);
+/// assert_eq!(registers::find_extended(0x20, 0x1000, id, &mut read), Ok(Some(0x30)));
+/// assert_eq!(registers::find_extended(0x20, 0x1000, 0xc0, &mut read), Ok(None));
+/// // A register window that ends before the second entry's dword does.
+/// let refused = registers::find_extended(0x20, 0x30, id, &mut read).unwrap_err();
+/// assert_eq!((refused.kind(), refused.offset()), (FindExtendedErrorKind::OutsideLimit, 0x30));
 /// ```
 pub fn find_extended(
     first: u64,
     limit: u64,
     id: u8,
     read: &mut dyn FnMut(u64) -> u32,
-) -> Option<u64> {
+) -> Result<Option<u64>, FindExtendedError> {
+    if first == 0 {
+        return Ok(None);
+    }
+    let outside = |at: u64| FindExtendedError {
+        kind: FindExtendedErrorKind::OutsideLimit,
+        offset: at,
+    };
+    let inside = |at: u64| at.checked_add(4).is_some_and(|end| end <= limit);
     let mut at = first;
     for _ in 0..64 {
-        if at == 0 || at.checked_add(4)? > limit {
-            return None;
+        if !inside(at) {
+            return Err(outside(at));
         }
         let head = read(at);
         if head as u8 == id {
-            return Some(at);
+            return Ok(Some(at));
         }
         let next = u64::from((head >> 8) & 0xff) * 4;
         if next == 0 {
-            return None;
+            return Ok(None);
         }
-        at = at.checked_add(next)?;
+        // An entry this close to the end of the address space points past it, so the walk would
+        // read at u64::MAX, which `inside` refuses.
+        at = at.saturating_add(next);
     }
-    None
+    if !inside(at) {
+        return Err(outside(at));
+    }
+    Err(FindExtendedError {
+        kind: FindExtendedErrorKind::TooManyHops,
+        offset: at,
+    })
 }
+
+/// **Why [`find_extended`] stopped without an answer**: what went wrong, from
+/// [`kind`](Self::kind), and where, from [`offset`](Self::offset).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub struct FindExtendedError {
+    kind: FindExtendedErrorKind,
+    offset: u64,
+}
+
+impl FindExtendedError {
+    /// What went wrong.
+    pub const fn kind(&self) -> FindExtendedErrorKind {
+        self.kind
+    }
+
+    /// The byte offset the walk would have read next: `first`, or the offset an entry's next
+    /// pointer gave. [`u64::MAX`] stands for an offset past the end of the address space.
+    pub const fn offset(&self) -> u64 {
+        self.offset
+    }
+}
+
+/// **What went wrong in a [`FindExtendedError`].**
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum FindExtendedErrorKind {
+    /// The next entry's dword does not end at or before `limit`.
+    OutsideLimit,
+    /// The walk read 64 entries and the list went on, as a list that loops does.
+    TooManyHops,
+}
+
+impl core::fmt::Display for FindExtendedError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        let what = match self.kind {
+            FindExtendedErrorKind::OutsideLimit => "the extended capability list leaves the limit",
+            FindExtendedErrorKind::TooManyHops => {
+                "the extended capability list goes on past 64 entries"
+            }
+        };
+        write!(f, "{what} at offset {:#x}", self.offset)
+    }
+}
+
+impl core::error::Error for FindExtendedError {}
 
 #[cfg(test)]
 mod tests {
+    extern crate std;
     use super::*;
+    use std::string::ToString;
 
     fn port(n: u8) -> PortNumber {
         PortNumber::new(n).unwrap()
@@ -512,8 +588,8 @@ mod tests {
             0x104 => 1,
             _ => 0,
         };
-        assert_eq!(find_extended(0x100, 0x1000, 1, &mut read), Some(0x104));
-        assert_eq!(find_extended(0x100, 0x108, 1, &mut read), Some(0x104));
+        assert_eq!(find_extended(0x100, 0x1000, 1, &mut read), Ok(Some(0x104)));
+        assert_eq!(find_extended(0x100, 0x108, 1, &mut read), Ok(Some(0x104)));
     }
 
     #[test]
@@ -524,17 +600,62 @@ mod tests {
             0x110 => 1,
             _ => 0,
         };
-        assert_eq!(find_extended(0x100, 0x1000, 1, &mut read), Some(0x110));
-        assert_eq!(find_extended(0x100, 0x1000, 10, &mut read), None);
-        assert_eq!(find_extended(0x100, 0x110, 1, &mut read), None);
-        // A self-loop (next = 0 hops is "end", so a loop needs a cycle of two).
-        let mut looping = |at: u64| {
-            if at == 0x100 {
-                2 | 1 << 8
-            } else {
-                2 | 0xff << 8
-            }
+        assert_eq!(find_extended(0x100, 0x1000, 1, &mut read), Ok(Some(0x110)));
+        // An absent id at the list's end, and no list at all.
+        assert_eq!(find_extended(0x100, 0x1000, 10, &mut read), Ok(None));
+        assert_eq!(find_extended(0, 0x1000, 1, &mut read), Ok(None));
+    }
+
+    /// **A walk that leaves the limit is refused where it would read**: the second entry, the
+    /// first one, and a next pointer that runs past the end of the address space.
+    #[test]
+    fn a_walk_out_of_the_limit_is_refused_with_its_offset() {
+        let mut read = |at: u64| match at {
+            0x100 => 2 | 4 << 8,
+            0x110 => 1,
+            _ => 2 | 4 << 8,
         };
-        assert_eq!(find_extended(0x100, u64::MAX, 1, &mut looping), None);
+        let refused = find_extended(0x100, 0x110, 1, &mut read).unwrap_err();
+        assert_eq!(
+            (refused.kind(), refused.offset()),
+            (FindExtendedErrorKind::OutsideLimit, 0x110)
+        );
+        assert_eq!(
+            refused.to_string(),
+            "the extended capability list leaves the limit at offset 0x110"
+        );
+        let refused = find_extended(0x2000, 0x1000, 1, &mut read).unwrap_err();
+        assert_eq!(
+            (refused.kind(), refused.offset()),
+            (FindExtendedErrorKind::OutsideLimit, 0x2000)
+        );
+        let last = u64::MAX - 7;
+        let refused = find_extended(last, u64::MAX, 1, &mut read).unwrap_err();
+        assert_eq!(
+            (refused.kind(), refused.offset()),
+            (FindExtendedErrorKind::OutsideLimit, u64::MAX)
+        );
+    }
+
+    /// **A list that loops is refused after 64 entries**, at the offset of the 65th.
+    #[test]
+    fn a_looping_list_is_refused_after_64_hops() {
+        // A self-loop is impossible (a next of 0 ends the list), so the loop here never ends: each
+        // entry points one dword on, and none has the id.
+        let mut reads = 0;
+        let mut looping = |_: u64| {
+            reads += 1;
+            2 | 1 << 8
+        };
+        let refused = find_extended(0x100, u64::MAX, 1, &mut looping).unwrap_err();
+        assert_eq!(
+            (refused.kind(), refused.offset()),
+            (FindExtendedErrorKind::TooManyHops, 0x100 + 64 * 4)
+        );
+        assert_eq!(reads, 64);
+        assert_eq!(
+            refused.to_string(),
+            "the extended capability list goes on past 64 entries at offset 0x200"
+        );
     }
 }

@@ -1,0 +1,21 @@
+Falsifies `extensible_host_controller_interface::verification::complete_tells_a_stale_physical_address_from_a_foreign_one`.
+
+The defect: `ProducerRing::complete` takes the link entry for an ordinary entry of the ring. A
+report of the link's address is then refused as stale, or accepted, where it is foreign: the link
+holds no TRB the caller placed.
+
+Expected to fail: the harness's check that a refusal as stale, or an accepted report, names an
+entry of the ring.
+
+diff --git a/src/ring.rs b/src/ring.rs
+--- a/src/ring.rs
++++ b/src/ring.rs
+@@ -195,7 +195,7 @@ impl ProducerRing {
+         let Some(offset) = transfer_request_block_physical_address.checked_sub(self.base) else {
+             return Err(CompleteError::Foreign);
+         };
+-        if offset % 16 != 0 || offset / 16 >= u64::from(usable) {
++        if offset % 16 != 0 || offset / 16 > u64::from(usable) {
+             return Err(CompleteError::Foreign);
+         }
+         let index = (offset / 16) as u16;

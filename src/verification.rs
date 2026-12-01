@@ -82,8 +82,9 @@ fn the_event_ring_stays_in_bounds_and_flips_only_at_the_wrap() {
 /// Falsification: replayable `falsifications/verification.the_capability_walk_ends_and_stays_inside_the_limit.patch`
 /// **The extended-capability walk ends within 64 reads, reads only inside `limit`, moves forward on
 /// every hop, and returns only an entry it read whose id matched**, whatever dword the controller
-/// returns at each offset. The register file is modeled as arbitrary per read, which includes every
-/// fixed register file.
+/// returns at each offset. A refusal names its cause truly: one outside the limit names an offset
+/// whose dword does not end inside it, and one for its hops comes after exactly 64 reads. The
+/// register file is modeled as arbitrary per read, which includes every fixed register file.
 #[kani::proof]
 #[kani::unwind(66)]
 fn the_capability_walk_ends_and_stays_inside_the_limit() {
@@ -106,10 +107,32 @@ fn the_capability_walk_ends_and_stays_inside_the_limit() {
         };
         find_extended(first, limit, id, &mut read)
     };
-    if let Some(at) = found {
-        let (read_at, head) = last.unwrap();
-        assert_eq!(at, read_at);
-        assert_eq!(head as u8, id);
+    match found {
+        Ok(Some(at)) => {
+            let (read_at, head) = last.unwrap();
+            assert_eq!(at, read_at);
+            assert_eq!(head as u8, id);
+        }
+        Ok(None) => {}
+        Err(refused) => match refused.kind() {
+            registers::FindExtendedErrorKind::OutsideLimit => {
+                assert!(
+                    refused
+                        .offset()
+                        .checked_add(4)
+                        .is_none_or(|end| end > limit)
+                );
+            }
+            registers::FindExtendedErrorKind::TooManyHops => {
+                assert_eq!(reads, 64);
+                assert!(
+                    refused
+                        .offset()
+                        .checked_add(4)
+                        .is_some_and(|end| end <= limit)
+                );
+            }
+        },
     }
 }
 
@@ -688,6 +711,55 @@ fn a_producer_and_a_consumer_agree_across_the_wrap() {
                 assert_eq!(seen.0[0], consumed);
                 dequeue += 1;
             }
+        }
+    }
+}
+
+/// Falsification: replayable `falsifications/verification.complete_tells_a_stale_physical_address_from_a_foreign_one.patch`
+/// **`complete` refuses an address as foreign exactly when it is no TRB entry of the ring, as stale
+/// exactly when it is an entry with no outstanding TRB, and changes nothing when it refuses**, from
+/// every reachable state of every ring size [`ProducerRing::try_new`] accepts. An accepted report
+/// leaves the TRBs after the reported one outstanding and no others.
+#[kani::proof]
+fn complete_tells_a_stale_physical_address_from_a_foreign_one() {
+    let entries: u16 = kani::any();
+    let enqueue: u16 = kani::any();
+    let completed: u16 = kani::any();
+    kani::assume(ProducerRing::try_new(0, entries).is_ok());
+    let usable = entries - 1;
+    kani::assume(enqueue < usable && completed < usable);
+    let base: u64 = kani::any();
+    // The ring is a physical range that exists, so its end does not wrap the address space.
+    kani::assume(base.checked_add(u64::from(entries) * 16).is_some());
+    let mut ring = ProducerRing {
+        base,
+        entries,
+        enqueue,
+        cycle: kani::any(),
+        completed,
+    };
+    let before = ring;
+    let address: u64 = kani::any();
+    let entry =
+        address >= base && (address - base) % 16 == 0 && (address - base) / 16 < u64::from(usable);
+    let index = ((address.wrapping_sub(base)) / 16) as u16;
+    let outstanding = entry && (index + usable - completed) % usable < before.outstanding();
+    match ring.complete(address) {
+        Err(CompleteError::Foreign) => {
+            assert!(!entry);
+            assert_eq!(ring, before);
+        }
+        Err(CompleteError::Stale) => {
+            assert!(entry && !outstanding);
+            assert_eq!(ring, before);
+        }
+        Ok(()) => {
+            assert!(outstanding);
+            assert_eq!(ring.completed, (index + 1) % usable);
+            assert_eq!(
+                ring.outstanding(),
+                before.outstanding() - ((index + usable - completed) % usable + 1)
+            );
         }
     }
 }

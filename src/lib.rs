@@ -33,7 +33,7 @@
 //! // Write placement.transfer_request_block at this address, then ring doorbell 0.
 //! assert_eq!(ring.entry_physical_address(placement.index), 0x1000);
 //! // When the Command Completion Event names that TRB, report it.
-//! assert!(ring.complete(0x1000));
+//! ring.complete(0x1000).unwrap();
 //! ```
 //!
 //! `examples/fake_controller.rs` in the repository runs whole control transfers against a
@@ -93,7 +93,9 @@ pub use completion::CompletionCode;
 pub use context::interrupt_interval;
 pub use event::Event;
 pub use identity::{DeviceContextIndex, PortNumber, PortSpeed, SlotId};
-pub use ring::{EventRing, ProducerRing, TransferRequestBlockPlacement};
+pub use ring::{
+    CompleteError, EventRing, NewRingError, ProducerRing, TransferRequestBlockPlacement,
+};
 pub use transfer_request_block::{
     Direction, TransferByteCount, TransferRequestBlock, TransferType,
     fits_one_transfer_request_block,
