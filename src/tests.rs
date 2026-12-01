@@ -809,7 +809,7 @@ fn try_enqueue_refuses_at_capacity_until_a_completion_frees_an_entry() {
 /// nothing: one below the ring, one not on a 16-byte boundary, the link entry, and one past the
 /// ring.
 #[test]
-fn complete_refuses_a_foreign_address() {
+fn complete_refuses_a_foreign_physical_address() {
     let mut ring = ProducerRing::new(0x1000, 4);
     for _ in 0..2 {
         assert!(
@@ -831,7 +831,7 @@ fn complete_refuses_a_foreign_address() {
 /// **`complete` refuses an entry of the ring that holds no outstanding TRB as stale**, and
 /// changes nothing: an entry with none placed yet, and one already reported.
 #[test]
-fn complete_refuses_a_stale_address() {
+fn complete_refuses_a_stale_physical_address() {
     let mut ring = ProducerRing::new(0x1000, 4);
     let a = ring
         .try_enqueue(TransferRequestBlock::enable_slot())

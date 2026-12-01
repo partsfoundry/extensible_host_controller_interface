@@ -715,13 +715,13 @@ fn a_producer_and_a_consumer_agree_across_the_wrap() {
     }
 }
 
-/// Falsification: replayable `falsifications/verification.complete_tells_a_stale_address_from_a_foreign_one.patch`
+/// Falsification: replayable `falsifications/verification.complete_tells_a_stale_physical_address_from_a_foreign_one.patch`
 /// **`complete` refuses an address as foreign exactly when it is no TRB entry of the ring, as stale
 /// exactly when it is an entry with no outstanding TRB, and changes nothing when it refuses**, from
 /// every reachable state of every ring size [`ProducerRing::try_new`] accepts. An accepted report
 /// leaves the TRBs after the reported one outstanding and no others.
 #[kani::proof]
-fn complete_tells_a_stale_address_from_a_foreign_one() {
+fn complete_tells_a_stale_physical_address_from_a_foreign_one() {
     let entries: u16 = kani::any();
     let enqueue: u16 = kani::any();
     let completed: u16 = kani::any();

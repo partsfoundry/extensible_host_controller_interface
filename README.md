@@ -96,7 +96,7 @@ Fifteen [Kani](https://github.com/model-checking/kani) harnesses, in `src/verifi
 - `a_producer_and_a_consumer_agree_across_the_wrap`: a modeled controller follows the cycle bits
   and the link of a ring of 3 to 5 entries, through any ten steps within the ring's capacity. It
   sees a TRB exactly when one is outstanding, in the order the producer placed them.
-- `complete_tells_a_stale_address_from_a_foreign_one`: from every reachable state of every ring
+- `complete_tells_a_stale_physical_address_from_a_foreign_one`: from every reachable state of every ring
   size, `ProducerRing::complete` refuses an address as foreign exactly when it is no TRB entry of
   the ring, and as stale exactly when it is an entry with no outstanding TRB. A refusal changes
   nothing, and an accepted report leaves outstanding only the TRBs after the one it names.

@@ -47,7 +47,7 @@ Every name below that is new is provisional until the first release.
   one, as its `# Panics` section says.
 - `CompleteError`, `NewRingError`, `FindExtendedError`, `FindExtendedErrorKind` and `try_new` were
   ratified as built on 2026-11-30.
-- A new proof, `complete_tells_a_stale_address_from_a_foreign_one`, and the capability walk's proof
+- A new proof, `complete_tells_a_stale_physical_address_from_a_foreign_one`, and the capability walk's proof
   covers its refusals.
 
 ## 0.1.0-pre.5

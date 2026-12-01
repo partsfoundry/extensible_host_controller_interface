@@ -1,4 +1,4 @@
-Falsifies `extensible_host_controller_interface::verification::complete_tells_a_stale_address_from_a_foreign_one`.
+Falsifies `extensible_host_controller_interface::verification::complete_tells_a_stale_physical_address_from_a_foreign_one`.
 
 The defect: `ProducerRing::complete` takes the link entry for an ordinary entry of the ring. A
 report of the link's address is then refused as stale, or accepted, where it is foreign: the link
