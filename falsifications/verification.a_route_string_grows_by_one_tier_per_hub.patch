@@ -1,0 +1,19 @@
+Falsifies `extensible_host_controller_interface::verification::a_route_string_grows_by_one_tier_per_hub`.
+
+The defect: `RouteString::downstream` accepts port 16, whose fifth bit spills into the next tier, so the route names port 0 on this hub and port 1 on a hub below it.
+
+Expected to fail: the harness's check that `downstream` accepts only ports 1 to 15, or that the new tier holds the port.
+
+diff --git a/src/context.rs b/src/context.rs
+index af68a0d..4663bd6 100644
+--- a/src/context.rs
++++ b/src/context.rs
+@@ -171,7 +171,7 @@ impl RouteString {
+     /// the port is not 1 to 15 or the route already passes through five hubs.
+     pub const fn downstream(self, port: u8) -> Option<RouteString> {
+         let tiers = self.tiers();
+-        if port == 0 || port > 15 || tiers >= RouteString::MAXIMUM_TIERS {
++        if port == 0 || port > 16 || tiers >= RouteString::MAXIMUM_TIERS {
+             None
+         } else {
+             Some(RouteString(self.0 | (port as u32) << (4 * tiers as u32)))

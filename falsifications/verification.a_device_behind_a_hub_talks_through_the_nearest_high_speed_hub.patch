@@ -1,0 +1,19 @@
+Falsifies `extensible_host_controller_interface::verification::a_device_behind_a_hub_talks_through_the_nearest_high_speed_hub`.
+
+The defect: `SlotContext::behind_hub` gives a slow child its own hub's translator when that hub is full speed rather than high speed, so a keyboard below a high-speed hub inherits no translator and the controller sends it full-speed traffic at high speed.
+
+Expected to fail: the harness's check that the child's translator is the one section 4.3.3 names.
+
+diff --git a/src/context.rs b/src/context.rs
+index af68a0d..6565a19 100644
+--- a/src/context.rs
++++ b/src/context.rs
+@@ -360,7 +360,7 @@ impl SlotContext {
+         let is_slow = speed.get() == PortSpeed::FULL.get() || speed.get() == PortSpeed::LOW.get();
+         let transaction_translator = if !is_slow {
+             None
+-        } else if self.speed.get() == PortSpeed::HIGH.get() {
++        } else if self.speed.get() == PortSpeed::FULL.get() {
+             // `downstream` refused port 0, so this never takes the `None` arm.
+             match NonZeroU8::new(port) {
+                 Some(port) => Some(TransactionTranslator {

@@ -3,6 +3,22 @@
 Dates are UTC. One line per release, what changed and why, so a reader of the diff has the
 sentence beside it.
 
+## Unreleased
+
+Every name below that is new is provisional until the first release.
+
+- A slot context can describe a device behind a hub (xHCI 1.2 sections 4.3.3, 6.2.2 and 8.9).
+  `context::RouteString` is the route through at most five hubs, with `ROOT`, `MAXIMUM_TIERS`,
+  `new`, `get`, `tiers` and `downstream`; a hub port past 15 has no route and is refused.
+  `context::Hub` carries a hub's port count, multiple transaction translators and think time
+  (`context::TransactionTranslatorThinkTime`, with `from_bit_times` and `bit_times`), and
+  `context::TransactionTranslator` the high-speed hub slot and port a low-speed or full-speed
+  device talks through. `context::SlotContext` holds them all with the speed, root port and
+  entries; `on_root_port` builds a root port's device, `behind_hub` works out a child's route and
+  translator from its hub's context, and `double_words` gives the eight words. `context::slot` is
+  unchanged.
+- Three proofs cover the route string, the hub fields' bits and the translator rule.
+
 ## 0.1.0-pre.6
 
 Every name below that is new is provisional until the first release.
