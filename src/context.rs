@@ -160,11 +160,20 @@ impl RouteString {
 
     /// How many hubs the route passes through, 0 to 5: the count of nonzero tiers from the lowest.
     pub const fn tiers(self) -> u8 {
-        let mut tiers = 0;
-        while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) & 0xf != 0 {
-            tiers += 1;
+        let bits = self.0;
+        if bits & 0xf == 0 {
+            0
+        } else if bits & 0xf0 == 0 {
+            1
+        } else if bits & 0xf00 == 0 {
+            2
+        } else if bits & 0xf000 == 0 {
+            3
+        } else if bits & 0xf_0000 == 0 {
+            4
+        } else {
+            5
         }
-        tiers
     }
 
     /// The route of the device on port `port` of the hub at the end of this route, or `None` if

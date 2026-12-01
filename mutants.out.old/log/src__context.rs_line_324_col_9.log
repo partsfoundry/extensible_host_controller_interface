@@ -1,0 +1,77 @@
+
+*** src/context.rs:324:9: replace SlotContext::on_root_port -> SlotContext with Default::default()
+
+*** mutation diff:
+--- src/context.rs
++++ replace SlotContext::on_root_port -> SlotContext with Default::default()
+@@ -316,24 +316,17 @@
+ impl SlotContext {
+     /// A device on root port `port` at `speed`, whose highest context is `entries`: no route, no
+     /// hub fields, no translator.
+     pub const fn on_root_port(
+         speed: PortSpeed,
+         port: PortNumber,
+         entries: DeviceContextIndex,
+     ) -> SlotContext {
+-        SlotContext {
+-            speed,
+-            root_hub_port: port,
+-            route: RouteString::ROOT,
+-            entries,
+-            hub: None,
+-            transaction_translator: None,
+-        }
++        Default::default() /* ~ changed by cargo-mutants ~ */
+     }
+ 
+     /// **The context of the device at `speed` on port `port` of this hub**, which sits in slot
+     /// `hub_slot`, with `entries` its highest context. The device keeps the hub's root port, and
+     /// its route gains the port as its next tier.
+     ///
+     /// A low-speed or full-speed device below a high-speed hub talks through that hub's
+     /// translator, on this port. Below a full-speed or low-speed hub it talks through the
+
+
+*** /home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo test --no-run --verbose --package=extensible_host_controller_interface@0.1.0-pre.6
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+       Dirty extensible_host_controller_interface v0.1.0-pre.6 (/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-l5xuQ1.tmp): the file `src/context.rs` has changed (1796168586.132237328s, 1s after last build at 1796168585.365229591s)
+   Compiling extensible_host_controller_interface v0.1.0-pre.6 (/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-l5xuQ1.tmp)
+     Running `/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name extensible_host_controller_interface --edition=2024 src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --warn=unsafe_op_in_unsafe_fn --warn=unexpected_cfgs '--warn=clippy::semicolon_if_nothing_returned' '--warn=clippy::ptr_as_ptr' --warn=missing_docs '--warn=clippy::manual_let_else' '--warn=clippy::doc_markdown' '--warn=clippy::cast_ptr_alignment' --check-cfg 'cfg(kani)' --test --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=37106ebd0a6bdc72 -C extra-filename=-c1053c77dc0e087d --out-dir /home/calef/.cache/tmp/cargo-mutants-hub-slot-context-l5xuQ1.tmp/target/debug/build/extensible_host_controller_interface/c1053c77dc0e087d/out -C incremental=/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-l5xuQ1.tmp/target/debug/incremental --force-warn=unused_crate_dependencies`
+     Running `/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name extensible_host_controller_interface --edition=2024 src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,link -C embed-bitcode=no -C debuginfo=2 --warn=unsafe_op_in_unsafe_fn --warn=unexpected_cfgs '--warn=clippy::semicolon_if_nothing_returned' '--warn=clippy::ptr_as_ptr' --warn=missing_docs '--warn=clippy::manual_let_else' '--warn=clippy::doc_markdown' '--warn=clippy::cast_ptr_alignment' --check-cfg 'cfg(kani)' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=26246885ac98b2a5 -C extra-filename=-616218bd9dd9c1de --out-dir /home/calef/.cache/tmp/cargo-mutants-hub-slot-context-l5xuQ1.tmp/target/debug/build/extensible_host_controller_interface/616218bd9dd9c1de/out -C incremental=/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-l5xuQ1.tmp/target/debug/incremental --force-warn=unused_crate_dependencies`
+error[E0277]: the trait bound `SlotContext: Default` is not satisfied
+   --> src/context.rs:324:9
+    |
+324 |         Default::default() /* ~ changed by cargo-mutants ~ */
+    |         ^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `Default` is not implemented for `SlotContext`
+   --> src/context.rs:299:1
+    |
+299 | pub struct SlotContext {
+    | ^^^^^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `extensible_host_controller_interface` (lib) due to 1 previous error
+
+Caused by:
+  process didn't exit successfully: `/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name extensible_host_controller_interface --edition=2024 src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,link -C embed-bitcode=no -C debuginfo=2 --warn=unsafe_op_in_unsafe_fn --warn=unexpected_cfgs '--warn=clippy::semicolon_if_nothing_returned' '--warn=clippy::ptr_as_ptr' --warn=missing_docs '--warn=clippy::manual_let_else' '--warn=clippy::doc_markdown' '--warn=clippy::cast_ptr_alignment' --check-cfg 'cfg(kani)' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=26246885ac98b2a5 -C extra-filename=-616218bd9dd9c1de --out-dir /home/calef/.cache/tmp/cargo-mutants-hub-slot-context-l5xuQ1.tmp/target/debug/build/extensible_host_controller_interface/616218bd9dd9c1de/out -C incremental=/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-l5xuQ1.tmp/target/debug/incremental --force-warn=unused_crate_dependencies` (exit status: 1)
+warning: build failed, waiting for other jobs to finish...
+error[E0277]: the trait bound `context::SlotContext: Default` is not satisfied
+   --> src/context.rs:324:9
+    |
+324 |         Default::default() /* ~ changed by cargo-mutants ~ */
+    |         ^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `Default` is not implemented for `context::SlotContext`
+   --> src/context.rs:299:1
+    |
+299 | pub struct SlotContext {
+    | ^^^^^^^^^^^^^^^^^^^^^^
+
+error: could not compile `extensible_host_controller_interface` (lib test) due to 1 previous error
+
+Caused by:
+  process didn't exit successfully: `/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name extensible_host_controller_interface --edition=2024 src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --warn=unsafe_op_in_unsafe_fn --warn=unexpected_cfgs '--warn=clippy::semicolon_if_nothing_returned' '--warn=clippy::ptr_as_ptr' --warn=missing_docs '--warn=clippy::manual_let_else' '--warn=clippy::doc_markdown' '--warn=clippy::cast_ptr_alignment' --check-cfg 'cfg(kani)' --test --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=37106ebd0a6bdc72 -C extra-filename=-c1053c77dc0e087d --out-dir /home/calef/.cache/tmp/cargo-mutants-hub-slot-context-l5xuQ1.tmp/target/debug/build/extensible_host_controller_interface/c1053c77dc0e087d/out -C incremental=/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-l5xuQ1.tmp/target/debug/incremental --force-warn=unused_crate_dependencies` (exit status: 1)
+
+*** result: Failure(101)

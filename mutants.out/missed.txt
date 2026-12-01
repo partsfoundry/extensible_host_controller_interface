@@ -1,0 +1,13 @@
+src/context.rs:98:36: replace | with ^ in slot
+src/context.rs:186:37: replace | with ^ in RouteString::downstream
+src/context.rs:417:41: replace | with ^ in SlotContext::double_words
+src/context.rs:428:17: replace | with ^ in SlotContext::double_words
+src/context.rs:427:17: replace | with ^ in SlotContext::double_words
+src/context.rs:426:17: replace | with ^ in SlotContext::double_words
+src/context.rs:425:17: replace | with ^ in SlotContext::double_words
+src/context.rs:429:53: replace | with ^ in SlotContext::double_words
+src/context.rs:430:24: replace | with ^ in SlotContext::double_words
+src/context.rs:500:43: replace | with ^ in endpoint
+src/context.rs:500:16: replace | with ^ in endpoint
+src/context.rs:503:53: replace | with ^ in endpoint
+src/context.rs:555:39: replace > with >= in interrupt_interval

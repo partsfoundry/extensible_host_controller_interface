@@ -1,0 +1,21 @@
+--- src/context.rs
++++ replace * with / in RouteString::tiers
+@@ -156,17 +156,17 @@
+     /// The route's 20 bits.
+     pub const fn get(self) -> u32 {
+         self.0
+     }
+ 
+     /// How many hubs the route passes through, 0 to 5: the count of nonzero tiers from the lowest.
+     pub const fn tiers(self) -> u8 {
+         let mut tiers = 0;
+-        while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) & 0xf != 0 {
++        while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 / /* ~ changed by cargo-mutants ~ */ tiers as u32)) & 0xf != 0 {
+             tiers += 1;
+         }
+         tiers
+     }
+ 
+     /// The route of the device on port `port` of the hub at the end of this route, or `None` if
+     /// the port is not 1 to 15 or the route already passes through five hubs.
+     pub const fn downstream(self, port: u8) -> Option<RouteString> {

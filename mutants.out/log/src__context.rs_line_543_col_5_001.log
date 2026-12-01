@@ -1,0 +1,187 @@
+
+*** src/context.rs:543:5: replace interrupt_interval -> u8 with 1
+
+*** mutation diff:
+--- src/context.rs
++++ replace interrupt_interval -> u8 with 1
+@@ -535,35 +535,17 @@
+ /// the period is `2^Interval` microframes of 125 µs (xHCI 1.2 section 6.2.3.6).
+ /// `descriptor_interval` is the endpoint descriptor's `bInterval`.
+ ///
+ /// Full- and low-speed devices state the period in 1 ms frames (1 to 255), so the field is the
+ /// largest exponent whose period does not exceed it. That lands in the specification's 3 (1 ms) to
+ /// 10 (128 ms) for every `bInterval`, 0 read as 1. High-speed and `SuperSpeed` devices already state an exponent, plus one (1 to 16),
+ /// so the field is that minus one.
+ pub const fn interrupt_interval(speed: PortSpeed, descriptor_interval: u8) -> u8 {
+-    if speed.get() == PortSpeed::FULL.get() || speed.get() == PortSpeed::LOW.get() {
+-        let microframes = (if descriptor_interval == 0 {
+-            1
+-        } else {
+-            descriptor_interval
+-        }) as u32
+-            * 8;
+-        // 8 to 2040 microframes, so the exponent is 3 to 10 with no clamp.
+-        (31 - microframes.leading_zeros()) as u8
+-    } else {
+-        let clamped_interval = if descriptor_interval == 0 {
+-            1
+-        } else if descriptor_interval > 16 {
+-            16
+-        } else {
+-            descriptor_interval
+-        };
+-        clamped_interval - 1
+-    }
++    1 /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+ 
+     fn index(n: u8) -> DeviceContextIndex {
+         DeviceContextIndex::new(n).unwrap()
+
+
+*** /home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo test --no-run --verbose --package=extensible_host_controller_interface@0.1.0-pre.6
+       Dirty extensible_host_controller_interface v0.1.0-pre.6 (/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-w5TpV3.tmp): the file `src/context.rs` has changed (1796168657.405956310s, 1s after last build at 1796168656.777949974s)
+   Compiling extensible_host_controller_interface v0.1.0-pre.6 (/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-w5TpV3.tmp)
+     Running `/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name extensible_host_controller_interface --edition=2024 src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --warn=unsafe_op_in_unsafe_fn --warn=unexpected_cfgs '--warn=clippy::semicolon_if_nothing_returned' '--warn=clippy::ptr_as_ptr' --warn=missing_docs '--warn=clippy::manual_let_else' '--warn=clippy::doc_markdown' '--warn=clippy::cast_ptr_alignment' --check-cfg 'cfg(kani)' --test --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=37106ebd0a6bdc72 -C extra-filename=-c1053c77dc0e087d --out-dir /home/calef/.cache/tmp/cargo-mutants-hub-slot-context-w5TpV3.tmp/target/debug/build/extensible_host_controller_interface/c1053c77dc0e087d/out -C incremental=/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-w5TpV3.tmp/target/debug/incremental --force-warn=unused_crate_dependencies`
+     Running `/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name extensible_host_controller_interface --edition=2024 src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,link -C embed-bitcode=no -C debuginfo=2 --warn=unsafe_op_in_unsafe_fn --warn=unexpected_cfgs '--warn=clippy::semicolon_if_nothing_returned' '--warn=clippy::ptr_as_ptr' --warn=missing_docs '--warn=clippy::manual_let_else' '--warn=clippy::doc_markdown' '--warn=clippy::cast_ptr_alignment' --check-cfg 'cfg(kani)' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=26246885ac98b2a5 -C extra-filename=-616218bd9dd9c1de --out-dir /home/calef/.cache/tmp/cargo-mutants-hub-slot-context-w5TpV3.tmp/target/debug/build/extensible_host_controller_interface/616218bd9dd9c1de/out -C incremental=/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-w5TpV3.tmp/target/debug/incremental --force-warn=unused_crate_dependencies`
+warning: unused variable: `speed`
+   --> src/context.rs:542:33
+    |
+542 | pub const fn interrupt_interval(speed: PortSpeed, descriptor_interval: u8) -> u8 {
+    |                                 ^^^^^ help: if this is intentional, prefix it with an underscore: `_speed`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `descriptor_interval`
+   --> src/context.rs:542:51
+    |
+542 | pub const fn interrupt_interval(speed: PortSpeed, descriptor_interval: u8) -> u8 {
+    |                                                   ^^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_descriptor_interval`
+
+warning: `extensible_host_controller_interface` (lib) generated 2 warnings (run `cargo fix --lib -p extensible_host_controller_interface` to apply 2 suggestions)
+     Running `/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name fake_controller --edition=2024 examples/fake_controller.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type bin --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --warn=unsafe_op_in_unsafe_fn --warn=unexpected_cfgs '--warn=clippy::semicolon_if_nothing_returned' '--warn=clippy::ptr_as_ptr' --warn=missing_docs '--warn=clippy::manual_let_else' '--warn=clippy::doc_markdown' '--warn=clippy::cast_ptr_alignment' --check-cfg 'cfg(kani)' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=a20cfdc7499638b7 --out-dir /home/calef/.cache/tmp/cargo-mutants-hub-slot-context-w5TpV3.tmp/target/debug/build/extensible_host_controller_interface/9232be771cc33640/out -C incremental=/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-w5TpV3.tmp/target/debug/incremental --extern extensible_host_controller_interface=/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-w5TpV3.tmp/target/debug/build/extensible_host_controller_interface/616218bd9dd9c1de/out/libextensible_host_controller_interface-616218bd9dd9c1de.rlib --force-warn=unused_crate_dependencies`
+     Running `/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name boot_keyboard_layout --edition=2024 examples/boot_keyboard_layout.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type bin --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --warn=unsafe_op_in_unsafe_fn --warn=unexpected_cfgs '--warn=clippy::semicolon_if_nothing_returned' '--warn=clippy::ptr_as_ptr' --warn=missing_docs '--warn=clippy::manual_let_else' '--warn=clippy::doc_markdown' '--warn=clippy::cast_ptr_alignment' --check-cfg 'cfg(kani)' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=291fc2379e916dd1 --out-dir /home/calef/.cache/tmp/cargo-mutants-hub-slot-context-w5TpV3.tmp/target/debug/build/extensible_host_controller_interface/6b45683018c3c946/out -C incremental=/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-w5TpV3.tmp/target/debug/incremental --extern extensible_host_controller_interface=/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-w5TpV3.tmp/target/debug/build/extensible_host_controller_interface/616218bd9dd9c1de/out/libextensible_host_controller_interface-616218bd9dd9c1de.rlib --force-warn=unused_crate_dependencies`
+warning: `extensible_host_controller_interface` (lib test) generated 2 warnings (2 duplicates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.68s
+  Executable `/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-w5TpV3.tmp/target/debug/build/extensible_host_controller_interface/c1053c77dc0e087d/out/extensible_host_controller_interface-c1053c77dc0e087d`
+
+*** result: Success
+
+*** /home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo test --verbose --package=extensible_host_controller_interface@0.1.0-pre.6
+warning: unused variable: `speed`
+   --> src/context.rs:542:33
+    |
+542 | pub const fn interrupt_interval(speed: PortSpeed, descriptor_interval: u8) -> u8 {
+    |                                 ^^^^^ help: if this is intentional, prefix it with an underscore: `_speed`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `descriptor_interval`
+   --> src/context.rs:542:51
+    |
+542 | pub const fn interrupt_interval(speed: PortSpeed, descriptor_interval: u8) -> u8 {
+    |                                                   ^^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_descriptor_interval`
+
+warning: `extensible_host_controller_interface` (lib) generated 2 warnings (run `cargo fix --lib -p extensible_host_controller_interface` to apply 2 suggestions)
+       Fresh extensible_host_controller_interface v0.1.0-pre.6 (/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-w5TpV3.tmp)
+warning: `extensible_host_controller_interface` (lib test) generated 2 warnings (2 duplicates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running `/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-w5TpV3.tmp/target/debug/build/extensible_host_controller_interface/c1053c77dc0e087d/out/extensible_host_controller_interface-c1053c77dc0e087d`
+
+running 67 tests
+test context::tests::a_device_below_a_full_speed_hub_inherits_its_translator ... ok
+test context::tests::a_full_speed_hub_context_has_no_think_time_or_multiple_translators ... ok
+test context::tests::a_high_speed_hub_context_carries_its_ports_think_time_and_translators ... ok
+test context::tests::a_root_port_context_is_the_plain_slot_context ... ok
+test context::tests::a_route_string_refuses_a_gap_or_a_twenty_first_bit ... ok
+test context::tests::a_slot_context_names_its_port_speed_and_reach ... ok
+test context::tests::a_slow_device_below_a_high_speed_hub_uses_its_translator ... ok
+test context::tests::a_route_string_adds_one_tier_per_hub ... ok
+test context::tests::an_interrupt_endpoint_context_carries_type_size_interval_and_ring ... ok
+test context::tests::behind_hub_refuses_a_non_hub_a_missing_port_and_a_sixth_tier ... ok
+test context::tests::device_context_indices_interleave_out_and_in ... ok
+test context::tests::endpoint_zero_is_control_with_no_periodic_payload ... ok
+test context::tests::offsets_follow_the_context_size ... ok
+test context::tests::the_assigned_device_number_and_the_superspeed_test ... ok
+test context::tests::the_input_control_context_puts_drop_before_add ... ok
+test context::tests::the_think_time_is_its_bit_times_over_eight_minus_one ... ok
+test extended_capabilities::tests::a_controllers_two_protocols_decode ... ok
+test extended_capabilities::tests::a_run_at_the_last_port_number_does_not_wrap ... ok
+test port::tests::a_bouncing_connect_is_believed_after_its_last_bounce_holds ... ok
+test port::tests::a_port_connected_from_the_start_is_believed_after_the_floor ... ok
+test port::tests::a_port_that_never_holds_still_ends_at_the_timeout ... ok
+test port::tests::a_write_never_carries_the_enable_bit_or_a_change ... ok
+test port::tests::endpoint_zero_starts_at_the_speeds_minimum ... ok
+test port::tests::every_speed_has_its_own_name ... ok
+test port::tests::the_port_status_and_control_bits_are_where_the_specification_puts_them ... ok
+test port::tests::writing_a_preserved_bit_again_keeps_it ... ok
+test port::tests::the_preserved_set_is_linuxs ... ok
+test registers::tests::a_looping_list_is_refused_after_64_hops ... ok
+test registers::tests::a_walk_out_of_the_limit_is_refused_with_its_offset ... ok
+test registers::tests::qemus_capability_registers_decode ... ok
+test registers::tests::the_addressing_bit_and_the_segment_bound_read_their_own_bits ... ok
+test registers::tests::the_extended_list_is_walked_and_bounded ... ok
+test registers::tests::the_next_pointer_is_in_double_words_and_the_limit_is_inclusive ... ok
+test registers::tests::the_scratchpad_count_joins_its_two_fields ... ok
+test registers::tests::the_register_bits_are_where_the_specification_puts_them ... ok
+test port::tests::ports_that_return_late_are_all_counted_once_they_settle ... ok
+test tests::a_complete_refusal_says_its_cause ... ok
+test tests::a_producer_ring_holds_two_fewer_than_its_entries ... ok
+test tests::a_buffer_fits_one_transfer_request_block_until_it_crosses_64_kibibytes ... ok
+test tests::a_producer_ring_of_three_links_every_second_time ... ok
+test tests::a_producer_ring_of_two_is_refused - should panic ... ok
+test tests::a_producer_ring_of_4097_is_refused - should panic ... ok
+test tests::a_setup_transfer_request_block_carries_the_packet_and_the_transfer_type ... ok
+test tests::a_transfer_length_refuses_past_64_kibibytes ... ok
+test tests::a_simulated_controller_runs_exactly_what_was_produced_across_laps ... ok
+test tests::a_transfer_request_block_has_a_little_endian_byte_form ... ok
+test tests::a_whole_64_kibibyte_transfer_request_block_fits_and_encodes ... ok
+test tests::a_transfer_request_block_round_trips_its_double_words ... ok
+test tests::an_endpoint_index_above_thirty_one_stays_in_its_field ... ok
+test tests::an_event_ring_of_15_is_refused - should panic ... ok
+test tests::an_event_ring_of_4097_is_refused - should panic ... ok
+test tests::complete_counts_by_entry_index_across_the_wrap ... ok
+test tests::complete_refuses_a_foreign_physical_address ... ok
+test tests::complete_refuses_a_stale_physical_address ... ok
+test tests::control_transfers_agree_on_direction_in_all_three_shapes ... ok
+test tests::each_endpoint_type_writes_its_own_code ... ok
+test tests::each_identity_refuses_its_reserved_values ... ok
+test tests::events_decode_by_type ... ok
+test tests::every_command_decodes_back_to_its_slot_endpoint_and_pointer ... ok
+test tests::every_completion_code_has_its_specification_name ... ok
+test tests::other_event_types_decode_their_fields_and_ignore_their_reserved_bits ... ok
+test tests::every_full_speed_interval_lands_in_the_specification_range ... FAILED
+test tests::the_event_ring_laps ... ok
+test tests::transfer_ring_events_decode_their_fields_and_ignore_their_reserved_bits ... ok
+test tests::the_interval_field_follows_the_speed ... FAILED
+test tests::try_enqueue_refuses_at_capacity_until_a_completion_frees_an_entry ... ok
+test tests::try_new_refuses_what_new_panics_on ... ok
+
+failures:
+
+---- tests::every_full_speed_interval_lands_in_the_specification_range stdout ----
+
+thread 'tests::every_full_speed_interval_lands_in_the_specification_range' (2038848) panicked at src/tests.rs:303:9:
+0
+
+---- tests::the_interval_field_follows_the_speed stdout ----
+
+thread 'tests::the_interval_field_follows_the_speed' (2038851) panicked at src/tests.rs:286:5:
+assertion `left == right` failed
+  left: 1
+ right: 6
+
+
+failures:
+    tests::every_full_speed_interval_lands_in_the_specification_range
+    tests::the_interval_field_follows_the_speed
+
+test result: FAILED. 65 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p extensible_host_controller_interface --lib`
+
+*** result: Failure(101)

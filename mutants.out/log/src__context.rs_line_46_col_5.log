@@ -1,0 +1,64 @@
+
+*** src/context.rs:46:5: replace endpoint_index -> DeviceContextIndex with Default::default()
+
+*** mutation diff:
+--- src/context.rs
++++ replace endpoint_index -> DeviceContextIndex with Default::default()
+@@ -38,24 +38,17 @@
+     /// An interrupt endpoint, device to host.
+     InterruptIn = 7,
+ }
+ 
+ /// **The device context index** of the endpoint with `endpoint_number_and_direction`, the
+ /// endpoint descriptor's `bEndpointAddress` (direction bit included, bits 4 to 6 reserved and
+ /// ignored). Endpoint 0 is 1 in either direction.
+ pub const fn endpoint_index(endpoint_number_and_direction: u8) -> DeviceContextIndex {
+-    let number = endpoint_number_and_direction & 0x0f;
+-    // 1 for endpoint 0, and 2 to 31 for endpoints 1 to 15: never outside the type's range, which
+-    // the proof `a_device_context_index_is_one_to_thirty_one_and_distinct` checks.
+-    DeviceContextIndex(if number == 0 {
+-        1
+-    } else {
+-        number * 2 + (endpoint_number_and_direction >> 7)
+-    })
++    Default::default() /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ /// Byte offset of the input control context's successor `index` in an input context: the slot
+ /// context is index 1, DCI `n` is index `n + 1`.
+ pub const fn input_offset(index: u8, context_bytes: u64) -> u64 {
+     index as u64 * context_bytes
+ }
+ 
+
+
+*** /home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo test --no-run --verbose --package=extensible_host_controller_interface@0.1.0-pre.6
+       Dirty extensible_host_controller_interface v0.1.0-pre.6 (/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-fwJAl3.tmp): the file `src/context.rs` has changed (1796168629.889678736s, 3s after last build at 1796168626.564645195s)
+   Compiling extensible_host_controller_interface v0.1.0-pre.6 (/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-fwJAl3.tmp)
+     Running `/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name extensible_host_controller_interface --edition=2024 src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --warn=unsafe_op_in_unsafe_fn --warn=unexpected_cfgs '--warn=clippy::semicolon_if_nothing_returned' '--warn=clippy::ptr_as_ptr' --warn=missing_docs '--warn=clippy::manual_let_else' '--warn=clippy::doc_markdown' '--warn=clippy::cast_ptr_alignment' --check-cfg 'cfg(kani)' --test --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=37106ebd0a6bdc72 -C extra-filename=-c1053c77dc0e087d --out-dir /home/calef/.cache/tmp/cargo-mutants-hub-slot-context-fwJAl3.tmp/target/debug/build/extensible_host_controller_interface/c1053c77dc0e087d/out -C incremental=/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-fwJAl3.tmp/target/debug/incremental --force-warn=unused_crate_dependencies`
+     Running `/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name extensible_host_controller_interface --edition=2024 src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,link -C embed-bitcode=no -C debuginfo=2 --warn=unsafe_op_in_unsafe_fn --warn=unexpected_cfgs '--warn=clippy::semicolon_if_nothing_returned' '--warn=clippy::ptr_as_ptr' --warn=missing_docs '--warn=clippy::manual_let_else' '--warn=clippy::doc_markdown' '--warn=clippy::cast_ptr_alignment' --check-cfg 'cfg(kani)' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=26246885ac98b2a5 -C extra-filename=-616218bd9dd9c1de --out-dir /home/calef/.cache/tmp/cargo-mutants-hub-slot-context-fwJAl3.tmp/target/debug/build/extensible_host_controller_interface/616218bd9dd9c1de/out -C incremental=/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-fwJAl3.tmp/target/debug/incremental --force-warn=unused_crate_dependencies`
+error[E0277]: the trait bound `identity::DeviceContextIndex: Default` is not satisfied
+  --> src/context.rs:46:5
+   |
+46 |     Default::default() /* ~ changed by cargo-mutants ~ */
+   |     ^^^^^^^^^^^^^^^^^^ the trait `Default` is not implemented for `identity::DeviceContextIndex`
+   |
+help: consider annotating `identity::DeviceContextIndex` with `#[derive(Default)]`
+  --> src/identity.rs:45:1
+   |
+45 + #[derive(Default)]
+46 | pub struct DeviceContextIndex(
+   |
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `extensible_host_controller_interface` (lib) due to 1 previous error
+
+Caused by:
+  process didn't exit successfully: `/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name extensible_host_controller_interface --edition=2024 src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,link -C embed-bitcode=no -C debuginfo=2 --warn=unsafe_op_in_unsafe_fn --warn=unexpected_cfgs '--warn=clippy::semicolon_if_nothing_returned' '--warn=clippy::ptr_as_ptr' --warn=missing_docs '--warn=clippy::manual_let_else' '--warn=clippy::doc_markdown' '--warn=clippy::cast_ptr_alignment' --check-cfg 'cfg(kani)' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=26246885ac98b2a5 -C extra-filename=-616218bd9dd9c1de --out-dir /home/calef/.cache/tmp/cargo-mutants-hub-slot-context-fwJAl3.tmp/target/debug/build/extensible_host_controller_interface/616218bd9dd9c1de/out -C incremental=/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-fwJAl3.tmp/target/debug/incremental --force-warn=unused_crate_dependencies` (exit status: 1)
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `extensible_host_controller_interface` (lib test) due to 1 previous error
+
+Caused by:
+  process didn't exit successfully: `/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name extensible_host_controller_interface --edition=2024 src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --warn=unsafe_op_in_unsafe_fn --warn=unexpected_cfgs '--warn=clippy::semicolon_if_nothing_returned' '--warn=clippy::ptr_as_ptr' --warn=missing_docs '--warn=clippy::manual_let_else' '--warn=clippy::doc_markdown' '--warn=clippy::cast_ptr_alignment' --check-cfg 'cfg(kani)' --test --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=37106ebd0a6bdc72 -C extra-filename=-c1053c77dc0e087d --out-dir /home/calef/.cache/tmp/cargo-mutants-hub-slot-context-fwJAl3.tmp/target/debug/build/extensible_host_controller_interface/c1053c77dc0e087d/out -C incremental=/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-fwJAl3.tmp/target/debug/incremental --force-warn=unused_crate_dependencies` (exit status: 1)
+
+*** result: Failure(101)

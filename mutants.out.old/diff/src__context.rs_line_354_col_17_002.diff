@@ -1,0 +1,21 @@
+--- src/context.rs
++++ replace > with >= in SlotContext::behind_hub
+@@ -346,17 +346,17 @@
+         hub_slot: SlotId,
+         port: u8,
+         speed: PortSpeed,
+         entries: DeviceContextIndex,
+     ) -> Option<SlotContext> {
+         let Some(hub) = self.hub else {
+             return None;
+         };
+-        if port > hub.ports {
++        if port >= /* ~ changed by cargo-mutants ~ */ hub.ports {
+             return None;
+         }
+         let Some(route) = self.route.downstream(port) else {
+             return None;
+         };
+         let is_slow = speed.get() == PortSpeed::FULL.get() || speed.get() == PortSpeed::LOW.get();
+         let transaction_translator = if !is_slow {
+             None

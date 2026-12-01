@@ -1,0 +1,4 @@
+src/context.rs:173:9: replace RouteString::downstream -> Option<RouteString> with Some(Default::default())
+src/context.rs:205:9: replace TransactionTranslatorThinkTime::from_bit_times -> Option<TransactionTranslatorThinkTime> with Some(Default::default())
+src/context.rs:324:9: replace SlotContext::on_root_port -> SlotContext with Default::default()
+src/context.rs:351:9: replace SlotContext::behind_hub -> Option<SlotContext> with Some(Default::default())

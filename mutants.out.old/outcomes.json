@@ -1,0 +1,5182 @@
+{
+  "outcomes": [
+    {
+      "scenario": "Baseline",
+      "summary": "Success",
+      "log_path": "log/baseline.log",
+      "diff_path": null,
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.709285277,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.212353421,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:158:9: replace RouteString::get -> u32 with 0",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::get",
+            "return_type": "-> u32",
+            "span": {
+              "start": {
+                "line": 156,
+                "column": 5
+              },
+              "end": {
+                "line": 159,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 158,
+              "column": 9
+            },
+            "end": {
+              "line": 158,
+              "column": 15
+            }
+          },
+          "replacement": "0",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_158_col_9.log",
+      "diff_path": "diff/src__context.rs_line_158_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.704843071,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.104533283,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:164:50: replace && with || in RouteString::tiers",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::tiers",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 161,
+                "column": 5
+              },
+              "end": {
+                "line": 168,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 164,
+              "column": 50
+            },
+            "end": {
+              "line": 164,
+              "column": 52
+            }
+          },
+          "replacement": "||",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_164_col_50.log",
+      "diff_path": "diff/src__context.rs_line_164_col_50.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.66621002,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.105139956,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:163:9: replace RouteString::tiers -> u8 with 1",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::tiers",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 161,
+                "column": 5
+              },
+              "end": {
+                "line": 168,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 163,
+              "column": 9
+            },
+            "end": {
+              "line": 167,
+              "column": 14
+            }
+          },
+          "replacement": "1",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_163_col_9_001.log",
+      "diff_path": "diff/src__context.rs_line_163_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.716519902,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.104128185,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:158:9: replace RouteString::get -> u32 with 1",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::get",
+            "return_type": "-> u32",
+            "span": {
+              "start": {
+                "line": 156,
+                "column": 5
+              },
+              "end": {
+                "line": 159,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 158,
+              "column": 9
+            },
+            "end": {
+              "line": 158,
+              "column": 15
+            }
+          },
+          "replacement": "1",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_158_col_9_001.log",
+      "diff_path": "diff/src__context.rs_line_158_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.719560173,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.105078112,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:163:9: replace RouteString::tiers -> u8 with 0",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::tiers",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 161,
+                "column": 5
+              },
+              "end": {
+                "line": 168,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 163,
+              "column": 9
+            },
+            "end": {
+              "line": 167,
+              "column": 14
+            }
+          },
+          "replacement": "0",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_163_col_9.log",
+      "diff_path": "diff/src__context.rs_line_163_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.767749662,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.104011383,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:164:21: replace < with == in RouteString::tiers",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::tiers",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 161,
+                "column": 5
+              },
+              "end": {
+                "line": 168,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 164,
+              "column": 21
+            },
+            "end": {
+              "line": 164,
+              "column": 22
+            }
+          },
+          "replacement": "==",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_164_col_21.log",
+      "diff_path": "diff/src__context.rs_line_164_col_21.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.654426996,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103709542,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:164:21: replace < with <= in RouteString::tiers",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::tiers",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 161,
+                "column": 5
+              },
+              "end": {
+                "line": 168,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 164,
+              "column": 21
+            },
+            "end": {
+              "line": 164,
+              "column": 22
+            }
+          },
+          "replacement": "<=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_164_col_21_002.log",
+      "diff_path": "diff/src__context.rs_line_164_col_21_002.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.704812886,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.10718812,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:164:21: replace < with > in RouteString::tiers",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::tiers",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 161,
+                "column": 5
+              },
+              "end": {
+                "line": 168,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 164,
+              "column": 21
+            },
+            "end": {
+              "line": 164,
+              "column": 22
+            }
+          },
+          "replacement": ">",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_164_col_21_001.log",
+      "diff_path": "diff/src__context.rs_line_164_col_21_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.756126115,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.105021615,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:164:90: replace != with == in RouteString::tiers",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::tiers",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 161,
+                "column": 5
+              },
+              "end": {
+                "line": 168,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 164,
+              "column": 90
+            },
+            "end": {
+              "line": 164,
+              "column": 92
+            }
+          },
+          "replacement": "==",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_164_col_90.log",
+      "diff_path": "diff/src__context.rs_line_164_col_90.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.95509316,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.104337946,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:164:84: replace & with | in RouteString::tiers",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::tiers",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 161,
+                "column": 5
+              },
+              "end": {
+                "line": 168,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 164,
+              "column": 84
+            },
+            "end": {
+              "line": 164,
+              "column": 85
+            }
+          },
+          "replacement": "|",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_164_col_84.log",
+      "diff_path": "diff/src__context.rs_line_164_col_84.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.706035012,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.115164662,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:164:84: replace & with ^ in RouteString::tiers",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::tiers",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 161,
+                "column": 5
+              },
+              "end": {
+                "line": 168,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 164,
+              "column": 84
+            },
+            "end": {
+              "line": 164,
+              "column": 85
+            }
+          },
+          "replacement": "^",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_164_col_84_001.log",
+      "diff_path": "diff/src__context.rs_line_164_col_84_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.907127257,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.102925836,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:164:61: replace >> with << in RouteString::tiers",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::tiers",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 161,
+                "column": 5
+              },
+              "end": {
+                "line": 168,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 164,
+              "column": 61
+            },
+            "end": {
+              "line": 164,
+              "column": 63
+            }
+          },
+          "replacement": "<<",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_164_col_61.log",
+      "diff_path": "diff/src__context.rs_line_164_col_61.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.005517273,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.105675051,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:164:67: replace * with + in RouteString::tiers",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::tiers",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 161,
+                "column": 5
+              },
+              "end": {
+                "line": 168,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 164,
+              "column": 67
+            },
+            "end": {
+              "line": 164,
+              "column": 68
+            }
+          },
+          "replacement": "+",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_164_col_67.log",
+      "diff_path": "diff/src__context.rs_line_164_col_67.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.855559939,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103975047,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:164:67: replace * with / in RouteString::tiers",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::tiers",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 161,
+                "column": 5
+              },
+              "end": {
+                "line": 168,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 164,
+              "column": 67
+            },
+            "end": {
+              "line": 164,
+              "column": 68
+            }
+          },
+          "replacement": "/",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_164_col_67_001.log",
+      "diff_path": "diff/src__context.rs_line_164_col_67_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.763211021,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103929247,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:165:19: replace += with -= in RouteString::tiers",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::tiers",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 161,
+                "column": 5
+              },
+              "end": {
+                "line": 168,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 165,
+              "column": 19
+            },
+            "end": {
+              "line": 165,
+              "column": 21
+            }
+          },
+          "replacement": "-=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_165_col_19.log",
+      "diff_path": "diff/src__context.rs_line_165_col_19.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.754947024,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.052440922,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:173:9: replace RouteString::downstream -> Option<RouteString> with Some(Default::default())",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::downstream",
+            "return_type": "-> Option<RouteString>",
+            "span": {
+              "start": {
+                "line": 170,
+                "column": 5
+              },
+              "end": {
+                "line": 179,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 173,
+              "column": 9
+            },
+            "end": {
+              "line": 178,
+              "column": 10
+            }
+          },
+          "replacement": "Some(Default::default())",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "Unviable",
+      "log_path": "log/src__context.rs_line_173_col_9_001.log",
+      "diff_path": "diff/src__context.rs_line_173_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.704468566,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:173:9: replace RouteString::downstream -> Option<RouteString> with None",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::downstream",
+            "return_type": "-> Option<RouteString>",
+            "span": {
+              "start": {
+                "line": 170,
+                "column": 5
+              },
+              "end": {
+                "line": 179,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 173,
+              "column": 9
+            },
+            "end": {
+              "line": 178,
+              "column": 10
+            }
+          },
+          "replacement": "None",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_173_col_9.log",
+      "diff_path": "diff/src__context.rs_line_173_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.854666267,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.10299136,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:174:35: replace || with && in RouteString::downstream",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::downstream",
+            "return_type": "-> Option<RouteString>",
+            "span": {
+              "start": {
+                "line": 170,
+                "column": 5
+              },
+              "end": {
+                "line": 179,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 174,
+              "column": 35
+            },
+            "end": {
+              "line": 174,
+              "column": 37
+            }
+          },
+          "replacement": "&&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_174_col_35.log",
+      "diff_path": "diff/src__context.rs_line_174_col_35.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.65415289,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103031824,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:174:22: replace || with && in RouteString::downstream",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::downstream",
+            "return_type": "-> Option<RouteString>",
+            "span": {
+              "start": {
+                "line": 170,
+                "column": 5
+              },
+              "end": {
+                "line": 179,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 174,
+              "column": 22
+            },
+            "end": {
+              "line": 174,
+              "column": 24
+            }
+          },
+          "replacement": "&&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_174_col_22.log",
+      "diff_path": "diff/src__context.rs_line_174_col_22.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.604987219,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.053121288,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:174:17: replace == with != in RouteString::downstream",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::downstream",
+            "return_type": "-> Option<RouteString>",
+            "span": {
+              "start": {
+                "line": 170,
+                "column": 5
+              },
+              "end": {
+                "line": 179,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 174,
+              "column": 17
+            },
+            "end": {
+              "line": 174,
+              "column": 19
+            }
+          },
+          "replacement": "!=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_174_col_17.log",
+      "diff_path": "diff/src__context.rs_line_174_col_17.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.755276134,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103514447,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:174:30: replace > with == in RouteString::downstream",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::downstream",
+            "return_type": "-> Option<RouteString>",
+            "span": {
+              "start": {
+                "line": 170,
+                "column": 5
+              },
+              "end": {
+                "line": 179,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 174,
+              "column": 30
+            },
+            "end": {
+              "line": 174,
+              "column": 31
+            }
+          },
+          "replacement": "==",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_174_col_30.log",
+      "diff_path": "diff/src__context.rs_line_174_col_30.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.555557828,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.104295788,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:174:30: replace > with < in RouteString::downstream",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::downstream",
+            "return_type": "-> Option<RouteString>",
+            "span": {
+              "start": {
+                "line": 170,
+                "column": 5
+              },
+              "end": {
+                "line": 179,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 174,
+              "column": 30
+            },
+            "end": {
+              "line": 174,
+              "column": 31
+            }
+          },
+          "replacement": "<",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_174_col_30_001.log",
+      "diff_path": "diff/src__context.rs_line_174_col_30_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.60537977,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.104422709,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:174:30: replace > with >= in RouteString::downstream",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::downstream",
+            "return_type": "-> Option<RouteString>",
+            "span": {
+              "start": {
+                "line": 170,
+                "column": 5
+              },
+              "end": {
+                "line": 179,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 174,
+              "column": 30
+            },
+            "end": {
+              "line": 174,
+              "column": 31
+            }
+          },
+          "replacement": ">=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_174_col_30_002.log",
+      "diff_path": "diff/src__context.rs_line_174_col_30_002.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.553951038,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.102587141,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:174:44: replace >= with < in RouteString::downstream",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::downstream",
+            "return_type": "-> Option<RouteString>",
+            "span": {
+              "start": {
+                "line": 170,
+                "column": 5
+              },
+              "end": {
+                "line": 179,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 174,
+              "column": 44
+            },
+            "end": {
+              "line": 174,
+              "column": 46
+            }
+          },
+          "replacement": "<",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_174_col_44.log",
+      "diff_path": "diff/src__context.rs_line_174_col_44.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.604685987,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103196186,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:177:37: replace | with & in RouteString::downstream",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::downstream",
+            "return_type": "-> Option<RouteString>",
+            "span": {
+              "start": {
+                "line": 170,
+                "column": 5
+              },
+              "end": {
+                "line": 179,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 177,
+              "column": 37
+            },
+            "end": {
+              "line": 177,
+              "column": 38
+            }
+          },
+          "replacement": "&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_177_col_37.log",
+      "diff_path": "diff/src__context.rs_line_177_col_37.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.604246395,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103394817,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:177:53: replace << with >> in RouteString::downstream",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::downstream",
+            "return_type": "-> Option<RouteString>",
+            "span": {
+              "start": {
+                "line": 170,
+                "column": 5
+              },
+              "end": {
+                "line": 179,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 177,
+              "column": 53
+            },
+            "end": {
+              "line": 177,
+              "column": 55
+            }
+          },
+          "replacement": ">>",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_177_col_53.log",
+      "diff_path": "diff/src__context.rs_line_177_col_53.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.609710532,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103497748,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:177:59: replace * with + in RouteString::downstream",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::downstream",
+            "return_type": "-> Option<RouteString>",
+            "span": {
+              "start": {
+                "line": 170,
+                "column": 5
+              },
+              "end": {
+                "line": 179,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 177,
+              "column": 59
+            },
+            "end": {
+              "line": 177,
+              "column": 60
+            }
+          },
+          "replacement": "+",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_177_col_59.log",
+      "diff_path": "diff/src__context.rs_line_177_col_59.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.605182588,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.10392151,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:177:37: replace | with ^ in RouteString::downstream",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::downstream",
+            "return_type": "-> Option<RouteString>",
+            "span": {
+              "start": {
+                "line": 170,
+                "column": 5
+              },
+              "end": {
+                "line": 179,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 177,
+              "column": 37
+            },
+            "end": {
+              "line": 177,
+              "column": 38
+            }
+          },
+          "replacement": "^",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/src__context.rs_line_177_col_37_001.log",
+      "diff_path": "diff/src__context.rs_line_177_col_37_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.604416809,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.806874838,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:177:59: replace * with / in RouteString::downstream",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::downstream",
+            "return_type": "-> Option<RouteString>",
+            "span": {
+              "start": {
+                "line": 170,
+                "column": 5
+              },
+              "end": {
+                "line": 179,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 177,
+              "column": 59
+            },
+            "end": {
+              "line": 177,
+              "column": 60
+            }
+          },
+          "replacement": "/",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_177_col_59_001.log",
+      "diff_path": "diff/src__context.rs_line_177_col_59_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.655123894,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.104585276,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:205:9: replace TransactionTranslatorThinkTime::from_bit_times -> Option<TransactionTranslatorThinkTime> with Some(Default::default())",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "TransactionTranslatorThinkTime::from_bit_times",
+            "return_type": "-> Option<TransactionTranslatorThinkTime>",
+            "span": {
+              "start": {
+                "line": 202,
+                "column": 5
+              },
+              "end": {
+                "line": 212,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 205,
+              "column": 9
+            },
+            "end": {
+              "line": 211,
+              "column": 10
+            }
+          },
+          "replacement": "Some(Default::default())",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "Unviable",
+      "log_path": "log/src__context.rs_line_205_col_9_001.log",
+      "diff_path": "diff/src__context.rs_line_205_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.405588939,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:205:9: replace TransactionTranslatorThinkTime::from_bit_times -> Option<TransactionTranslatorThinkTime> with None",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "TransactionTranslatorThinkTime::from_bit_times",
+            "return_type": "-> Option<TransactionTranslatorThinkTime>",
+            "span": {
+              "start": {
+                "line": 202,
+                "column": 5
+              },
+              "end": {
+                "line": 212,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 205,
+              "column": 9
+            },
+            "end": {
+              "line": 211,
+              "column": 10
+            }
+          },
+          "replacement": "None",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_205_col_9.log",
+      "diff_path": "diff/src__context.rs_line_205_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.755326469,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.104878995,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:206:13: delete match arm 8 in TransactionTranslatorThinkTime::from_bit_times",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "TransactionTranslatorThinkTime::from_bit_times",
+            "return_type": "-> Option<TransactionTranslatorThinkTime>",
+            "span": {
+              "start": {
+                "line": 202,
+                "column": 5
+              },
+              "end": {
+                "line": 212,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 206,
+              "column": 13
+            },
+            "end": {
+              "line": 206,
+              "column": 70
+            }
+          },
+          "replacement": "",
+          "genre": "MatchArm"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_206_col_13.log",
+      "diff_path": "diff/src__context.rs_line_206_col_13.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.556053516,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.10244965,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:207:13: delete match arm 16 in TransactionTranslatorThinkTime::from_bit_times",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "TransactionTranslatorThinkTime::from_bit_times",
+            "return_type": "-> Option<TransactionTranslatorThinkTime>",
+            "span": {
+              "start": {
+                "line": 202,
+                "column": 5
+              },
+              "end": {
+                "line": 212,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 207,
+              "column": 13
+            },
+            "end": {
+              "line": 207,
+              "column": 73
+            }
+          },
+          "replacement": "",
+          "genre": "MatchArm"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_207_col_13.log",
+      "diff_path": "diff/src__context.rs_line_207_col_13.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.556992286,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.053547209,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:208:13: delete match arm 24 in TransactionTranslatorThinkTime::from_bit_times",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "TransactionTranslatorThinkTime::from_bit_times",
+            "return_type": "-> Option<TransactionTranslatorThinkTime>",
+            "span": {
+              "start": {
+                "line": 202,
+                "column": 5
+              },
+              "end": {
+                "line": 212,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 208,
+              "column": 13
+            },
+            "end": {
+              "line": 208,
+              "column": 76
+            }
+          },
+          "replacement": "",
+          "genre": "MatchArm"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_208_col_13.log",
+      "diff_path": "diff/src__context.rs_line_208_col_13.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.805024515,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.102824062,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:209:13: delete match arm 32 in TransactionTranslatorThinkTime::from_bit_times",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "TransactionTranslatorThinkTime::from_bit_times",
+            "return_type": "-> Option<TransactionTranslatorThinkTime>",
+            "span": {
+              "start": {
+                "line": 202,
+                "column": 5
+              },
+              "end": {
+                "line": 212,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 209,
+              "column": 13
+            },
+            "end": {
+              "line": 209,
+              "column": 75
+            }
+          },
+          "replacement": "",
+          "genre": "MatchArm"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_209_col_13.log",
+      "diff_path": "diff/src__context.rs_line_209_col_13.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.604929567,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103889957,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:216:9: replace TransactionTranslatorThinkTime::bit_times -> u8 with 0",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "TransactionTranslatorThinkTime::bit_times",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 214,
+                "column": 5
+              },
+              "end": {
+                "line": 217,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 216,
+              "column": 9
+            },
+            "end": {
+              "line": 216,
+              "column": 29
+            }
+          },
+          "replacement": "0",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_216_col_9.log",
+      "diff_path": "diff/src__context.rs_line_216_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.654796696,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.104124415,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:216:9: replace TransactionTranslatorThinkTime::bit_times -> u8 with 1",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "TransactionTranslatorThinkTime::bit_times",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 214,
+                "column": 5
+              },
+              "end": {
+                "line": 217,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 216,
+              "column": 9
+            },
+            "end": {
+              "line": 216,
+              "column": 29
+            }
+          },
+          "replacement": "1",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_216_col_9_001.log",
+      "diff_path": "diff/src__context.rs_line_216_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.655017977,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.053105156,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:216:26: replace * with + in TransactionTranslatorThinkTime::bit_times",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "TransactionTranslatorThinkTime::bit_times",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 214,
+                "column": 5
+              },
+              "end": {
+                "line": 217,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 216,
+              "column": 26
+            },
+            "end": {
+              "line": 216,
+              "column": 27
+            }
+          },
+          "replacement": "+",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_216_col_26.log",
+      "diff_path": "diff/src__context.rs_line_216_col_26.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.655875353,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.102766514,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:216:26: replace * with / in TransactionTranslatorThinkTime::bit_times",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "TransactionTranslatorThinkTime::bit_times",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 214,
+                "column": 5
+              },
+              "end": {
+                "line": 217,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 216,
+              "column": 26
+            },
+            "end": {
+              "line": 216,
+              "column": 27
+            }
+          },
+          "replacement": "/",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_216_col_26_001.log",
+      "diff_path": "diff/src__context.rs_line_216_col_26_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.706120635,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.104268615,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:216:21: replace + with - in TransactionTranslatorThinkTime::bit_times",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "TransactionTranslatorThinkTime::bit_times",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 214,
+                "column": 5
+              },
+              "end": {
+                "line": 217,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 216,
+              "column": 21
+            },
+            "end": {
+              "line": 216,
+              "column": 22
+            }
+          },
+          "replacement": "-",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_216_col_21.log",
+      "diff_path": "diff/src__context.rs_line_216_col_21.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.655286643,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103609513,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:324:9: replace SlotContext::on_root_port -> SlotContext with Default::default()",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::on_root_port",
+            "return_type": "-> SlotContext",
+            "span": {
+              "start": {
+                "line": 317,
+                "column": 5
+              },
+              "end": {
+                "line": 332,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 324,
+              "column": 9
+            },
+            "end": {
+              "line": 331,
+              "column": 10
+            }
+          },
+          "replacement": "Default::default()",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "Unviable",
+      "log_path": "log/src__context.rs_line_324_col_9.log",
+      "diff_path": "diff/src__context.rs_line_324_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.504136545,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:216:21: replace + with * in TransactionTranslatorThinkTime::bit_times",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "TransactionTranslatorThinkTime::bit_times",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 214,
+                "column": 5
+              },
+              "end": {
+                "line": 217,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 216,
+              "column": 21
+            },
+            "end": {
+              "line": 216,
+              "column": 22
+            }
+          },
+          "replacement": "*",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_216_col_21_001.log",
+      "diff_path": "diff/src__context.rs_line_216_col_21_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.656072835,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.104159681,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:351:9: replace SlotContext::behind_hub -> Option<SlotContext> with Some(Default::default())",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::behind_hub",
+            "return_type": "-> Option<SlotContext>",
+            "span": {
+              "start": {
+                "line": 334,
+                "column": 5
+              },
+              "end": {
+                "line": 384,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 351,
+              "column": 9
+            },
+            "end": {
+              "line": 383,
+              "column": 11
+            }
+          },
+          "replacement": "Some(Default::default())",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "Unviable",
+      "log_path": "log/src__context.rs_line_351_col_9_001.log",
+      "diff_path": "diff/src__context.rs_line_351_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.353582738,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:351:9: replace SlotContext::behind_hub -> Option<SlotContext> with None",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::behind_hub",
+            "return_type": "-> Option<SlotContext>",
+            "span": {
+              "start": {
+                "line": 334,
+                "column": 5
+              },
+              "end": {
+                "line": 384,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 351,
+              "column": 9
+            },
+            "end": {
+              "line": 383,
+              "column": 11
+            }
+          },
+          "replacement": "None",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_351_col_9.log",
+      "diff_path": "diff/src__context.rs_line_351_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.707545502,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103572239,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:354:17: replace > with == in SlotContext::behind_hub",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::behind_hub",
+            "return_type": "-> Option<SlotContext>",
+            "span": {
+              "start": {
+                "line": 334,
+                "column": 5
+              },
+              "end": {
+                "line": 384,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 354,
+              "column": 17
+            },
+            "end": {
+              "line": 354,
+              "column": 18
+            }
+          },
+          "replacement": "==",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_354_col_17.log",
+      "diff_path": "diff/src__context.rs_line_354_col_17.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.605661577,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.104532499,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:354:17: replace > with < in SlotContext::behind_hub",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::behind_hub",
+            "return_type": "-> Option<SlotContext>",
+            "span": {
+              "start": {
+                "line": 334,
+                "column": 5
+              },
+              "end": {
+                "line": 384,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 354,
+              "column": 17
+            },
+            "end": {
+              "line": 354,
+              "column": 18
+            }
+          },
+          "replacement": "<",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_354_col_17_001.log",
+      "diff_path": "diff/src__context.rs_line_354_col_17_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.553960313,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103518246,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:360:60: replace || with && in SlotContext::behind_hub",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::behind_hub",
+            "return_type": "-> Option<SlotContext>",
+            "span": {
+              "start": {
+                "line": 334,
+                "column": 5
+              },
+              "end": {
+                "line": 384,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 360,
+              "column": 60
+            },
+            "end": {
+              "line": 360,
+              "column": 62
+            }
+          },
+          "replacement": "&&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_360_col_60.log",
+      "diff_path": "diff/src__context.rs_line_360_col_60.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.655568092,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103999912,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:354:17: replace > with >= in SlotContext::behind_hub",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::behind_hub",
+            "return_type": "-> Option<SlotContext>",
+            "span": {
+              "start": {
+                "line": 334,
+                "column": 5
+              },
+              "end": {
+                "line": 384,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 354,
+              "column": 17
+            },
+            "end": {
+              "line": 354,
+              "column": 18
+            }
+          },
+          "replacement": ">=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_354_col_17_002.log",
+      "diff_path": "diff/src__context.rs_line_354_col_17_002.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.805210224,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.053331229,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:360:35: replace == with != in SlotContext::behind_hub",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::behind_hub",
+            "return_type": "-> Option<SlotContext>",
+            "span": {
+              "start": {
+                "line": 334,
+                "column": 5
+              },
+              "end": {
+                "line": 384,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 360,
+              "column": 35
+            },
+            "end": {
+              "line": 360,
+              "column": 37
+            }
+          },
+          "replacement": "!=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_360_col_35.log",
+      "diff_path": "diff/src__context.rs_line_360_col_35.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.654361775,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.102985948,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:360:75: replace == with != in SlotContext::behind_hub",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::behind_hub",
+            "return_type": "-> Option<SlotContext>",
+            "span": {
+              "start": {
+                "line": 334,
+                "column": 5
+              },
+              "end": {
+                "line": 384,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 360,
+              "column": 75
+            },
+            "end": {
+              "line": 360,
+              "column": 77
+            }
+          },
+          "replacement": "!=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_360_col_75.log",
+      "diff_path": "diff/src__context.rs_line_360_col_75.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.553928508,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103851385,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:361:41: delete ! in SlotContext::behind_hub",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::behind_hub",
+            "return_type": "-> Option<SlotContext>",
+            "span": {
+              "start": {
+                "line": 334,
+                "column": 5
+              },
+              "end": {
+                "line": 384,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 361,
+              "column": 41
+            },
+            "end": {
+              "line": 361,
+              "column": 42
+            }
+          },
+          "replacement": "",
+          "genre": "UnaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_361_col_41.log",
+      "diff_path": "diff/src__context.rs_line_361_col_41.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.60521573,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.104220162,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:363:36: replace == with != in SlotContext::behind_hub",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::behind_hub",
+            "return_type": "-> Option<SlotContext>",
+            "span": {
+              "start": {
+                "line": 334,
+                "column": 5
+              },
+              "end": {
+                "line": 384,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 363,
+              "column": 36
+            },
+            "end": {
+              "line": 363,
+              "column": 38
+            }
+          },
+          "replacement": "!=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_363_col_36.log",
+      "diff_path": "diff/src__context.rs_line_363_col_36.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.654786569,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.053141475,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:396:9: replace SlotContext::double_words -> [u32; 8] with [0; 8]",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 396,
+              "column": 9
+            },
+            "end": {
+              "line": 427,
+              "column": 10
+            }
+          },
+          "replacement": "[0; 8]",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_396_col_9.log",
+      "diff_path": "diff/src__context.rs_line_396_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.755141528,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.10411885,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:396:9: replace SlotContext::double_words -> [u32; 8] with [1; 8]",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 396,
+              "column": 9
+            },
+            "end": {
+              "line": 427,
+              "column": 10
+            }
+          },
+          "replacement": "[1; 8]",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_396_col_9_001.log",
+      "diff_path": "diff/src__context.rs_line_396_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.806714296,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.10376549,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:396:40: replace == with != in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 396,
+              "column": 40
+            },
+            "end": {
+              "line": 396,
+              "column": 42
+            }
+          },
+          "replacement": "!=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_396_col_40.log",
+      "diff_path": "diff/src__context.rs_line_396_col_40.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.705876463,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103130637,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:401:25: replace && with || in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 401,
+              "column": 25
+            },
+            "end": {
+              "line": 401,
+              "column": 27
+            }
+          },
+          "replacement": "||",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_401_col_25.log",
+      "diff_path": "diff/src__context.rs_line_401_col_25.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.755758,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103530187,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:408:41: replace | with & in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 408,
+              "column": 41
+            },
+            "end": {
+              "line": 408,
+              "column": 42
+            }
+          },
+          "replacement": "&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_408_col_41.log",
+      "diff_path": "diff/src__context.rs_line_408_col_41.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.855736207,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103271338,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:408:65: replace << with >> in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 408,
+              "column": 65
+            },
+            "end": {
+              "line": 408,
+              "column": 67
+            }
+          },
+          "replacement": ">>",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_408_col_65.log",
+      "diff_path": "diff/src__context.rs_line_408_col_65.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.656605067,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.105442296,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:413:38: replace || with && in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 413,
+              "column": 38
+            },
+            "end": {
+              "line": 413,
+              "column": 40
+            }
+          },
+          "replacement": "&&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_413_col_38.log",
+      "diff_path": "diff/src__context.rs_line_413_col_38.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.605181001,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103560625,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:408:41: replace | with ^ in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 408,
+              "column": 41
+            },
+            "end": {
+              "line": 408,
+              "column": 42
+            }
+          },
+          "replacement": "^",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/src__context.rs_line_408_col_41_001.log",
+      "diff_path": "diff/src__context.rs_line_408_col_41_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.706310221,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.905824423,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:419:17: replace | with & in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 419,
+              "column": 17
+            },
+            "end": {
+              "line": 419,
+              "column": 18
+            }
+          },
+          "replacement": "&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_419_col_17.log",
+      "diff_path": "diff/src__context.rs_line_419_col_17.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.709640228,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103747115,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:418:17: replace | with & in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 418,
+              "column": 17
+            },
+            "end": {
+              "line": 418,
+              "column": 18
+            }
+          },
+          "replacement": "&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_418_col_17.log",
+      "diff_path": "diff/src__context.rs_line_418_col_17.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.603731058,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103893672,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:417:17: replace | with & in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 417,
+              "column": 17
+            },
+            "end": {
+              "line": 417,
+              "column": 18
+            }
+          },
+          "replacement": "&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_417_col_17.log",
+      "diff_path": "diff/src__context.rs_line_417_col_17.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.654320011,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.104029394,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:419:17: replace | with ^ in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 419,
+              "column": 17
+            },
+            "end": {
+              "line": 419,
+              "column": 18
+            }
+          },
+          "replacement": "^",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/src__context.rs_line_419_col_17_001.log",
+      "diff_path": "diff/src__context.rs_line_419_col_17_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.704636613,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.855175037,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:418:17: replace | with ^ in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 418,
+              "column": 17
+            },
+            "end": {
+              "line": 418,
+              "column": 18
+            }
+          },
+          "replacement": "^",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/src__context.rs_line_418_col_17_001.log",
+      "diff_path": "diff/src__context.rs_line_418_col_17_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.606067874,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.806020965,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:416:17: replace | with & in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 416,
+              "column": 17
+            },
+            "end": {
+              "line": 416,
+              "column": 18
+            }
+          },
+          "replacement": "&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_416_col_17.log",
+      "diff_path": "diff/src__context.rs_line_416_col_17.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.604739447,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.052647298,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:417:17: replace | with ^ in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 417,
+              "column": 17
+            },
+            "end": {
+              "line": 417,
+              "column": 18
+            }
+          },
+          "replacement": "^",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/src__context.rs_line_417_col_17_001.log",
+      "diff_path": "diff/src__context.rs_line_417_col_17_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.654009839,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.756203813,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:416:45: replace << with >> in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 416,
+              "column": 45
+            },
+            "end": {
+              "line": 416,
+              "column": 47
+            }
+          },
+          "replacement": ">>",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_416_col_45.log",
+      "diff_path": "diff/src__context.rs_line_416_col_45.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.554583811,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.104737353,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:416:17: replace | with ^ in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 416,
+              "column": 17
+            },
+            "end": {
+              "line": 416,
+              "column": 18
+            }
+          },
+          "replacement": "^",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/src__context.rs_line_416_col_17_001.log",
+      "diff_path": "diff/src__context.rs_line_416_col_17_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.554631052,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.805510684,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:417:28: replace << with >> in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 417,
+              "column": 28
+            },
+            "end": {
+              "line": 417,
+              "column": 30
+            }
+          },
+          "replacement": ">>",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_417_col_28.log",
+      "diff_path": "diff/src__context.rs_line_417_col_28.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.554567199,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103341118,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:418:26: replace << with >> in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 418,
+              "column": 26
+            },
+            "end": {
+              "line": 418,
+              "column": 28
+            }
+          },
+          "replacement": ">>",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_418_col_26.log",
+      "diff_path": "diff/src__context.rs_line_418_col_26.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.554513249,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103601374,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:419:47: replace << with >> in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 419,
+              "column": 47
+            },
+            "end": {
+              "line": 419,
+              "column": 49
+            }
+          },
+          "replacement": ">>",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_419_col_47.log",
+      "diff_path": "diff/src__context.rs_line_419_col_47.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.704969883,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103346265,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:420:53: replace | with & in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 420,
+              "column": 53
+            },
+            "end": {
+              "line": 420,
+              "column": 54
+            }
+          },
+          "replacement": "&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_420_col_53.log",
+      "diff_path": "diff/src__context.rs_line_420_col_53.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.804820079,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.052748269,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:420:47: replace << with >> in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 420,
+              "column": 47
+            },
+            "end": {
+              "line": 420,
+              "column": 49
+            }
+          },
+          "replacement": ">>",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_420_col_47.log",
+      "diff_path": "diff/src__context.rs_line_420_col_47.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.704701533,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103380826,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:420:61: replace << with >> in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 420,
+              "column": 61
+            },
+            "end": {
+              "line": 420,
+              "column": 63
+            }
+          },
+          "replacement": ">>",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_420_col_61.log",
+      "diff_path": "diff/src__context.rs_line_420_col_61.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.604518309,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.105645128,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:420:53: replace | with ^ in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 420,
+              "column": 53
+            },
+            "end": {
+              "line": 420,
+              "column": 54
+            }
+          },
+          "replacement": "^",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/src__context.rs_line_420_col_53_001.log",
+      "diff_path": "diff/src__context.rs_line_420_col_53_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.704665662,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.907110861,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:421:24: replace | with & in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 421,
+              "column": 24
+            },
+            "end": {
+              "line": 421,
+              "column": 25
+            }
+          },
+          "replacement": "&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_421_col_24.log",
+      "diff_path": "diff/src__context.rs_line_421_col_24.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.604991011,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.104171936,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:421:37: replace << with >> in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 421,
+              "column": 37
+            },
+            "end": {
+              "line": 421,
+              "column": 39
+            }
+          },
+          "replacement": ">>",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__context.rs_line_421_col_37.log",
+      "diff_path": "diff/src__context.rs_line_421_col_37.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.656041139,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.103227543,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:421:24: replace | with ^ in SlotContext::double_words",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "SlotContext::double_words",
+            "return_type": "-> [u32; 8]",
+            "span": {
+              "start": {
+                "line": 386,
+                "column": 5
+              },
+              "end": {
+                "line": 428,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 421,
+              "column": 24
+            },
+            "end": {
+              "line": 421,
+              "column": 25
+            }
+          },
+          "replacement": "^",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/src__context.rs_line_421_col_24_001.log",
+      "diff_path": "diff/src__context.rs_line_421_col_24_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.605085048,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.805932048,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/context.rs:165:19: replace += with *= in RouteString::tiers",
+          "package": "extensible_host_controller_interface",
+          "file": "src/context.rs",
+          "function": {
+            "function_name": "RouteString::tiers",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 161,
+                "column": 5
+              },
+              "end": {
+                "line": 168,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 165,
+              "column": 19
+            },
+            "end": {
+              "line": 165,
+              "column": 21
+            }
+          },
+          "replacement": "*=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "Timeout",
+      "log_path": "log/src__context.rs_line_165_col_19_001.log",
+      "diff_path": "diff/src__context.rs_line_165_col_19_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.755390541,
+          "process_status": "Success",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 20.019419436,
+          "process_status": "Timeout",
+          "argv": [
+            "/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=extensible_host_controller_interface@0.1.0-pre.6"
+          ]
+        }
+      ]
+    }
+  ],
+  "total_mutants": 80,
+  "missed": 8,
+  "caught": 67,
+  "timeout": 1,
+  "unviable": 4,
+  "success": 0,
+  "start_time": "2026-12-01T23:42:52.73300855Z",
+  "end_time": "2026-12-01T23:43:20.339116118Z",
+  "cargo_mutants_version": "27.1.0"
+}

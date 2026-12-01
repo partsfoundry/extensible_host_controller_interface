@@ -1,0 +1,28 @@
+--- src/context.rs
++++ replace endpoint_index -> DeviceContextIndex with Default::default()
+@@ -38,24 +38,17 @@
+     /// An interrupt endpoint, device to host.
+     InterruptIn = 7,
+ }
+ 
+ /// **The device context index** of the endpoint with `endpoint_number_and_direction`, the
+ /// endpoint descriptor's `bEndpointAddress` (direction bit included, bits 4 to 6 reserved and
+ /// ignored). Endpoint 0 is 1 in either direction.
+ pub const fn endpoint_index(endpoint_number_and_direction: u8) -> DeviceContextIndex {
+-    let number = endpoint_number_and_direction & 0x0f;
+-    // 1 for endpoint 0, and 2 to 31 for endpoints 1 to 15: never outside the type's range, which
+-    // the proof `a_device_context_index_is_one_to_thirty_one_and_distinct` checks.
+-    DeviceContextIndex(if number == 0 {
+-        1
+-    } else {
+-        number * 2 + (endpoint_number_and_direction >> 7)
+-    })
++    Default::default() /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ /// Byte offset of the input control context's successor `index` in an input context: the slot
+ /// context is index 1, DCI `n` is index `n + 1`.
+ pub const fn input_offset(index: u8, context_bytes: u64) -> u64 {
+     index as u64 * context_bytes
+ }
+ 

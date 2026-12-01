@@ -1,0 +1,21 @@
+--- src/context.rs
++++ delete match arm 16 in TransactionTranslatorThinkTime::from_bit_times
+@@ -199,17 +199,17 @@
+ }
+ 
+ impl TransactionTranslatorThinkTime {
+     /// The think time of `bit_times` full-speed bit times, as a hub descriptor states it, or
+     /// `None` unless it is 8, 16, 24 or 32.
+     pub const fn from_bit_times(bit_times: u8) -> Option<TransactionTranslatorThinkTime> {
+         match bit_times {
+             8 => Some(TransactionTranslatorThinkTime::EightBitTimes),
+-            16 => Some(TransactionTranslatorThinkTime::SixteenBitTimes),
++             /* ~ changed by cargo-mutants ~ */
+             24 => Some(TransactionTranslatorThinkTime::TwentyFourBitTimes),
+             32 => Some(TransactionTranslatorThinkTime::ThirtyTwoBitTimes),
+             _ => None,
+         }
+     }
+ 
+     /// The think time in full-speed bit times: 8, 16, 24 or 32.
+     pub const fn bit_times(self) -> u8 {

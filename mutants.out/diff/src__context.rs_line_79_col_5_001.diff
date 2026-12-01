@@ -1,0 +1,21 @@
+--- src/context.rs
++++ replace input_control -> [u32; 8] with [1; 8]
+@@ -71,17 +71,17 @@
+ /// ```
+ /// use extensible_host_controller_interface::context;
+ ///
+ /// // Address Device adds the slot context and endpoint 0's, DCI 0 and 1.
+ /// assert_eq!(context::input_control(0b11, 0), [0, 0b11, 0, 0, 0, 0, 0, 0]);
+ /// ```
+ #[must_use]
+ pub const fn input_control(add: u32, drop: u32) -> [u32; 8] {
+-    [drop, add, 0, 0, 0, 0, 0, 0]
++    [1; 8] /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ /// **A slot context for a device on root port `port`** at `speed`, whose highest context is DCI
+ /// `entries`. Route string 0: the device is on a root port, not behind a hub. The same words as
+ /// [`SlotContext::on_root_port`] gives; [`SlotContext`] also carries a hub's fields and a route.
+ ///
+ /// ```
+ /// use extensible_host_controller_interface::{PortNumber, PortSpeed, context};

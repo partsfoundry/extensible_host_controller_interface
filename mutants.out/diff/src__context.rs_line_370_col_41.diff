@@ -1,0 +1,21 @@
+--- src/context.rs
++++ delete ! in SlotContext::behind_hub
+@@ -362,17 +362,17 @@
+         };
+         if port > hub.ports {
+             return None;
+         }
+         let Some(route) = self.route.downstream(port) else {
+             return None;
+         };
+         let is_slow = speed.get() == PortSpeed::FULL.get() || speed.get() == PortSpeed::LOW.get();
+-        let transaction_translator = if !is_slow {
++        let transaction_translator = if  /* ~ changed by cargo-mutants ~ */is_slow {
+             None
+         } else if self.speed.get() == PortSpeed::HIGH.get() {
+             // `downstream` refused port 0, so this never takes the `None` arm.
+             match NonZeroU8::new(port) {
+                 Some(port) => Some(TransactionTranslator {
+                     hub_slot,
+                     port,
+                     multiple_transaction_translators: hub.multiple_transaction_translators,

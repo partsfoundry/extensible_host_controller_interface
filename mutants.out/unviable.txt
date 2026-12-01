@@ -1,0 +1,5 @@
+src/context.rs:46:5: replace endpoint_index -> DeviceContextIndex with Default::default()
+src/context.rs:182:9: replace RouteString::downstream -> Option<RouteString> with Some(Default::default())
+src/context.rs:214:9: replace TransactionTranslatorThinkTime::from_bit_times -> Option<TransactionTranslatorThinkTime> with Some(Default::default())
+src/context.rs:333:9: replace SlotContext::on_root_port -> SlotContext with Default::default()
+src/context.rs:360:9: replace SlotContext::behind_hub -> Option<SlotContext> with Some(Default::default())

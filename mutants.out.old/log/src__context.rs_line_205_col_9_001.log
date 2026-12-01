@@ -1,0 +1,75 @@
+
+*** src/context.rs:205:9: replace TransactionTranslatorThinkTime::from_bit_times -> Option<TransactionTranslatorThinkTime> with Some(Default::default())
+
+*** mutation diff:
+--- src/context.rs
++++ replace TransactionTranslatorThinkTime::from_bit_times -> Option<TransactionTranslatorThinkTime> with Some(Default::default())
+@@ -197,23 +197,17 @@
+     /// At most 32 full-speed bit times.
+     ThirtyTwoBitTimes = 3,
+ }
+ 
+ impl TransactionTranslatorThinkTime {
+     /// The think time of `bit_times` full-speed bit times, as a hub descriptor states it, or
+     /// `None` unless it is 8, 16, 24 or 32.
+     pub const fn from_bit_times(bit_times: u8) -> Option<TransactionTranslatorThinkTime> {
+-        match bit_times {
+-            8 => Some(TransactionTranslatorThinkTime::EightBitTimes),
+-            16 => Some(TransactionTranslatorThinkTime::SixteenBitTimes),
+-            24 => Some(TransactionTranslatorThinkTime::TwentyFourBitTimes),
+-            32 => Some(TransactionTranslatorThinkTime::ThirtyTwoBitTimes),
+-            _ => None,
+-        }
++        Some(Default::default()) /* ~ changed by cargo-mutants ~ */
+     }
+ 
+     /// The think time in full-speed bit times: 8, 16, 24 or 32.
+     pub const fn bit_times(self) -> u8 {
+         (self as u8 + 1) * 8
+     }
+ }
+ 
+
+
+*** /home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo test --no-run --verbose --package=extensible_host_controller_interface@0.1.0-pre.6
+    Blocking waiting for file lock on package cache
+       Dirty extensible_host_controller_interface v0.1.0-pre.6 (/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-l5xuQ1.tmp): the file `src/context.rs` has changed (1796168583.527211050s, 1s after last build at 1796168582.143197089s)
+   Compiling extensible_host_controller_interface v0.1.0-pre.6 (/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-l5xuQ1.tmp)
+     Running `/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name extensible_host_controller_interface --edition=2024 src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --warn=unsafe_op_in_unsafe_fn --warn=unexpected_cfgs '--warn=clippy::semicolon_if_nothing_returned' '--warn=clippy::ptr_as_ptr' --warn=missing_docs '--warn=clippy::manual_let_else' '--warn=clippy::doc_markdown' '--warn=clippy::cast_ptr_alignment' --check-cfg 'cfg(kani)' --test --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=37106ebd0a6bdc72 -C extra-filename=-c1053c77dc0e087d --out-dir /home/calef/.cache/tmp/cargo-mutants-hub-slot-context-l5xuQ1.tmp/target/debug/build/extensible_host_controller_interface/c1053c77dc0e087d/out -C incremental=/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-l5xuQ1.tmp/target/debug/incremental --force-warn=unused_crate_dependencies`
+     Running `/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name extensible_host_controller_interface --edition=2024 src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,link -C embed-bitcode=no -C debuginfo=2 --warn=unsafe_op_in_unsafe_fn --warn=unexpected_cfgs '--warn=clippy::semicolon_if_nothing_returned' '--warn=clippy::ptr_as_ptr' --warn=missing_docs '--warn=clippy::manual_let_else' '--warn=clippy::doc_markdown' '--warn=clippy::cast_ptr_alignment' --check-cfg 'cfg(kani)' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=26246885ac98b2a5 -C extra-filename=-616218bd9dd9c1de --out-dir /home/calef/.cache/tmp/cargo-mutants-hub-slot-context-l5xuQ1.tmp/target/debug/build/extensible_host_controller_interface/616218bd9dd9c1de/out -C incremental=/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-l5xuQ1.tmp/target/debug/incremental --force-warn=unused_crate_dependencies`
+error[E0277]: the trait bound `TransactionTranslatorThinkTime: Default` is not satisfied
+   --> src/context.rs:205:14
+    |
+205 |         Some(Default::default()) /* ~ changed by cargo-mutants ~ */
+    |              ^^^^^^^^^^^^^^^^^^ the trait `Default` is not implemented for `TransactionTranslatorThinkTime`
+    |
+help: consider annotating `TransactionTranslatorThinkTime` with `#[derive(Default)]`
+    |
+190 + #[derive(Default)]
+191 | pub enum TransactionTranslatorThinkTime {
+    |
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `extensible_host_controller_interface` (lib) due to 1 previous error
+
+Caused by:
+  process didn't exit successfully: `/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name extensible_host_controller_interface --edition=2024 src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,link -C embed-bitcode=no -C debuginfo=2 --warn=unsafe_op_in_unsafe_fn --warn=unexpected_cfgs '--warn=clippy::semicolon_if_nothing_returned' '--warn=clippy::ptr_as_ptr' --warn=missing_docs '--warn=clippy::manual_let_else' '--warn=clippy::doc_markdown' '--warn=clippy::cast_ptr_alignment' --check-cfg 'cfg(kani)' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=26246885ac98b2a5 -C extra-filename=-616218bd9dd9c1de --out-dir /home/calef/.cache/tmp/cargo-mutants-hub-slot-context-l5xuQ1.tmp/target/debug/build/extensible_host_controller_interface/616218bd9dd9c1de/out -C incremental=/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-l5xuQ1.tmp/target/debug/incremental --force-warn=unused_crate_dependencies` (exit status: 1)
+warning: build failed, waiting for other jobs to finish...
+error[E0277]: the trait bound `context::TransactionTranslatorThinkTime: Default` is not satisfied
+   --> src/context.rs:205:14
+    |
+205 |         Some(Default::default()) /* ~ changed by cargo-mutants ~ */
+    |              ^^^^^^^^^^^^^^^^^^ the trait `Default` is not implemented for `context::TransactionTranslatorThinkTime`
+    |
+help: consider annotating `context::TransactionTranslatorThinkTime` with `#[derive(Default)]`
+    |
+190 + #[derive(Default)]
+191 | pub enum TransactionTranslatorThinkTime {
+    |
+
+error: could not compile `extensible_host_controller_interface` (lib test) due to 1 previous error
+
+Caused by:
+  process didn't exit successfully: `/home/calef/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name extensible_host_controller_interface --edition=2024 src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --warn=unsafe_op_in_unsafe_fn --warn=unexpected_cfgs '--warn=clippy::semicolon_if_nothing_returned' '--warn=clippy::ptr_as_ptr' --warn=missing_docs '--warn=clippy::manual_let_else' '--warn=clippy::doc_markdown' '--warn=clippy::cast_ptr_alignment' --check-cfg 'cfg(kani)' --test --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=37106ebd0a6bdc72 -C extra-filename=-c1053c77dc0e087d --out-dir /home/calef/.cache/tmp/cargo-mutants-hub-slot-context-l5xuQ1.tmp/target/debug/build/extensible_host_controller_interface/c1053c77dc0e087d/out -C incremental=/home/calef/.cache/tmp/cargo-mutants-hub-slot-context-l5xuQ1.tmp/target/debug/incremental --force-warn=unused_crate_dependencies` (exit status: 1)
+
+*** result: Failure(101)

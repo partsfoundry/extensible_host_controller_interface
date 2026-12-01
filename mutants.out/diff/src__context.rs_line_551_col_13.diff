@@ -1,0 +1,21 @@
+--- src/context.rs
++++ replace - with + in interrupt_interval
+@@ -543,17 +543,17 @@
+     if speed.get() == PortSpeed::FULL.get() || speed.get() == PortSpeed::LOW.get() {
+         let microframes = (if descriptor_interval == 0 {
+             1
+         } else {
+             descriptor_interval
+         }) as u32
+             * 8;
+         // 8 to 2040 microframes, so the exponent is 3 to 10 with no clamp.
+-        (31 - microframes.leading_zeros()) as u8
++        (31 + /* ~ changed by cargo-mutants ~ */ microframes.leading_zeros()) as u8
+     } else {
+         let clamped_interval = if descriptor_interval == 0 {
+             1
+         } else if descriptor_interval > 16 {
+             16
+         } else {
+             descriptor_interval
+         };

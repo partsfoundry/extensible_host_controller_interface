@@ -1,0 +1,27 @@
+--- src/context.rs
++++ replace TransactionTranslatorThinkTime::from_bit_times -> Option<TransactionTranslatorThinkTime> with Some(Default::default())
+@@ -197,23 +197,17 @@
+     /// At most 32 full-speed bit times.
+     ThirtyTwoBitTimes = 3,
+ }
+ 
+ impl TransactionTranslatorThinkTime {
+     /// The think time of `bit_times` full-speed bit times, as a hub descriptor states it, or
+     /// `None` unless it is 8, 16, 24 or 32.
+     pub const fn from_bit_times(bit_times: u8) -> Option<TransactionTranslatorThinkTime> {
+-        match bit_times {
+-            8 => Some(TransactionTranslatorThinkTime::EightBitTimes),
+-            16 => Some(TransactionTranslatorThinkTime::SixteenBitTimes),
+-            24 => Some(TransactionTranslatorThinkTime::TwentyFourBitTimes),
+-            32 => Some(TransactionTranslatorThinkTime::ThirtyTwoBitTimes),
+-            _ => None,
+-        }
++        Some(Default::default()) /* ~ changed by cargo-mutants ~ */
+     }
+ 
+     /// The think time in full-speed bit times: 8, 16, 24 or 32.
+     pub const fn bit_times(self) -> u8 {
+         (self as u8 + 1) * 8
+     }
+ }
+ 

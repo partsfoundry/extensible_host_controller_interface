@@ -1,0 +1,53 @@
+--- src/context.rs
++++ replace SlotContext::behind_hub -> Option<SlotContext> with None
+@@ -343,49 +343,17 @@
+     /// device has no route: a port past 15, or a sixth hub.
+     pub const fn behind_hub(
+         &self,
+         hub_slot: SlotId,
+         port: u8,
+         speed: PortSpeed,
+         entries: DeviceContextIndex,
+     ) -> Option<SlotContext> {
+-        let Some(hub) = self.hub else {
+-            return None;
+-        };
+-        if port > hub.ports {
+-            return None;
+-        }
+-        let Some(route) = self.route.downstream(port) else {
+-            return None;
+-        };
+-        let is_slow = speed.get() == PortSpeed::FULL.get() || speed.get() == PortSpeed::LOW.get();
+-        let transaction_translator = if !is_slow {
+-            None
+-        } else if self.speed.get() == PortSpeed::HIGH.get() {
+-            // `downstream` refused port 0, so this never takes the `None` arm.
+-            match NonZeroU8::new(port) {
+-                Some(port) => Some(TransactionTranslator {
+-                    hub_slot,
+-                    port,
+-                    multiple_transaction_translators: hub.multiple_transaction_translators,
+-                }),
+-                None => None,
+-            }
+-        } else {
+-            self.transaction_translator
+-        };
+-        Some(SlotContext {
+-            speed,
+-            root_hub_port: self.root_hub_port,
+-            route,
+-            entries,
+-            hub: None,
+-            transaction_translator,
+-        })
++        None /* ~ changed by cargo-mutants ~ */
+     }
+ 
+     /// **The eight words of the slot context**, for an input context. Dword 0 holds the route
+     /// (bits 0 to 19), the speed id (20 to 23), MTT (25), Hub (26) and the context entries (27 to
+     /// 31); dword 1 the root port (16 to 23) and a hub's port count (24 to 31); dword 2 the
+     /// translator's hub slot (0 to 7) and port (8 to 15) and a high-speed hub's think time (16 and
+     /// 17). Maximum exit latency, the interrupter target and the words the controller writes are 0.
+     ///

@@ -1,0 +1,21 @@
+--- src/context.rs
++++ replace == with != in is_superspeed
+@@ -523,17 +523,17 @@
+ /// `dequeue`: what Evaluate Context takes once the device's descriptor has said its size.
+ #[must_use]
+ pub const fn control_endpoint(maximum_packet: u16, dequeue: u64) -> [u32; 8] {
+     endpoint(EndpointType::Control, maximum_packet, 0, dequeue, 8)
+ }
+ 
+ /// Whether `speed` is one at which `bMaxPacketSize0` is an exponent.
+ pub const fn is_superspeed(speed: PortSpeed) -> bool {
+-    speed.get() == PortSpeed::SUPER.get() || speed.get() == PortSpeed::SUPER_PLUS.get()
++    speed.get() != /* ~ changed by cargo-mutants ~ */ PortSpeed::SUPER.get() || speed.get() == PortSpeed::SUPER_PLUS.get()
+ }
+ 
+ /// **The `bInterval` of an interrupt endpoint as the xHCI Interval field**, which is an exponent:
+ /// the period is `2^Interval` microframes of 125 µs (xHCI 1.2 section 6.2.3.6).
+ /// `descriptor_interval` is the endpoint descriptor's `bInterval`.
+ ///
+ /// Full- and low-speed devices state the period in 1 ms frames (1 to 255), so the field is the
+ /// largest exponent whose period does not exceed it. That lands in the specification's 3 (1 ms) to

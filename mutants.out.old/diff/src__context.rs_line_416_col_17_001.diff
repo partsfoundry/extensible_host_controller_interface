@@ -1,0 +1,21 @@
+--- src/context.rs
++++ replace | with ^ in SlotContext::double_words
+@@ -408,17 +408,17 @@
+                 t.hub_slot.get() as u32 | (t.port.get() as u32) << 8,
+                 t.multiple_transaction_translators,
+             ),
+             None => (0, false),
+         };
+         let multiple = (hub_multiple || translator_multiple) as u32;
+         [
+             self.route.get()
+-                | (self.speed.get() as u32) << 20
++                ^ /* ~ changed by cargo-mutants ~ */ (self.speed.get() as u32) << 20
+                 | multiple << 25
+                 | is_hub << 26
+                 | (self.entries.get() as u32) << 27,
+             (self.root_hub_port.get() as u32) << 16 | ports << 24,
+             translator | think_time << 16,
+             0,
+             0,
+             0,

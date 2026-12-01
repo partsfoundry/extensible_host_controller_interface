@@ -1,0 +1,2562 @@
+[
+  {
+    "diff": "--- src/context.rs\n+++ replace RouteString::get -> u32 with 0\n@@ -150,17 +150,17 @@\n             Some(route)\n         } else {\n             None\n         }\n     }\n \n     /// The route's 20 bits.\n     pub const fn get(self) -> u32 {\n-        self.0\n+        0 /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// How many hubs the route passes through, 0 to 5: the count of nonzero tiers from the lowest.\n     pub const fn tiers(self) -> u8 {\n         let mut tiers = 0;\n         while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) & 0xf != 0 {\n             tiers += 1;\n         }\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::get",
+      "return_type": "-> u32",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 159
+        },
+        "start": {
+          "column": 5,
+          "line": 156
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/context.rs:158:9: replace RouteString::get -> u32 with 0",
+    "package": "extensible_host_controller_interface",
+    "replacement": "0",
+    "span": {
+      "end": {
+        "column": 15,
+        "line": 158
+      },
+      "start": {
+        "column": 9,
+        "line": 158
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace RouteString::get -> u32 with 1\n@@ -150,17 +150,17 @@\n             Some(route)\n         } else {\n             None\n         }\n     }\n \n     /// The route's 20 bits.\n     pub const fn get(self) -> u32 {\n-        self.0\n+        1 /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// How many hubs the route passes through, 0 to 5: the count of nonzero tiers from the lowest.\n     pub const fn tiers(self) -> u8 {\n         let mut tiers = 0;\n         while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) & 0xf != 0 {\n             tiers += 1;\n         }\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::get",
+      "return_type": "-> u32",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 159
+        },
+        "start": {
+          "column": 5,
+          "line": 156
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/context.rs:158:9: replace RouteString::get -> u32 with 1",
+    "package": "extensible_host_controller_interface",
+    "replacement": "1",
+    "span": {
+      "end": {
+        "column": 15,
+        "line": 158
+      },
+      "start": {
+        "column": 9,
+        "line": 158
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace RouteString::tiers -> u8 with 0\n@@ -155,21 +155,17 @@\n \n     /// The route's 20 bits.\n     pub const fn get(self) -> u32 {\n         self.0\n     }\n \n     /// How many hubs the route passes through, 0 to 5: the count of nonzero tiers from the lowest.\n     pub const fn tiers(self) -> u8 {\n-        let mut tiers = 0;\n-        while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) & 0xf != 0 {\n-            tiers += 1;\n-        }\n-        tiers\n+        0 /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n         let tiers = self.tiers();\n         if port == 0 || port > 15 || tiers >= RouteString::MAXIMUM_TIERS {\n             None\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::tiers",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 168
+        },
+        "start": {
+          "column": 5,
+          "line": 161
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/context.rs:163:9: replace RouteString::tiers -> u8 with 0",
+    "package": "extensible_host_controller_interface",
+    "replacement": "0",
+    "span": {
+      "end": {
+        "column": 14,
+        "line": 167
+      },
+      "start": {
+        "column": 9,
+        "line": 163
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace RouteString::tiers -> u8 with 1\n@@ -155,21 +155,17 @@\n \n     /// The route's 20 bits.\n     pub const fn get(self) -> u32 {\n         self.0\n     }\n \n     /// How many hubs the route passes through, 0 to 5: the count of nonzero tiers from the lowest.\n     pub const fn tiers(self) -> u8 {\n-        let mut tiers = 0;\n-        while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) & 0xf != 0 {\n-            tiers += 1;\n-        }\n-        tiers\n+        1 /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n         let tiers = self.tiers();\n         if port == 0 || port > 15 || tiers >= RouteString::MAXIMUM_TIERS {\n             None\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::tiers",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 168
+        },
+        "start": {
+          "column": 5,
+          "line": 161
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/context.rs:163:9: replace RouteString::tiers -> u8 with 1",
+    "package": "extensible_host_controller_interface",
+    "replacement": "1",
+    "span": {
+      "end": {
+        "column": 14,
+        "line": 167
+      },
+      "start": {
+        "column": 9,
+        "line": 163
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace && with || in RouteString::tiers\n@@ -156,17 +156,17 @@\n     /// The route's 20 bits.\n     pub const fn get(self) -> u32 {\n         self.0\n     }\n \n     /// How many hubs the route passes through, 0 to 5: the count of nonzero tiers from the lowest.\n     pub const fn tiers(self) -> u8 {\n         let mut tiers = 0;\n-        while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) & 0xf != 0 {\n+        while tiers < RouteString::MAXIMUM_TIERS || /* ~ changed by cargo-mutants ~ */ (self.0 >> (4 * tiers as u32)) & 0xf != 0 {\n             tiers += 1;\n         }\n         tiers\n     }\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::tiers",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 168
+        },
+        "start": {
+          "column": 5,
+          "line": 161
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:164:50: replace && with || in RouteString::tiers",
+    "package": "extensible_host_controller_interface",
+    "replacement": "||",
+    "span": {
+      "end": {
+        "column": 52,
+        "line": 164
+      },
+      "start": {
+        "column": 50,
+        "line": 164
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace < with == in RouteString::tiers\n@@ -156,17 +156,17 @@\n     /// The route's 20 bits.\n     pub const fn get(self) -> u32 {\n         self.0\n     }\n \n     /// How many hubs the route passes through, 0 to 5: the count of nonzero tiers from the lowest.\n     pub const fn tiers(self) -> u8 {\n         let mut tiers = 0;\n-        while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) & 0xf != 0 {\n+        while tiers == /* ~ changed by cargo-mutants ~ */ RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) & 0xf != 0 {\n             tiers += 1;\n         }\n         tiers\n     }\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::tiers",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 168
+        },
+        "start": {
+          "column": 5,
+          "line": 161
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:164:21: replace < with == in RouteString::tiers",
+    "package": "extensible_host_controller_interface",
+    "replacement": "==",
+    "span": {
+      "end": {
+        "column": 22,
+        "line": 164
+      },
+      "start": {
+        "column": 21,
+        "line": 164
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace < with > in RouteString::tiers\n@@ -156,17 +156,17 @@\n     /// The route's 20 bits.\n     pub const fn get(self) -> u32 {\n         self.0\n     }\n \n     /// How many hubs the route passes through, 0 to 5: the count of nonzero tiers from the lowest.\n     pub const fn tiers(self) -> u8 {\n         let mut tiers = 0;\n-        while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) & 0xf != 0 {\n+        while tiers > /* ~ changed by cargo-mutants ~ */ RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) & 0xf != 0 {\n             tiers += 1;\n         }\n         tiers\n     }\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::tiers",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 168
+        },
+        "start": {
+          "column": 5,
+          "line": 161
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:164:21: replace < with > in RouteString::tiers",
+    "package": "extensible_host_controller_interface",
+    "replacement": ">",
+    "span": {
+      "end": {
+        "column": 22,
+        "line": 164
+      },
+      "start": {
+        "column": 21,
+        "line": 164
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace < with <= in RouteString::tiers\n@@ -156,17 +156,17 @@\n     /// The route's 20 bits.\n     pub const fn get(self) -> u32 {\n         self.0\n     }\n \n     /// How many hubs the route passes through, 0 to 5: the count of nonzero tiers from the lowest.\n     pub const fn tiers(self) -> u8 {\n         let mut tiers = 0;\n-        while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) & 0xf != 0 {\n+        while tiers <= /* ~ changed by cargo-mutants ~ */ RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) & 0xf != 0 {\n             tiers += 1;\n         }\n         tiers\n     }\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::tiers",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 168
+        },
+        "start": {
+          "column": 5,
+          "line": 161
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:164:21: replace < with <= in RouteString::tiers",
+    "package": "extensible_host_controller_interface",
+    "replacement": "<=",
+    "span": {
+      "end": {
+        "column": 22,
+        "line": 164
+      },
+      "start": {
+        "column": 21,
+        "line": 164
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace != with == in RouteString::tiers\n@@ -156,17 +156,17 @@\n     /// The route's 20 bits.\n     pub const fn get(self) -> u32 {\n         self.0\n     }\n \n     /// How many hubs the route passes through, 0 to 5: the count of nonzero tiers from the lowest.\n     pub const fn tiers(self) -> u8 {\n         let mut tiers = 0;\n-        while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) & 0xf != 0 {\n+        while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) & 0xf == /* ~ changed by cargo-mutants ~ */ 0 {\n             tiers += 1;\n         }\n         tiers\n     }\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::tiers",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 168
+        },
+        "start": {
+          "column": 5,
+          "line": 161
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:164:90: replace != with == in RouteString::tiers",
+    "package": "extensible_host_controller_interface",
+    "replacement": "==",
+    "span": {
+      "end": {
+        "column": 92,
+        "line": 164
+      },
+      "start": {
+        "column": 90,
+        "line": 164
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace & with | in RouteString::tiers\n@@ -156,17 +156,17 @@\n     /// The route's 20 bits.\n     pub const fn get(self) -> u32 {\n         self.0\n     }\n \n     /// How many hubs the route passes through, 0 to 5: the count of nonzero tiers from the lowest.\n     pub const fn tiers(self) -> u8 {\n         let mut tiers = 0;\n-        while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) & 0xf != 0 {\n+        while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) | /* ~ changed by cargo-mutants ~ */ 0xf != 0 {\n             tiers += 1;\n         }\n         tiers\n     }\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::tiers",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 168
+        },
+        "start": {
+          "column": 5,
+          "line": 161
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:164:84: replace & with | in RouteString::tiers",
+    "package": "extensible_host_controller_interface",
+    "replacement": "|",
+    "span": {
+      "end": {
+        "column": 85,
+        "line": 164
+      },
+      "start": {
+        "column": 84,
+        "line": 164
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace & with ^ in RouteString::tiers\n@@ -156,17 +156,17 @@\n     /// The route's 20 bits.\n     pub const fn get(self) -> u32 {\n         self.0\n     }\n \n     /// How many hubs the route passes through, 0 to 5: the count of nonzero tiers from the lowest.\n     pub const fn tiers(self) -> u8 {\n         let mut tiers = 0;\n-        while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) & 0xf != 0 {\n+        while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) ^ /* ~ changed by cargo-mutants ~ */ 0xf != 0 {\n             tiers += 1;\n         }\n         tiers\n     }\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::tiers",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 168
+        },
+        "start": {
+          "column": 5,
+          "line": 161
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:164:84: replace & with ^ in RouteString::tiers",
+    "package": "extensible_host_controller_interface",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 85,
+        "line": 164
+      },
+      "start": {
+        "column": 84,
+        "line": 164
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace >> with << in RouteString::tiers\n@@ -156,17 +156,17 @@\n     /// The route's 20 bits.\n     pub const fn get(self) -> u32 {\n         self.0\n     }\n \n     /// How many hubs the route passes through, 0 to 5: the count of nonzero tiers from the lowest.\n     pub const fn tiers(self) -> u8 {\n         let mut tiers = 0;\n-        while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) & 0xf != 0 {\n+        while tiers < RouteString::MAXIMUM_TIERS && (self.0 << /* ~ changed by cargo-mutants ~ */ (4 * tiers as u32)) & 0xf != 0 {\n             tiers += 1;\n         }\n         tiers\n     }\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::tiers",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 168
+        },
+        "start": {
+          "column": 5,
+          "line": 161
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:164:61: replace >> with << in RouteString::tiers",
+    "package": "extensible_host_controller_interface",
+    "replacement": "<<",
+    "span": {
+      "end": {
+        "column": 63,
+        "line": 164
+      },
+      "start": {
+        "column": 61,
+        "line": 164
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace * with + in RouteString::tiers\n@@ -156,17 +156,17 @@\n     /// The route's 20 bits.\n     pub const fn get(self) -> u32 {\n         self.0\n     }\n \n     /// How many hubs the route passes through, 0 to 5: the count of nonzero tiers from the lowest.\n     pub const fn tiers(self) -> u8 {\n         let mut tiers = 0;\n-        while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) & 0xf != 0 {\n+        while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 + /* ~ changed by cargo-mutants ~ */ tiers as u32)) & 0xf != 0 {\n             tiers += 1;\n         }\n         tiers\n     }\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::tiers",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 168
+        },
+        "start": {
+          "column": 5,
+          "line": 161
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:164:67: replace * with + in RouteString::tiers",
+    "package": "extensible_host_controller_interface",
+    "replacement": "+",
+    "span": {
+      "end": {
+        "column": 68,
+        "line": 164
+      },
+      "start": {
+        "column": 67,
+        "line": 164
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace * with / in RouteString::tiers\n@@ -156,17 +156,17 @@\n     /// The route's 20 bits.\n     pub const fn get(self) -> u32 {\n         self.0\n     }\n \n     /// How many hubs the route passes through, 0 to 5: the count of nonzero tiers from the lowest.\n     pub const fn tiers(self) -> u8 {\n         let mut tiers = 0;\n-        while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) & 0xf != 0 {\n+        while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 / /* ~ changed by cargo-mutants ~ */ tiers as u32)) & 0xf != 0 {\n             tiers += 1;\n         }\n         tiers\n     }\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::tiers",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 168
+        },
+        "start": {
+          "column": 5,
+          "line": 161
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:164:67: replace * with / in RouteString::tiers",
+    "package": "extensible_host_controller_interface",
+    "replacement": "/",
+    "span": {
+      "end": {
+        "column": 68,
+        "line": 164
+      },
+      "start": {
+        "column": 67,
+        "line": 164
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace += with -= in RouteString::tiers\n@@ -157,17 +157,17 @@\n     pub const fn get(self) -> u32 {\n         self.0\n     }\n \n     /// How many hubs the route passes through, 0 to 5: the count of nonzero tiers from the lowest.\n     pub const fn tiers(self) -> u8 {\n         let mut tiers = 0;\n         while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) & 0xf != 0 {\n-            tiers += 1;\n+            tiers -= /* ~ changed by cargo-mutants ~ */ 1;\n         }\n         tiers\n     }\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n         let tiers = self.tiers();\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::tiers",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 168
+        },
+        "start": {
+          "column": 5,
+          "line": 161
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:165:19: replace += with -= in RouteString::tiers",
+    "package": "extensible_host_controller_interface",
+    "replacement": "-=",
+    "span": {
+      "end": {
+        "column": 21,
+        "line": 165
+      },
+      "start": {
+        "column": 19,
+        "line": 165
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace += with *= in RouteString::tiers\n@@ -157,17 +157,17 @@\n     pub const fn get(self) -> u32 {\n         self.0\n     }\n \n     /// How many hubs the route passes through, 0 to 5: the count of nonzero tiers from the lowest.\n     pub const fn tiers(self) -> u8 {\n         let mut tiers = 0;\n         while tiers < RouteString::MAXIMUM_TIERS && (self.0 >> (4 * tiers as u32)) & 0xf != 0 {\n-            tiers += 1;\n+            tiers *= /* ~ changed by cargo-mutants ~ */ 1;\n         }\n         tiers\n     }\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n         let tiers = self.tiers();\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::tiers",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 168
+        },
+        "start": {
+          "column": 5,
+          "line": 161
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:165:19: replace += with *= in RouteString::tiers",
+    "package": "extensible_host_controller_interface",
+    "replacement": "*=",
+    "span": {
+      "end": {
+        "column": 21,
+        "line": 165
+      },
+      "start": {
+        "column": 19,
+        "line": 165
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace RouteString::downstream -> Option<RouteString> with None\n@@ -165,22 +165,17 @@\n             tiers += 1;\n         }\n         tiers\n     }\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n-        let tiers = self.tiers();\n-        if port == 0 || port > 15 || tiers >= RouteString::MAXIMUM_TIERS {\n-            None\n-        } else {\n-            Some(RouteString(self.0 | (port as u32) << (4 * tiers as u32)))\n-        }\n+        None /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n /// **A high-speed hub's transaction translator think time** (the TTT field, xHCI 1.2 section\n /// 6.2.2, from `wHubCharacteristics` bits 5 and 6, USB 2.0 section 11.23.2.1): the most full-speed\n /// bit times the translator waits between two full-speed or low-speed transactions. Each variant's\n /// value is its field code.\n #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::downstream",
+      "return_type": "-> Option<RouteString>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 179
+        },
+        "start": {
+          "column": 5,
+          "line": 170
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/context.rs:173:9: replace RouteString::downstream -> Option<RouteString> with None",
+    "package": "extensible_host_controller_interface",
+    "replacement": "None",
+    "span": {
+      "end": {
+        "column": 10,
+        "line": 178
+      },
+      "start": {
+        "column": 9,
+        "line": 173
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace RouteString::downstream -> Option<RouteString> with Some(Default::default())\n@@ -165,22 +165,17 @@\n             tiers += 1;\n         }\n         tiers\n     }\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n-        let tiers = self.tiers();\n-        if port == 0 || port > 15 || tiers >= RouteString::MAXIMUM_TIERS {\n-            None\n-        } else {\n-            Some(RouteString(self.0 | (port as u32) << (4 * tiers as u32)))\n-        }\n+        Some(Default::default()) /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n /// **A high-speed hub's transaction translator think time** (the TTT field, xHCI 1.2 section\n /// 6.2.2, from `wHubCharacteristics` bits 5 and 6, USB 2.0 section 11.23.2.1): the most full-speed\n /// bit times the translator waits between two full-speed or low-speed transactions. Each variant's\n /// value is its field code.\n #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::downstream",
+      "return_type": "-> Option<RouteString>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 179
+        },
+        "start": {
+          "column": 5,
+          "line": 170
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/context.rs:173:9: replace RouteString::downstream -> Option<RouteString> with Some(Default::default())",
+    "package": "extensible_host_controller_interface",
+    "replacement": "Some(Default::default())",
+    "span": {
+      "end": {
+        "column": 10,
+        "line": 178
+      },
+      "start": {
+        "column": 9,
+        "line": 173
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace || with && in RouteString::downstream\n@@ -166,17 +166,17 @@\n         }\n         tiers\n     }\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n         let tiers = self.tiers();\n-        if port == 0 || port > 15 || tiers >= RouteString::MAXIMUM_TIERS {\n+        if port == 0 || port > 15 && /* ~ changed by cargo-mutants ~ */ tiers >= RouteString::MAXIMUM_TIERS {\n             None\n         } else {\n             Some(RouteString(self.0 | (port as u32) << (4 * tiers as u32)))\n         }\n     }\n }\n \n /// **A high-speed hub's transaction translator think time** (the TTT field, xHCI 1.2 section\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::downstream",
+      "return_type": "-> Option<RouteString>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 179
+        },
+        "start": {
+          "column": 5,
+          "line": 170
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:174:35: replace || with && in RouteString::downstream",
+    "package": "extensible_host_controller_interface",
+    "replacement": "&&",
+    "span": {
+      "end": {
+        "column": 37,
+        "line": 174
+      },
+      "start": {
+        "column": 35,
+        "line": 174
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace || with && in RouteString::downstream\n@@ -166,17 +166,17 @@\n         }\n         tiers\n     }\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n         let tiers = self.tiers();\n-        if port == 0 || port > 15 || tiers >= RouteString::MAXIMUM_TIERS {\n+        if port == 0 && /* ~ changed by cargo-mutants ~ */ port > 15 || tiers >= RouteString::MAXIMUM_TIERS {\n             None\n         } else {\n             Some(RouteString(self.0 | (port as u32) << (4 * tiers as u32)))\n         }\n     }\n }\n \n /// **A high-speed hub's transaction translator think time** (the TTT field, xHCI 1.2 section\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::downstream",
+      "return_type": "-> Option<RouteString>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 179
+        },
+        "start": {
+          "column": 5,
+          "line": 170
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:174:22: replace || with && in RouteString::downstream",
+    "package": "extensible_host_controller_interface",
+    "replacement": "&&",
+    "span": {
+      "end": {
+        "column": 24,
+        "line": 174
+      },
+      "start": {
+        "column": 22,
+        "line": 174
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace == with != in RouteString::downstream\n@@ -166,17 +166,17 @@\n         }\n         tiers\n     }\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n         let tiers = self.tiers();\n-        if port == 0 || port > 15 || tiers >= RouteString::MAXIMUM_TIERS {\n+        if port != /* ~ changed by cargo-mutants ~ */ 0 || port > 15 || tiers >= RouteString::MAXIMUM_TIERS {\n             None\n         } else {\n             Some(RouteString(self.0 | (port as u32) << (4 * tiers as u32)))\n         }\n     }\n }\n \n /// **A high-speed hub's transaction translator think time** (the TTT field, xHCI 1.2 section\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::downstream",
+      "return_type": "-> Option<RouteString>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 179
+        },
+        "start": {
+          "column": 5,
+          "line": 170
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:174:17: replace == with != in RouteString::downstream",
+    "package": "extensible_host_controller_interface",
+    "replacement": "!=",
+    "span": {
+      "end": {
+        "column": 19,
+        "line": 174
+      },
+      "start": {
+        "column": 17,
+        "line": 174
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace > with == in RouteString::downstream\n@@ -166,17 +166,17 @@\n         }\n         tiers\n     }\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n         let tiers = self.tiers();\n-        if port == 0 || port > 15 || tiers >= RouteString::MAXIMUM_TIERS {\n+        if port == 0 || port == /* ~ changed by cargo-mutants ~ */ 15 || tiers >= RouteString::MAXIMUM_TIERS {\n             None\n         } else {\n             Some(RouteString(self.0 | (port as u32) << (4 * tiers as u32)))\n         }\n     }\n }\n \n /// **A high-speed hub's transaction translator think time** (the TTT field, xHCI 1.2 section\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::downstream",
+      "return_type": "-> Option<RouteString>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 179
+        },
+        "start": {
+          "column": 5,
+          "line": 170
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:174:30: replace > with == in RouteString::downstream",
+    "package": "extensible_host_controller_interface",
+    "replacement": "==",
+    "span": {
+      "end": {
+        "column": 31,
+        "line": 174
+      },
+      "start": {
+        "column": 30,
+        "line": 174
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace > with < in RouteString::downstream\n@@ -166,17 +166,17 @@\n         }\n         tiers\n     }\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n         let tiers = self.tiers();\n-        if port == 0 || port > 15 || tiers >= RouteString::MAXIMUM_TIERS {\n+        if port == 0 || port < /* ~ changed by cargo-mutants ~ */ 15 || tiers >= RouteString::MAXIMUM_TIERS {\n             None\n         } else {\n             Some(RouteString(self.0 | (port as u32) << (4 * tiers as u32)))\n         }\n     }\n }\n \n /// **A high-speed hub's transaction translator think time** (the TTT field, xHCI 1.2 section\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::downstream",
+      "return_type": "-> Option<RouteString>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 179
+        },
+        "start": {
+          "column": 5,
+          "line": 170
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:174:30: replace > with < in RouteString::downstream",
+    "package": "extensible_host_controller_interface",
+    "replacement": "<",
+    "span": {
+      "end": {
+        "column": 31,
+        "line": 174
+      },
+      "start": {
+        "column": 30,
+        "line": 174
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace > with >= in RouteString::downstream\n@@ -166,17 +166,17 @@\n         }\n         tiers\n     }\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n         let tiers = self.tiers();\n-        if port == 0 || port > 15 || tiers >= RouteString::MAXIMUM_TIERS {\n+        if port == 0 || port >= /* ~ changed by cargo-mutants ~ */ 15 || tiers >= RouteString::MAXIMUM_TIERS {\n             None\n         } else {\n             Some(RouteString(self.0 | (port as u32) << (4 * tiers as u32)))\n         }\n     }\n }\n \n /// **A high-speed hub's transaction translator think time** (the TTT field, xHCI 1.2 section\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::downstream",
+      "return_type": "-> Option<RouteString>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 179
+        },
+        "start": {
+          "column": 5,
+          "line": 170
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:174:30: replace > with >= in RouteString::downstream",
+    "package": "extensible_host_controller_interface",
+    "replacement": ">=",
+    "span": {
+      "end": {
+        "column": 31,
+        "line": 174
+      },
+      "start": {
+        "column": 30,
+        "line": 174
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace >= with < in RouteString::downstream\n@@ -166,17 +166,17 @@\n         }\n         tiers\n     }\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n         let tiers = self.tiers();\n-        if port == 0 || port > 15 || tiers >= RouteString::MAXIMUM_TIERS {\n+        if port == 0 || port > 15 || tiers < /* ~ changed by cargo-mutants ~ */ RouteString::MAXIMUM_TIERS {\n             None\n         } else {\n             Some(RouteString(self.0 | (port as u32) << (4 * tiers as u32)))\n         }\n     }\n }\n \n /// **A high-speed hub's transaction translator think time** (the TTT field, xHCI 1.2 section\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::downstream",
+      "return_type": "-> Option<RouteString>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 179
+        },
+        "start": {
+          "column": 5,
+          "line": 170
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:174:44: replace >= with < in RouteString::downstream",
+    "package": "extensible_host_controller_interface",
+    "replacement": "<",
+    "span": {
+      "end": {
+        "column": 46,
+        "line": 174
+      },
+      "start": {
+        "column": 44,
+        "line": 174
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace | with & in RouteString::downstream\n@@ -169,17 +169,17 @@\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n         let tiers = self.tiers();\n         if port == 0 || port > 15 || tiers >= RouteString::MAXIMUM_TIERS {\n             None\n         } else {\n-            Some(RouteString(self.0 | (port as u32) << (4 * tiers as u32)))\n+            Some(RouteString(self.0 & /* ~ changed by cargo-mutants ~ */ (port as u32) << (4 * tiers as u32)))\n         }\n     }\n }\n \n /// **A high-speed hub's transaction translator think time** (the TTT field, xHCI 1.2 section\n /// 6.2.2, from `wHubCharacteristics` bits 5 and 6, USB 2.0 section 11.23.2.1): the most full-speed\n /// bit times the translator waits between two full-speed or low-speed transactions. Each variant's\n /// value is its field code.\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::downstream",
+      "return_type": "-> Option<RouteString>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 179
+        },
+        "start": {
+          "column": 5,
+          "line": 170
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:177:37: replace | with & in RouteString::downstream",
+    "package": "extensible_host_controller_interface",
+    "replacement": "&",
+    "span": {
+      "end": {
+        "column": 38,
+        "line": 177
+      },
+      "start": {
+        "column": 37,
+        "line": 177
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace | with ^ in RouteString::downstream\n@@ -169,17 +169,17 @@\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n         let tiers = self.tiers();\n         if port == 0 || port > 15 || tiers >= RouteString::MAXIMUM_TIERS {\n             None\n         } else {\n-            Some(RouteString(self.0 | (port as u32) << (4 * tiers as u32)))\n+            Some(RouteString(self.0 ^ /* ~ changed by cargo-mutants ~ */ (port as u32) << (4 * tiers as u32)))\n         }\n     }\n }\n \n /// **A high-speed hub's transaction translator think time** (the TTT field, xHCI 1.2 section\n /// 6.2.2, from `wHubCharacteristics` bits 5 and 6, USB 2.0 section 11.23.2.1): the most full-speed\n /// bit times the translator waits between two full-speed or low-speed transactions. Each variant's\n /// value is its field code.\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::downstream",
+      "return_type": "-> Option<RouteString>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 179
+        },
+        "start": {
+          "column": 5,
+          "line": 170
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:177:37: replace | with ^ in RouteString::downstream",
+    "package": "extensible_host_controller_interface",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 38,
+        "line": 177
+      },
+      "start": {
+        "column": 37,
+        "line": 177
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace << with >> in RouteString::downstream\n@@ -169,17 +169,17 @@\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n         let tiers = self.tiers();\n         if port == 0 || port > 15 || tiers >= RouteString::MAXIMUM_TIERS {\n             None\n         } else {\n-            Some(RouteString(self.0 | (port as u32) << (4 * tiers as u32)))\n+            Some(RouteString(self.0 | (port as u32) >> /* ~ changed by cargo-mutants ~ */ (4 * tiers as u32)))\n         }\n     }\n }\n \n /// **A high-speed hub's transaction translator think time** (the TTT field, xHCI 1.2 section\n /// 6.2.2, from `wHubCharacteristics` bits 5 and 6, USB 2.0 section 11.23.2.1): the most full-speed\n /// bit times the translator waits between two full-speed or low-speed transactions. Each variant's\n /// value is its field code.\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::downstream",
+      "return_type": "-> Option<RouteString>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 179
+        },
+        "start": {
+          "column": 5,
+          "line": 170
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:177:53: replace << with >> in RouteString::downstream",
+    "package": "extensible_host_controller_interface",
+    "replacement": ">>",
+    "span": {
+      "end": {
+        "column": 55,
+        "line": 177
+      },
+      "start": {
+        "column": 53,
+        "line": 177
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace * with + in RouteString::downstream\n@@ -169,17 +169,17 @@\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n         let tiers = self.tiers();\n         if port == 0 || port > 15 || tiers >= RouteString::MAXIMUM_TIERS {\n             None\n         } else {\n-            Some(RouteString(self.0 | (port as u32) << (4 * tiers as u32)))\n+            Some(RouteString(self.0 | (port as u32) << (4 + /* ~ changed by cargo-mutants ~ */ tiers as u32)))\n         }\n     }\n }\n \n /// **A high-speed hub's transaction translator think time** (the TTT field, xHCI 1.2 section\n /// 6.2.2, from `wHubCharacteristics` bits 5 and 6, USB 2.0 section 11.23.2.1): the most full-speed\n /// bit times the translator waits between two full-speed or low-speed transactions. Each variant's\n /// value is its field code.\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::downstream",
+      "return_type": "-> Option<RouteString>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 179
+        },
+        "start": {
+          "column": 5,
+          "line": 170
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:177:59: replace * with + in RouteString::downstream",
+    "package": "extensible_host_controller_interface",
+    "replacement": "+",
+    "span": {
+      "end": {
+        "column": 60,
+        "line": 177
+      },
+      "start": {
+        "column": 59,
+        "line": 177
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace * with / in RouteString::downstream\n@@ -169,17 +169,17 @@\n \n     /// The route of the device on port `port` of the hub at the end of this route, or `None` if\n     /// the port is not 1 to 15 or the route already passes through five hubs.\n     pub const fn downstream(self, port: u8) -> Option<RouteString> {\n         let tiers = self.tiers();\n         if port == 0 || port > 15 || tiers >= RouteString::MAXIMUM_TIERS {\n             None\n         } else {\n-            Some(RouteString(self.0 | (port as u32) << (4 * tiers as u32)))\n+            Some(RouteString(self.0 | (port as u32) << (4 / /* ~ changed by cargo-mutants ~ */ tiers as u32)))\n         }\n     }\n }\n \n /// **A high-speed hub's transaction translator think time** (the TTT field, xHCI 1.2 section\n /// 6.2.2, from `wHubCharacteristics` bits 5 and 6, USB 2.0 section 11.23.2.1): the most full-speed\n /// bit times the translator waits between two full-speed or low-speed transactions. Each variant's\n /// value is its field code.\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "RouteString::downstream",
+      "return_type": "-> Option<RouteString>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 179
+        },
+        "start": {
+          "column": 5,
+          "line": 170
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:177:59: replace * with / in RouteString::downstream",
+    "package": "extensible_host_controller_interface",
+    "replacement": "/",
+    "span": {
+      "end": {
+        "column": 60,
+        "line": 177
+      },
+      "start": {
+        "column": 59,
+        "line": 177
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace TransactionTranslatorThinkTime::from_bit_times -> Option<TransactionTranslatorThinkTime> with None\n@@ -197,23 +197,17 @@\n     /// At most 32 full-speed bit times.\n     ThirtyTwoBitTimes = 3,\n }\n \n impl TransactionTranslatorThinkTime {\n     /// The think time of `bit_times` full-speed bit times, as a hub descriptor states it, or\n     /// `None` unless it is 8, 16, 24 or 32.\n     pub const fn from_bit_times(bit_times: u8) -> Option<TransactionTranslatorThinkTime> {\n-        match bit_times {\n-            8 => Some(TransactionTranslatorThinkTime::EightBitTimes),\n-            16 => Some(TransactionTranslatorThinkTime::SixteenBitTimes),\n-            24 => Some(TransactionTranslatorThinkTime::TwentyFourBitTimes),\n-            32 => Some(TransactionTranslatorThinkTime::ThirtyTwoBitTimes),\n-            _ => None,\n-        }\n+        None /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// The think time in full-speed bit times: 8, 16, 24 or 32.\n     pub const fn bit_times(self) -> u8 {\n         (self as u8 + 1) * 8\n     }\n }\n \n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "TransactionTranslatorThinkTime::from_bit_times",
+      "return_type": "-> Option<TransactionTranslatorThinkTime>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 212
+        },
+        "start": {
+          "column": 5,
+          "line": 202
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/context.rs:205:9: replace TransactionTranslatorThinkTime::from_bit_times -> Option<TransactionTranslatorThinkTime> with None",
+    "package": "extensible_host_controller_interface",
+    "replacement": "None",
+    "span": {
+      "end": {
+        "column": 10,
+        "line": 211
+      },
+      "start": {
+        "column": 9,
+        "line": 205
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace TransactionTranslatorThinkTime::from_bit_times -> Option<TransactionTranslatorThinkTime> with Some(Default::default())\n@@ -197,23 +197,17 @@\n     /// At most 32 full-speed bit times.\n     ThirtyTwoBitTimes = 3,\n }\n \n impl TransactionTranslatorThinkTime {\n     /// The think time of `bit_times` full-speed bit times, as a hub descriptor states it, or\n     /// `None` unless it is 8, 16, 24 or 32.\n     pub const fn from_bit_times(bit_times: u8) -> Option<TransactionTranslatorThinkTime> {\n-        match bit_times {\n-            8 => Some(TransactionTranslatorThinkTime::EightBitTimes),\n-            16 => Some(TransactionTranslatorThinkTime::SixteenBitTimes),\n-            24 => Some(TransactionTranslatorThinkTime::TwentyFourBitTimes),\n-            32 => Some(TransactionTranslatorThinkTime::ThirtyTwoBitTimes),\n-            _ => None,\n-        }\n+        Some(Default::default()) /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// The think time in full-speed bit times: 8, 16, 24 or 32.\n     pub const fn bit_times(self) -> u8 {\n         (self as u8 + 1) * 8\n     }\n }\n \n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "TransactionTranslatorThinkTime::from_bit_times",
+      "return_type": "-> Option<TransactionTranslatorThinkTime>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 212
+        },
+        "start": {
+          "column": 5,
+          "line": 202
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/context.rs:205:9: replace TransactionTranslatorThinkTime::from_bit_times -> Option<TransactionTranslatorThinkTime> with Some(Default::default())",
+    "package": "extensible_host_controller_interface",
+    "replacement": "Some(Default::default())",
+    "span": {
+      "end": {
+        "column": 10,
+        "line": 211
+      },
+      "start": {
+        "column": 9,
+        "line": 205
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ delete match arm 8 in TransactionTranslatorThinkTime::from_bit_times\n@@ -198,17 +198,17 @@\n     ThirtyTwoBitTimes = 3,\n }\n \n impl TransactionTranslatorThinkTime {\n     /// The think time of `bit_times` full-speed bit times, as a hub descriptor states it, or\n     /// `None` unless it is 8, 16, 24 or 32.\n     pub const fn from_bit_times(bit_times: u8) -> Option<TransactionTranslatorThinkTime> {\n         match bit_times {\n-            8 => Some(TransactionTranslatorThinkTime::EightBitTimes),\n+             /* ~ changed by cargo-mutants ~ */\n             16 => Some(TransactionTranslatorThinkTime::SixteenBitTimes),\n             24 => Some(TransactionTranslatorThinkTime::TwentyFourBitTimes),\n             32 => Some(TransactionTranslatorThinkTime::ThirtyTwoBitTimes),\n             _ => None,\n         }\n     }\n \n     /// The think time in full-speed bit times: 8, 16, 24 or 32.\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "TransactionTranslatorThinkTime::from_bit_times",
+      "return_type": "-> Option<TransactionTranslatorThinkTime>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 212
+        },
+        "start": {
+          "column": 5,
+          "line": 202
+        }
+      }
+    },
+    "genre": "MatchArm",
+    "name": "src/context.rs:206:13: delete match arm 8 in TransactionTranslatorThinkTime::from_bit_times",
+    "package": "extensible_host_controller_interface",
+    "replacement": "",
+    "span": {
+      "end": {
+        "column": 70,
+        "line": 206
+      },
+      "start": {
+        "column": 13,
+        "line": 206
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ delete match arm 16 in TransactionTranslatorThinkTime::from_bit_times\n@@ -199,17 +199,17 @@\n }\n \n impl TransactionTranslatorThinkTime {\n     /// The think time of `bit_times` full-speed bit times, as a hub descriptor states it, or\n     /// `None` unless it is 8, 16, 24 or 32.\n     pub const fn from_bit_times(bit_times: u8) -> Option<TransactionTranslatorThinkTime> {\n         match bit_times {\n             8 => Some(TransactionTranslatorThinkTime::EightBitTimes),\n-            16 => Some(TransactionTranslatorThinkTime::SixteenBitTimes),\n+             /* ~ changed by cargo-mutants ~ */\n             24 => Some(TransactionTranslatorThinkTime::TwentyFourBitTimes),\n             32 => Some(TransactionTranslatorThinkTime::ThirtyTwoBitTimes),\n             _ => None,\n         }\n     }\n \n     /// The think time in full-speed bit times: 8, 16, 24 or 32.\n     pub const fn bit_times(self) -> u8 {\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "TransactionTranslatorThinkTime::from_bit_times",
+      "return_type": "-> Option<TransactionTranslatorThinkTime>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 212
+        },
+        "start": {
+          "column": 5,
+          "line": 202
+        }
+      }
+    },
+    "genre": "MatchArm",
+    "name": "src/context.rs:207:13: delete match arm 16 in TransactionTranslatorThinkTime::from_bit_times",
+    "package": "extensible_host_controller_interface",
+    "replacement": "",
+    "span": {
+      "end": {
+        "column": 73,
+        "line": 207
+      },
+      "start": {
+        "column": 13,
+        "line": 207
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ delete match arm 24 in TransactionTranslatorThinkTime::from_bit_times\n@@ -200,17 +200,17 @@\n \n impl TransactionTranslatorThinkTime {\n     /// The think time of `bit_times` full-speed bit times, as a hub descriptor states it, or\n     /// `None` unless it is 8, 16, 24 or 32.\n     pub const fn from_bit_times(bit_times: u8) -> Option<TransactionTranslatorThinkTime> {\n         match bit_times {\n             8 => Some(TransactionTranslatorThinkTime::EightBitTimes),\n             16 => Some(TransactionTranslatorThinkTime::SixteenBitTimes),\n-            24 => Some(TransactionTranslatorThinkTime::TwentyFourBitTimes),\n+             /* ~ changed by cargo-mutants ~ */\n             32 => Some(TransactionTranslatorThinkTime::ThirtyTwoBitTimes),\n             _ => None,\n         }\n     }\n \n     /// The think time in full-speed bit times: 8, 16, 24 or 32.\n     pub const fn bit_times(self) -> u8 {\n         (self as u8 + 1) * 8\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "TransactionTranslatorThinkTime::from_bit_times",
+      "return_type": "-> Option<TransactionTranslatorThinkTime>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 212
+        },
+        "start": {
+          "column": 5,
+          "line": 202
+        }
+      }
+    },
+    "genre": "MatchArm",
+    "name": "src/context.rs:208:13: delete match arm 24 in TransactionTranslatorThinkTime::from_bit_times",
+    "package": "extensible_host_controller_interface",
+    "replacement": "",
+    "span": {
+      "end": {
+        "column": 76,
+        "line": 208
+      },
+      "start": {
+        "column": 13,
+        "line": 208
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ delete match arm 32 in TransactionTranslatorThinkTime::from_bit_times\n@@ -201,17 +201,17 @@\n impl TransactionTranslatorThinkTime {\n     /// The think time of `bit_times` full-speed bit times, as a hub descriptor states it, or\n     /// `None` unless it is 8, 16, 24 or 32.\n     pub const fn from_bit_times(bit_times: u8) -> Option<TransactionTranslatorThinkTime> {\n         match bit_times {\n             8 => Some(TransactionTranslatorThinkTime::EightBitTimes),\n             16 => Some(TransactionTranslatorThinkTime::SixteenBitTimes),\n             24 => Some(TransactionTranslatorThinkTime::TwentyFourBitTimes),\n-            32 => Some(TransactionTranslatorThinkTime::ThirtyTwoBitTimes),\n+             /* ~ changed by cargo-mutants ~ */\n             _ => None,\n         }\n     }\n \n     /// The think time in full-speed bit times: 8, 16, 24 or 32.\n     pub const fn bit_times(self) -> u8 {\n         (self as u8 + 1) * 8\n     }\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "TransactionTranslatorThinkTime::from_bit_times",
+      "return_type": "-> Option<TransactionTranslatorThinkTime>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 212
+        },
+        "start": {
+          "column": 5,
+          "line": 202
+        }
+      }
+    },
+    "genre": "MatchArm",
+    "name": "src/context.rs:209:13: delete match arm 32 in TransactionTranslatorThinkTime::from_bit_times",
+    "package": "extensible_host_controller_interface",
+    "replacement": "",
+    "span": {
+      "end": {
+        "column": 75,
+        "line": 209
+      },
+      "start": {
+        "column": 13,
+        "line": 209
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace TransactionTranslatorThinkTime::bit_times -> u8 with 0\n@@ -208,17 +208,17 @@\n             24 => Some(TransactionTranslatorThinkTime::TwentyFourBitTimes),\n             32 => Some(TransactionTranslatorThinkTime::ThirtyTwoBitTimes),\n             _ => None,\n         }\n     }\n \n     /// The think time in full-speed bit times: 8, 16, 24 or 32.\n     pub const fn bit_times(self) -> u8 {\n-        (self as u8 + 1) * 8\n+        0 /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n /// **What a slot context says about a hub** (xHCI 1.2 section 6.2.2): set once the hub's\n /// descriptor is read, so the controller knows the device is a hub.\n #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]\n pub struct Hub {\n     /// The hub's downstream port count, `bNbrPorts` (the Number of Ports field).\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "TransactionTranslatorThinkTime::bit_times",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 217
+        },
+        "start": {
+          "column": 5,
+          "line": 214
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/context.rs:216:9: replace TransactionTranslatorThinkTime::bit_times -> u8 with 0",
+    "package": "extensible_host_controller_interface",
+    "replacement": "0",
+    "span": {
+      "end": {
+        "column": 29,
+        "line": 216
+      },
+      "start": {
+        "column": 9,
+        "line": 216
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace TransactionTranslatorThinkTime::bit_times -> u8 with 1\n@@ -208,17 +208,17 @@\n             24 => Some(TransactionTranslatorThinkTime::TwentyFourBitTimes),\n             32 => Some(TransactionTranslatorThinkTime::ThirtyTwoBitTimes),\n             _ => None,\n         }\n     }\n \n     /// The think time in full-speed bit times: 8, 16, 24 or 32.\n     pub const fn bit_times(self) -> u8 {\n-        (self as u8 + 1) * 8\n+        1 /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n /// **What a slot context says about a hub** (xHCI 1.2 section 6.2.2): set once the hub's\n /// descriptor is read, so the controller knows the device is a hub.\n #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]\n pub struct Hub {\n     /// The hub's downstream port count, `bNbrPorts` (the Number of Ports field).\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "TransactionTranslatorThinkTime::bit_times",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 217
+        },
+        "start": {
+          "column": 5,
+          "line": 214
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/context.rs:216:9: replace TransactionTranslatorThinkTime::bit_times -> u8 with 1",
+    "package": "extensible_host_controller_interface",
+    "replacement": "1",
+    "span": {
+      "end": {
+        "column": 29,
+        "line": 216
+      },
+      "start": {
+        "column": 9,
+        "line": 216
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace * with + in TransactionTranslatorThinkTime::bit_times\n@@ -208,17 +208,17 @@\n             24 => Some(TransactionTranslatorThinkTime::TwentyFourBitTimes),\n             32 => Some(TransactionTranslatorThinkTime::ThirtyTwoBitTimes),\n             _ => None,\n         }\n     }\n \n     /// The think time in full-speed bit times: 8, 16, 24 or 32.\n     pub const fn bit_times(self) -> u8 {\n-        (self as u8 + 1) * 8\n+        (self as u8 + 1) + /* ~ changed by cargo-mutants ~ */ 8\n     }\n }\n \n /// **What a slot context says about a hub** (xHCI 1.2 section 6.2.2): set once the hub's\n /// descriptor is read, so the controller knows the device is a hub.\n #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]\n pub struct Hub {\n     /// The hub's downstream port count, `bNbrPorts` (the Number of Ports field).\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "TransactionTranslatorThinkTime::bit_times",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 217
+        },
+        "start": {
+          "column": 5,
+          "line": 214
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:216:26: replace * with + in TransactionTranslatorThinkTime::bit_times",
+    "package": "extensible_host_controller_interface",
+    "replacement": "+",
+    "span": {
+      "end": {
+        "column": 27,
+        "line": 216
+      },
+      "start": {
+        "column": 26,
+        "line": 216
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace * with / in TransactionTranslatorThinkTime::bit_times\n@@ -208,17 +208,17 @@\n             24 => Some(TransactionTranslatorThinkTime::TwentyFourBitTimes),\n             32 => Some(TransactionTranslatorThinkTime::ThirtyTwoBitTimes),\n             _ => None,\n         }\n     }\n \n     /// The think time in full-speed bit times: 8, 16, 24 or 32.\n     pub const fn bit_times(self) -> u8 {\n-        (self as u8 + 1) * 8\n+        (self as u8 + 1) / /* ~ changed by cargo-mutants ~ */ 8\n     }\n }\n \n /// **What a slot context says about a hub** (xHCI 1.2 section 6.2.2): set once the hub's\n /// descriptor is read, so the controller knows the device is a hub.\n #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]\n pub struct Hub {\n     /// The hub's downstream port count, `bNbrPorts` (the Number of Ports field).\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "TransactionTranslatorThinkTime::bit_times",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 217
+        },
+        "start": {
+          "column": 5,
+          "line": 214
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:216:26: replace * with / in TransactionTranslatorThinkTime::bit_times",
+    "package": "extensible_host_controller_interface",
+    "replacement": "/",
+    "span": {
+      "end": {
+        "column": 27,
+        "line": 216
+      },
+      "start": {
+        "column": 26,
+        "line": 216
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace + with - in TransactionTranslatorThinkTime::bit_times\n@@ -208,17 +208,17 @@\n             24 => Some(TransactionTranslatorThinkTime::TwentyFourBitTimes),\n             32 => Some(TransactionTranslatorThinkTime::ThirtyTwoBitTimes),\n             _ => None,\n         }\n     }\n \n     /// The think time in full-speed bit times: 8, 16, 24 or 32.\n     pub const fn bit_times(self) -> u8 {\n-        (self as u8 + 1) * 8\n+        (self as u8 - /* ~ changed by cargo-mutants ~ */ 1) * 8\n     }\n }\n \n /// **What a slot context says about a hub** (xHCI 1.2 section 6.2.2): set once the hub's\n /// descriptor is read, so the controller knows the device is a hub.\n #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]\n pub struct Hub {\n     /// The hub's downstream port count, `bNbrPorts` (the Number of Ports field).\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "TransactionTranslatorThinkTime::bit_times",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 217
+        },
+        "start": {
+          "column": 5,
+          "line": 214
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:216:21: replace + with - in TransactionTranslatorThinkTime::bit_times",
+    "package": "extensible_host_controller_interface",
+    "replacement": "-",
+    "span": {
+      "end": {
+        "column": 22,
+        "line": 216
+      },
+      "start": {
+        "column": 21,
+        "line": 216
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace + with * in TransactionTranslatorThinkTime::bit_times\n@@ -208,17 +208,17 @@\n             24 => Some(TransactionTranslatorThinkTime::TwentyFourBitTimes),\n             32 => Some(TransactionTranslatorThinkTime::ThirtyTwoBitTimes),\n             _ => None,\n         }\n     }\n \n     /// The think time in full-speed bit times: 8, 16, 24 or 32.\n     pub const fn bit_times(self) -> u8 {\n-        (self as u8 + 1) * 8\n+        (self as u8 * /* ~ changed by cargo-mutants ~ */ 1) * 8\n     }\n }\n \n /// **What a slot context says about a hub** (xHCI 1.2 section 6.2.2): set once the hub's\n /// descriptor is read, so the controller knows the device is a hub.\n #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]\n pub struct Hub {\n     /// The hub's downstream port count, `bNbrPorts` (the Number of Ports field).\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "TransactionTranslatorThinkTime::bit_times",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 217
+        },
+        "start": {
+          "column": 5,
+          "line": 214
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:216:21: replace + with * in TransactionTranslatorThinkTime::bit_times",
+    "package": "extensible_host_controller_interface",
+    "replacement": "*",
+    "span": {
+      "end": {
+        "column": 22,
+        "line": 216
+      },
+      "start": {
+        "column": 21,
+        "line": 216
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace SlotContext::on_root_port -> SlotContext with Default::default()\n@@ -316,24 +316,17 @@\n impl SlotContext {\n     /// A device on root port `port` at `speed`, whose highest context is `entries`: no route, no\n     /// hub fields, no translator.\n     pub const fn on_root_port(\n         speed: PortSpeed,\n         port: PortNumber,\n         entries: DeviceContextIndex,\n     ) -> SlotContext {\n-        SlotContext {\n-            speed,\n-            root_hub_port: port,\n-            route: RouteString::ROOT,\n-            entries,\n-            hub: None,\n-            transaction_translator: None,\n-        }\n+        Default::default() /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// **The context of the device at `speed` on port `port` of this hub**, which sits in slot\n     /// `hub_slot`, with `entries` its highest context. The device keeps the hub's root port, and\n     /// its route gains the port as its next tier.\n     ///\n     /// A low-speed or full-speed device below a high-speed hub talks through that hub's\n     /// translator, on this port. Below a full-speed or low-speed hub it talks through the\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::on_root_port",
+      "return_type": "-> SlotContext",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 332
+        },
+        "start": {
+          "column": 5,
+          "line": 317
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/context.rs:324:9: replace SlotContext::on_root_port -> SlotContext with Default::default()",
+    "package": "extensible_host_controller_interface",
+    "replacement": "Default::default()",
+    "span": {
+      "end": {
+        "column": 10,
+        "line": 331
+      },
+      "start": {
+        "column": 9,
+        "line": 324
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace SlotContext::behind_hub -> Option<SlotContext> with None\n@@ -343,49 +343,17 @@\n     /// device has no route: a port past 15, or a sixth hub.\n     pub const fn behind_hub(\n         &self,\n         hub_slot: SlotId,\n         port: u8,\n         speed: PortSpeed,\n         entries: DeviceContextIndex,\n     ) -> Option<SlotContext> {\n-        let Some(hub) = self.hub else {\n-            return None;\n-        };\n-        if port > hub.ports {\n-            return None;\n-        }\n-        let Some(route) = self.route.downstream(port) else {\n-            return None;\n-        };\n-        let is_slow = speed.get() == PortSpeed::FULL.get() || speed.get() == PortSpeed::LOW.get();\n-        let transaction_translator = if !is_slow {\n-            None\n-        } else if self.speed.get() == PortSpeed::HIGH.get() {\n-            // `downstream` refused port 0, so this never takes the `None` arm.\n-            match NonZeroU8::new(port) {\n-                Some(port) => Some(TransactionTranslator {\n-                    hub_slot,\n-                    port,\n-                    multiple_transaction_translators: hub.multiple_transaction_translators,\n-                }),\n-                None => None,\n-            }\n-        } else {\n-            self.transaction_translator\n-        };\n-        Some(SlotContext {\n-            speed,\n-            root_hub_port: self.root_hub_port,\n-            route,\n-            entries,\n-            hub: None,\n-            transaction_translator,\n-        })\n+        None /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// **The eight words of the slot context**, for an input context. Dword 0 holds the route\n     /// (bits 0 to 19), the speed id (20 to 23), MTT (25), Hub (26) and the context entries (27 to\n     /// 31); dword 1 the root port (16 to 23) and a hub's port count (24 to 31); dword 2 the\n     /// translator's hub slot (0 to 7) and port (8 to 15) and a high-speed hub's think time (16 and\n     /// 17). Maximum exit latency, the interrupter target and the words the controller writes are 0.\n     ///\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::behind_hub",
+      "return_type": "-> Option<SlotContext>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 384
+        },
+        "start": {
+          "column": 5,
+          "line": 334
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/context.rs:351:9: replace SlotContext::behind_hub -> Option<SlotContext> with None",
+    "package": "extensible_host_controller_interface",
+    "replacement": "None",
+    "span": {
+      "end": {
+        "column": 11,
+        "line": 383
+      },
+      "start": {
+        "column": 9,
+        "line": 351
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace SlotContext::behind_hub -> Option<SlotContext> with Some(Default::default())\n@@ -343,49 +343,17 @@\n     /// device has no route: a port past 15, or a sixth hub.\n     pub const fn behind_hub(\n         &self,\n         hub_slot: SlotId,\n         port: u8,\n         speed: PortSpeed,\n         entries: DeviceContextIndex,\n     ) -> Option<SlotContext> {\n-        let Some(hub) = self.hub else {\n-            return None;\n-        };\n-        if port > hub.ports {\n-            return None;\n-        }\n-        let Some(route) = self.route.downstream(port) else {\n-            return None;\n-        };\n-        let is_slow = speed.get() == PortSpeed::FULL.get() || speed.get() == PortSpeed::LOW.get();\n-        let transaction_translator = if !is_slow {\n-            None\n-        } else if self.speed.get() == PortSpeed::HIGH.get() {\n-            // `downstream` refused port 0, so this never takes the `None` arm.\n-            match NonZeroU8::new(port) {\n-                Some(port) => Some(TransactionTranslator {\n-                    hub_slot,\n-                    port,\n-                    multiple_transaction_translators: hub.multiple_transaction_translators,\n-                }),\n-                None => None,\n-            }\n-        } else {\n-            self.transaction_translator\n-        };\n-        Some(SlotContext {\n-            speed,\n-            root_hub_port: self.root_hub_port,\n-            route,\n-            entries,\n-            hub: None,\n-            transaction_translator,\n-        })\n+        Some(Default::default()) /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// **The eight words of the slot context**, for an input context. Dword 0 holds the route\n     /// (bits 0 to 19), the speed id (20 to 23), MTT (25), Hub (26) and the context entries (27 to\n     /// 31); dword 1 the root port (16 to 23) and a hub's port count (24 to 31); dword 2 the\n     /// translator's hub slot (0 to 7) and port (8 to 15) and a high-speed hub's think time (16 and\n     /// 17). Maximum exit latency, the interrupter target and the words the controller writes are 0.\n     ///\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::behind_hub",
+      "return_type": "-> Option<SlotContext>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 384
+        },
+        "start": {
+          "column": 5,
+          "line": 334
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/context.rs:351:9: replace SlotContext::behind_hub -> Option<SlotContext> with Some(Default::default())",
+    "package": "extensible_host_controller_interface",
+    "replacement": "Some(Default::default())",
+    "span": {
+      "end": {
+        "column": 11,
+        "line": 383
+      },
+      "start": {
+        "column": 9,
+        "line": 351
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace > with == in SlotContext::behind_hub\n@@ -346,17 +346,17 @@\n         hub_slot: SlotId,\n         port: u8,\n         speed: PortSpeed,\n         entries: DeviceContextIndex,\n     ) -> Option<SlotContext> {\n         let Some(hub) = self.hub else {\n             return None;\n         };\n-        if port > hub.ports {\n+        if port == /* ~ changed by cargo-mutants ~ */ hub.ports {\n             return None;\n         }\n         let Some(route) = self.route.downstream(port) else {\n             return None;\n         };\n         let is_slow = speed.get() == PortSpeed::FULL.get() || speed.get() == PortSpeed::LOW.get();\n         let transaction_translator = if !is_slow {\n             None\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::behind_hub",
+      "return_type": "-> Option<SlotContext>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 384
+        },
+        "start": {
+          "column": 5,
+          "line": 334
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:354:17: replace > with == in SlotContext::behind_hub",
+    "package": "extensible_host_controller_interface",
+    "replacement": "==",
+    "span": {
+      "end": {
+        "column": 18,
+        "line": 354
+      },
+      "start": {
+        "column": 17,
+        "line": 354
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace > with < in SlotContext::behind_hub\n@@ -346,17 +346,17 @@\n         hub_slot: SlotId,\n         port: u8,\n         speed: PortSpeed,\n         entries: DeviceContextIndex,\n     ) -> Option<SlotContext> {\n         let Some(hub) = self.hub else {\n             return None;\n         };\n-        if port > hub.ports {\n+        if port < /* ~ changed by cargo-mutants ~ */ hub.ports {\n             return None;\n         }\n         let Some(route) = self.route.downstream(port) else {\n             return None;\n         };\n         let is_slow = speed.get() == PortSpeed::FULL.get() || speed.get() == PortSpeed::LOW.get();\n         let transaction_translator = if !is_slow {\n             None\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::behind_hub",
+      "return_type": "-> Option<SlotContext>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 384
+        },
+        "start": {
+          "column": 5,
+          "line": 334
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:354:17: replace > with < in SlotContext::behind_hub",
+    "package": "extensible_host_controller_interface",
+    "replacement": "<",
+    "span": {
+      "end": {
+        "column": 18,
+        "line": 354
+      },
+      "start": {
+        "column": 17,
+        "line": 354
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace > with >= in SlotContext::behind_hub\n@@ -346,17 +346,17 @@\n         hub_slot: SlotId,\n         port: u8,\n         speed: PortSpeed,\n         entries: DeviceContextIndex,\n     ) -> Option<SlotContext> {\n         let Some(hub) = self.hub else {\n             return None;\n         };\n-        if port > hub.ports {\n+        if port >= /* ~ changed by cargo-mutants ~ */ hub.ports {\n             return None;\n         }\n         let Some(route) = self.route.downstream(port) else {\n             return None;\n         };\n         let is_slow = speed.get() == PortSpeed::FULL.get() || speed.get() == PortSpeed::LOW.get();\n         let transaction_translator = if !is_slow {\n             None\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::behind_hub",
+      "return_type": "-> Option<SlotContext>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 384
+        },
+        "start": {
+          "column": 5,
+          "line": 334
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:354:17: replace > with >= in SlotContext::behind_hub",
+    "package": "extensible_host_controller_interface",
+    "replacement": ">=",
+    "span": {
+      "end": {
+        "column": 18,
+        "line": 354
+      },
+      "start": {
+        "column": 17,
+        "line": 354
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace || with && in SlotContext::behind_hub\n@@ -352,17 +352,17 @@\n             return None;\n         };\n         if port > hub.ports {\n             return None;\n         }\n         let Some(route) = self.route.downstream(port) else {\n             return None;\n         };\n-        let is_slow = speed.get() == PortSpeed::FULL.get() || speed.get() == PortSpeed::LOW.get();\n+        let is_slow = speed.get() == PortSpeed::FULL.get() && /* ~ changed by cargo-mutants ~ */ speed.get() == PortSpeed::LOW.get();\n         let transaction_translator = if !is_slow {\n             None\n         } else if self.speed.get() == PortSpeed::HIGH.get() {\n             // `downstream` refused port 0, so this never takes the `None` arm.\n             match NonZeroU8::new(port) {\n                 Some(port) => Some(TransactionTranslator {\n                     hub_slot,\n                     port,\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::behind_hub",
+      "return_type": "-> Option<SlotContext>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 384
+        },
+        "start": {
+          "column": 5,
+          "line": 334
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:360:60: replace || with && in SlotContext::behind_hub",
+    "package": "extensible_host_controller_interface",
+    "replacement": "&&",
+    "span": {
+      "end": {
+        "column": 62,
+        "line": 360
+      },
+      "start": {
+        "column": 60,
+        "line": 360
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace == with != in SlotContext::behind_hub\n@@ -352,17 +352,17 @@\n             return None;\n         };\n         if port > hub.ports {\n             return None;\n         }\n         let Some(route) = self.route.downstream(port) else {\n             return None;\n         };\n-        let is_slow = speed.get() == PortSpeed::FULL.get() || speed.get() == PortSpeed::LOW.get();\n+        let is_slow = speed.get() != /* ~ changed by cargo-mutants ~ */ PortSpeed::FULL.get() || speed.get() == PortSpeed::LOW.get();\n         let transaction_translator = if !is_slow {\n             None\n         } else if self.speed.get() == PortSpeed::HIGH.get() {\n             // `downstream` refused port 0, so this never takes the `None` arm.\n             match NonZeroU8::new(port) {\n                 Some(port) => Some(TransactionTranslator {\n                     hub_slot,\n                     port,\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::behind_hub",
+      "return_type": "-> Option<SlotContext>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 384
+        },
+        "start": {
+          "column": 5,
+          "line": 334
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:360:35: replace == with != in SlotContext::behind_hub",
+    "package": "extensible_host_controller_interface",
+    "replacement": "!=",
+    "span": {
+      "end": {
+        "column": 37,
+        "line": 360
+      },
+      "start": {
+        "column": 35,
+        "line": 360
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace == with != in SlotContext::behind_hub\n@@ -352,17 +352,17 @@\n             return None;\n         };\n         if port > hub.ports {\n             return None;\n         }\n         let Some(route) = self.route.downstream(port) else {\n             return None;\n         };\n-        let is_slow = speed.get() == PortSpeed::FULL.get() || speed.get() == PortSpeed::LOW.get();\n+        let is_slow = speed.get() == PortSpeed::FULL.get() || speed.get() != /* ~ changed by cargo-mutants ~ */ PortSpeed::LOW.get();\n         let transaction_translator = if !is_slow {\n             None\n         } else if self.speed.get() == PortSpeed::HIGH.get() {\n             // `downstream` refused port 0, so this never takes the `None` arm.\n             match NonZeroU8::new(port) {\n                 Some(port) => Some(TransactionTranslator {\n                     hub_slot,\n                     port,\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::behind_hub",
+      "return_type": "-> Option<SlotContext>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 384
+        },
+        "start": {
+          "column": 5,
+          "line": 334
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:360:75: replace == with != in SlotContext::behind_hub",
+    "package": "extensible_host_controller_interface",
+    "replacement": "!=",
+    "span": {
+      "end": {
+        "column": 77,
+        "line": 360
+      },
+      "start": {
+        "column": 75,
+        "line": 360
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ delete ! in SlotContext::behind_hub\n@@ -353,17 +353,17 @@\n         };\n         if port > hub.ports {\n             return None;\n         }\n         let Some(route) = self.route.downstream(port) else {\n             return None;\n         };\n         let is_slow = speed.get() == PortSpeed::FULL.get() || speed.get() == PortSpeed::LOW.get();\n-        let transaction_translator = if !is_slow {\n+        let transaction_translator = if  /* ~ changed by cargo-mutants ~ */is_slow {\n             None\n         } else if self.speed.get() == PortSpeed::HIGH.get() {\n             // `downstream` refused port 0, so this never takes the `None` arm.\n             match NonZeroU8::new(port) {\n                 Some(port) => Some(TransactionTranslator {\n                     hub_slot,\n                     port,\n                     multiple_transaction_translators: hub.multiple_transaction_translators,\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::behind_hub",
+      "return_type": "-> Option<SlotContext>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 384
+        },
+        "start": {
+          "column": 5,
+          "line": 334
+        }
+      }
+    },
+    "genre": "UnaryOperator",
+    "name": "src/context.rs:361:41: delete ! in SlotContext::behind_hub",
+    "package": "extensible_host_controller_interface",
+    "replacement": "",
+    "span": {
+      "end": {
+        "column": 42,
+        "line": 361
+      },
+      "start": {
+        "column": 41,
+        "line": 361
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace == with != in SlotContext::behind_hub\n@@ -355,17 +355,17 @@\n             return None;\n         }\n         let Some(route) = self.route.downstream(port) else {\n             return None;\n         };\n         let is_slow = speed.get() == PortSpeed::FULL.get() || speed.get() == PortSpeed::LOW.get();\n         let transaction_translator = if !is_slow {\n             None\n-        } else if self.speed.get() == PortSpeed::HIGH.get() {\n+        } else if self.speed.get() != /* ~ changed by cargo-mutants ~ */ PortSpeed::HIGH.get() {\n             // `downstream` refused port 0, so this never takes the `None` arm.\n             match NonZeroU8::new(port) {\n                 Some(port) => Some(TransactionTranslator {\n                     hub_slot,\n                     port,\n                     multiple_transaction_translators: hub.multiple_transaction_translators,\n                 }),\n                 None => None,\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::behind_hub",
+      "return_type": "-> Option<SlotContext>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 384
+        },
+        "start": {
+          "column": 5,
+          "line": 334
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:363:36: replace == with != in SlotContext::behind_hub",
+    "package": "extensible_host_controller_interface",
+    "replacement": "!=",
+    "span": {
+      "end": {
+        "column": 38,
+        "line": 363
+      },
+      "start": {
+        "column": 36,
+        "line": 363
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace SlotContext::double_words -> [u32; 8] with [0; 8]\n@@ -388,48 +388,17 @@\n     /// 31); dword 1 the root port (16 to 23) and a hub's port count (24 to 31); dword 2 the\n     /// translator's hub slot (0 to 7) and port (8 to 15) and a high-speed hub's think time (16 and\n     /// 17). Maximum exit latency, the interrupter target and the words the controller writes are 0.\n     ///\n     /// MTT is set for a high-speed hub with multiple translators, and for a device whose\n     /// translator is one of several in its hub.\n     #[must_use]\n     pub const fn double_words(&self) -> [u32; 8] {\n-        let is_high = self.speed.get() == PortSpeed::HIGH.get();\n-        let (is_hub, ports, hub_multiple, think_time) = match self.hub {\n-            Some(hub) => (\n-                1,\n-                hub.ports as u32,\n-                is_high && hub.multiple_transaction_translators,\n-                if is_high { hub.think_time as u32 } else { 0 },\n-            ),\n-            None => (0, 0, false, 0),\n-        };\n-        let (translator, translator_multiple) = match self.transaction_translator {\n-            Some(t) => (\n-                t.hub_slot.get() as u32 | (t.port.get() as u32) << 8,\n-                t.multiple_transaction_translators,\n-            ),\n-            None => (0, false),\n-        };\n-        let multiple = (hub_multiple || translator_multiple) as u32;\n-        [\n-            self.route.get()\n-                | (self.speed.get() as u32) << 20\n-                | multiple << 25\n-                | is_hub << 26\n-                | (self.entries.get() as u32) << 27,\n-            (self.root_hub_port.get() as u32) << 16 | ports << 24,\n-            translator | think_time << 16,\n-            0,\n-            0,\n-            0,\n-            0,\n-            0,\n-        ]\n+        [0; 8] /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n /// The hub fields of the slot context share no bit with each other or with the fields [`slot`]\n /// fills: dword 0's route at 0:19, speed at 20:23, MTT at 25, Hub at 26 and entries at 27:31;\n /// dword 1's root port at 16:23 and port count at 24:31; dword 2's translator slot at 0:7, port at\n /// 8:15 and think time at 16:17. The compiler checks it here. The constant-assertion lint is off\n /// on purpose: the assertion is constant by construction, and the compiler checking it is its job.\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/context.rs:396:9: replace SlotContext::double_words -> [u32; 8] with [0; 8]",
+    "package": "extensible_host_controller_interface",
+    "replacement": "[0; 8]",
+    "span": {
+      "end": {
+        "column": 10,
+        "line": 427
+      },
+      "start": {
+        "column": 9,
+        "line": 396
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace SlotContext::double_words -> [u32; 8] with [1; 8]\n@@ -388,48 +388,17 @@\n     /// 31); dword 1 the root port (16 to 23) and a hub's port count (24 to 31); dword 2 the\n     /// translator's hub slot (0 to 7) and port (8 to 15) and a high-speed hub's think time (16 and\n     /// 17). Maximum exit latency, the interrupter target and the words the controller writes are 0.\n     ///\n     /// MTT is set for a high-speed hub with multiple translators, and for a device whose\n     /// translator is one of several in its hub.\n     #[must_use]\n     pub const fn double_words(&self) -> [u32; 8] {\n-        let is_high = self.speed.get() == PortSpeed::HIGH.get();\n-        let (is_hub, ports, hub_multiple, think_time) = match self.hub {\n-            Some(hub) => (\n-                1,\n-                hub.ports as u32,\n-                is_high && hub.multiple_transaction_translators,\n-                if is_high { hub.think_time as u32 } else { 0 },\n-            ),\n-            None => (0, 0, false, 0),\n-        };\n-        let (translator, translator_multiple) = match self.transaction_translator {\n-            Some(t) => (\n-                t.hub_slot.get() as u32 | (t.port.get() as u32) << 8,\n-                t.multiple_transaction_translators,\n-            ),\n-            None => (0, false),\n-        };\n-        let multiple = (hub_multiple || translator_multiple) as u32;\n-        [\n-            self.route.get()\n-                | (self.speed.get() as u32) << 20\n-                | multiple << 25\n-                | is_hub << 26\n-                | (self.entries.get() as u32) << 27,\n-            (self.root_hub_port.get() as u32) << 16 | ports << 24,\n-            translator | think_time << 16,\n-            0,\n-            0,\n-            0,\n-            0,\n-            0,\n-        ]\n+        [1; 8] /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n /// The hub fields of the slot context share no bit with each other or with the fields [`slot`]\n /// fills: dword 0's route at 0:19, speed at 20:23, MTT at 25, Hub at 26 and entries at 27:31;\n /// dword 1's root port at 16:23 and port count at 24:31; dword 2's translator slot at 0:7, port at\n /// 8:15 and think time at 16:17. The compiler checks it here. The constant-assertion lint is off\n /// on purpose: the assertion is constant by construction, and the compiler checking it is its job.\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/context.rs:396:9: replace SlotContext::double_words -> [u32; 8] with [1; 8]",
+    "package": "extensible_host_controller_interface",
+    "replacement": "[1; 8]",
+    "span": {
+      "end": {
+        "column": 10,
+        "line": 427
+      },
+      "start": {
+        "column": 9,
+        "line": 396
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace == with != in SlotContext::double_words\n@@ -388,17 +388,17 @@\n     /// 31); dword 1 the root port (16 to 23) and a hub's port count (24 to 31); dword 2 the\n     /// translator's hub slot (0 to 7) and port (8 to 15) and a high-speed hub's think time (16 and\n     /// 17). Maximum exit latency, the interrupter target and the words the controller writes are 0.\n     ///\n     /// MTT is set for a high-speed hub with multiple translators, and for a device whose\n     /// translator is one of several in its hub.\n     #[must_use]\n     pub const fn double_words(&self) -> [u32; 8] {\n-        let is_high = self.speed.get() == PortSpeed::HIGH.get();\n+        let is_high = self.speed.get() != /* ~ changed by cargo-mutants ~ */ PortSpeed::HIGH.get();\n         let (is_hub, ports, hub_multiple, think_time) = match self.hub {\n             Some(hub) => (\n                 1,\n                 hub.ports as u32,\n                 is_high && hub.multiple_transaction_translators,\n                 if is_high { hub.think_time as u32 } else { 0 },\n             ),\n             None => (0, 0, false, 0),\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:396:40: replace == with != in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": "!=",
+    "span": {
+      "end": {
+        "column": 42,
+        "line": 396
+      },
+      "start": {
+        "column": 40,
+        "line": 396
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace && with || in SlotContext::double_words\n@@ -393,17 +393,17 @@\n     /// translator is one of several in its hub.\n     #[must_use]\n     pub const fn double_words(&self) -> [u32; 8] {\n         let is_high = self.speed.get() == PortSpeed::HIGH.get();\n         let (is_hub, ports, hub_multiple, think_time) = match self.hub {\n             Some(hub) => (\n                 1,\n                 hub.ports as u32,\n-                is_high && hub.multiple_transaction_translators,\n+                is_high || /* ~ changed by cargo-mutants ~ */ hub.multiple_transaction_translators,\n                 if is_high { hub.think_time as u32 } else { 0 },\n             ),\n             None => (0, 0, false, 0),\n         };\n         let (translator, translator_multiple) = match self.transaction_translator {\n             Some(t) => (\n                 t.hub_slot.get() as u32 | (t.port.get() as u32) << 8,\n                 t.multiple_transaction_translators,\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:401:25: replace && with || in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": "||",
+    "span": {
+      "end": {
+        "column": 27,
+        "line": 401
+      },
+      "start": {
+        "column": 25,
+        "line": 401
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace | with & in SlotContext::double_words\n@@ -400,17 +400,17 @@\n                 hub.ports as u32,\n                 is_high && hub.multiple_transaction_translators,\n                 if is_high { hub.think_time as u32 } else { 0 },\n             ),\n             None => (0, 0, false, 0),\n         };\n         let (translator, translator_multiple) = match self.transaction_translator {\n             Some(t) => (\n-                t.hub_slot.get() as u32 | (t.port.get() as u32) << 8,\n+                t.hub_slot.get() as u32 & /* ~ changed by cargo-mutants ~ */ (t.port.get() as u32) << 8,\n                 t.multiple_transaction_translators,\n             ),\n             None => (0, false),\n         };\n         let multiple = (hub_multiple || translator_multiple) as u32;\n         [\n             self.route.get()\n                 | (self.speed.get() as u32) << 20\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:408:41: replace | with & in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": "&",
+    "span": {
+      "end": {
+        "column": 42,
+        "line": 408
+      },
+      "start": {
+        "column": 41,
+        "line": 408
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace | with ^ in SlotContext::double_words\n@@ -400,17 +400,17 @@\n                 hub.ports as u32,\n                 is_high && hub.multiple_transaction_translators,\n                 if is_high { hub.think_time as u32 } else { 0 },\n             ),\n             None => (0, 0, false, 0),\n         };\n         let (translator, translator_multiple) = match self.transaction_translator {\n             Some(t) => (\n-                t.hub_slot.get() as u32 | (t.port.get() as u32) << 8,\n+                t.hub_slot.get() as u32 ^ /* ~ changed by cargo-mutants ~ */ (t.port.get() as u32) << 8,\n                 t.multiple_transaction_translators,\n             ),\n             None => (0, false),\n         };\n         let multiple = (hub_multiple || translator_multiple) as u32;\n         [\n             self.route.get()\n                 | (self.speed.get() as u32) << 20\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:408:41: replace | with ^ in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 42,
+        "line": 408
+      },
+      "start": {
+        "column": 41,
+        "line": 408
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace << with >> in SlotContext::double_words\n@@ -400,17 +400,17 @@\n                 hub.ports as u32,\n                 is_high && hub.multiple_transaction_translators,\n                 if is_high { hub.think_time as u32 } else { 0 },\n             ),\n             None => (0, 0, false, 0),\n         };\n         let (translator, translator_multiple) = match self.transaction_translator {\n             Some(t) => (\n-                t.hub_slot.get() as u32 | (t.port.get() as u32) << 8,\n+                t.hub_slot.get() as u32 | (t.port.get() as u32) >> /* ~ changed by cargo-mutants ~ */ 8,\n                 t.multiple_transaction_translators,\n             ),\n             None => (0, false),\n         };\n         let multiple = (hub_multiple || translator_multiple) as u32;\n         [\n             self.route.get()\n                 | (self.speed.get() as u32) << 20\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:408:65: replace << with >> in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": ">>",
+    "span": {
+      "end": {
+        "column": 67,
+        "line": 408
+      },
+      "start": {
+        "column": 65,
+        "line": 408
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace || with && in SlotContext::double_words\n@@ -405,17 +405,17 @@\n         };\n         let (translator, translator_multiple) = match self.transaction_translator {\n             Some(t) => (\n                 t.hub_slot.get() as u32 | (t.port.get() as u32) << 8,\n                 t.multiple_transaction_translators,\n             ),\n             None => (0, false),\n         };\n-        let multiple = (hub_multiple || translator_multiple) as u32;\n+        let multiple = (hub_multiple && /* ~ changed by cargo-mutants ~ */ translator_multiple) as u32;\n         [\n             self.route.get()\n                 | (self.speed.get() as u32) << 20\n                 | multiple << 25\n                 | is_hub << 26\n                 | (self.entries.get() as u32) << 27,\n             (self.root_hub_port.get() as u32) << 16 | ports << 24,\n             translator | think_time << 16,\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:413:38: replace || with && in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": "&&",
+    "span": {
+      "end": {
+        "column": 40,
+        "line": 413
+      },
+      "start": {
+        "column": 38,
+        "line": 413
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace | with & in SlotContext::double_words\n@@ -411,17 +411,17 @@\n             None => (0, false),\n         };\n         let multiple = (hub_multiple || translator_multiple) as u32;\n         [\n             self.route.get()\n                 | (self.speed.get() as u32) << 20\n                 | multiple << 25\n                 | is_hub << 26\n-                | (self.entries.get() as u32) << 27,\n+                & /* ~ changed by cargo-mutants ~ */ (self.entries.get() as u32) << 27,\n             (self.root_hub_port.get() as u32) << 16 | ports << 24,\n             translator | think_time << 16,\n             0,\n             0,\n             0,\n             0,\n             0,\n         ]\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:419:17: replace | with & in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": "&",
+    "span": {
+      "end": {
+        "column": 18,
+        "line": 419
+      },
+      "start": {
+        "column": 17,
+        "line": 419
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace | with ^ in SlotContext::double_words\n@@ -411,17 +411,17 @@\n             None => (0, false),\n         };\n         let multiple = (hub_multiple || translator_multiple) as u32;\n         [\n             self.route.get()\n                 | (self.speed.get() as u32) << 20\n                 | multiple << 25\n                 | is_hub << 26\n-                | (self.entries.get() as u32) << 27,\n+                ^ /* ~ changed by cargo-mutants ~ */ (self.entries.get() as u32) << 27,\n             (self.root_hub_port.get() as u32) << 16 | ports << 24,\n             translator | think_time << 16,\n             0,\n             0,\n             0,\n             0,\n             0,\n         ]\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:419:17: replace | with ^ in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 18,
+        "line": 419
+      },
+      "start": {
+        "column": 17,
+        "line": 419
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace | with & in SlotContext::double_words\n@@ -410,17 +410,17 @@\n             ),\n             None => (0, false),\n         };\n         let multiple = (hub_multiple || translator_multiple) as u32;\n         [\n             self.route.get()\n                 | (self.speed.get() as u32) << 20\n                 | multiple << 25\n-                | is_hub << 26\n+                & /* ~ changed by cargo-mutants ~ */ is_hub << 26\n                 | (self.entries.get() as u32) << 27,\n             (self.root_hub_port.get() as u32) << 16 | ports << 24,\n             translator | think_time << 16,\n             0,\n             0,\n             0,\n             0,\n             0,\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:418:17: replace | with & in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": "&",
+    "span": {
+      "end": {
+        "column": 18,
+        "line": 418
+      },
+      "start": {
+        "column": 17,
+        "line": 418
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace | with ^ in SlotContext::double_words\n@@ -410,17 +410,17 @@\n             ),\n             None => (0, false),\n         };\n         let multiple = (hub_multiple || translator_multiple) as u32;\n         [\n             self.route.get()\n                 | (self.speed.get() as u32) << 20\n                 | multiple << 25\n-                | is_hub << 26\n+                ^ /* ~ changed by cargo-mutants ~ */ is_hub << 26\n                 | (self.entries.get() as u32) << 27,\n             (self.root_hub_port.get() as u32) << 16 | ports << 24,\n             translator | think_time << 16,\n             0,\n             0,\n             0,\n             0,\n             0,\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:418:17: replace | with ^ in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 18,
+        "line": 418
+      },
+      "start": {
+        "column": 17,
+        "line": 418
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace | with & in SlotContext::double_words\n@@ -409,17 +409,17 @@\n                 t.multiple_transaction_translators,\n             ),\n             None => (0, false),\n         };\n         let multiple = (hub_multiple || translator_multiple) as u32;\n         [\n             self.route.get()\n                 | (self.speed.get() as u32) << 20\n-                | multiple << 25\n+                & /* ~ changed by cargo-mutants ~ */ multiple << 25\n                 | is_hub << 26\n                 | (self.entries.get() as u32) << 27,\n             (self.root_hub_port.get() as u32) << 16 | ports << 24,\n             translator | think_time << 16,\n             0,\n             0,\n             0,\n             0,\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:417:17: replace | with & in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": "&",
+    "span": {
+      "end": {
+        "column": 18,
+        "line": 417
+      },
+      "start": {
+        "column": 17,
+        "line": 417
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace | with ^ in SlotContext::double_words\n@@ -409,17 +409,17 @@\n                 t.multiple_transaction_translators,\n             ),\n             None => (0, false),\n         };\n         let multiple = (hub_multiple || translator_multiple) as u32;\n         [\n             self.route.get()\n                 | (self.speed.get() as u32) << 20\n-                | multiple << 25\n+                ^ /* ~ changed by cargo-mutants ~ */ multiple << 25\n                 | is_hub << 26\n                 | (self.entries.get() as u32) << 27,\n             (self.root_hub_port.get() as u32) << 16 | ports << 24,\n             translator | think_time << 16,\n             0,\n             0,\n             0,\n             0,\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:417:17: replace | with ^ in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 18,
+        "line": 417
+      },
+      "start": {
+        "column": 17,
+        "line": 417
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace | with & in SlotContext::double_words\n@@ -408,17 +408,17 @@\n                 t.hub_slot.get() as u32 | (t.port.get() as u32) << 8,\n                 t.multiple_transaction_translators,\n             ),\n             None => (0, false),\n         };\n         let multiple = (hub_multiple || translator_multiple) as u32;\n         [\n             self.route.get()\n-                | (self.speed.get() as u32) << 20\n+                & /* ~ changed by cargo-mutants ~ */ (self.speed.get() as u32) << 20\n                 | multiple << 25\n                 | is_hub << 26\n                 | (self.entries.get() as u32) << 27,\n             (self.root_hub_port.get() as u32) << 16 | ports << 24,\n             translator | think_time << 16,\n             0,\n             0,\n             0,\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:416:17: replace | with & in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": "&",
+    "span": {
+      "end": {
+        "column": 18,
+        "line": 416
+      },
+      "start": {
+        "column": 17,
+        "line": 416
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace | with ^ in SlotContext::double_words\n@@ -408,17 +408,17 @@\n                 t.hub_slot.get() as u32 | (t.port.get() as u32) << 8,\n                 t.multiple_transaction_translators,\n             ),\n             None => (0, false),\n         };\n         let multiple = (hub_multiple || translator_multiple) as u32;\n         [\n             self.route.get()\n-                | (self.speed.get() as u32) << 20\n+                ^ /* ~ changed by cargo-mutants ~ */ (self.speed.get() as u32) << 20\n                 | multiple << 25\n                 | is_hub << 26\n                 | (self.entries.get() as u32) << 27,\n             (self.root_hub_port.get() as u32) << 16 | ports << 24,\n             translator | think_time << 16,\n             0,\n             0,\n             0,\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:416:17: replace | with ^ in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 18,
+        "line": 416
+      },
+      "start": {
+        "column": 17,
+        "line": 416
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace << with >> in SlotContext::double_words\n@@ -408,17 +408,17 @@\n                 t.hub_slot.get() as u32 | (t.port.get() as u32) << 8,\n                 t.multiple_transaction_translators,\n             ),\n             None => (0, false),\n         };\n         let multiple = (hub_multiple || translator_multiple) as u32;\n         [\n             self.route.get()\n-                | (self.speed.get() as u32) << 20\n+                | (self.speed.get() as u32) >> /* ~ changed by cargo-mutants ~ */ 20\n                 | multiple << 25\n                 | is_hub << 26\n                 | (self.entries.get() as u32) << 27,\n             (self.root_hub_port.get() as u32) << 16 | ports << 24,\n             translator | think_time << 16,\n             0,\n             0,\n             0,\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:416:45: replace << with >> in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": ">>",
+    "span": {
+      "end": {
+        "column": 47,
+        "line": 416
+      },
+      "start": {
+        "column": 45,
+        "line": 416
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace << with >> in SlotContext::double_words\n@@ -409,17 +409,17 @@\n                 t.multiple_transaction_translators,\n             ),\n             None => (0, false),\n         };\n         let multiple = (hub_multiple || translator_multiple) as u32;\n         [\n             self.route.get()\n                 | (self.speed.get() as u32) << 20\n-                | multiple << 25\n+                | multiple >> /* ~ changed by cargo-mutants ~ */ 25\n                 | is_hub << 26\n                 | (self.entries.get() as u32) << 27,\n             (self.root_hub_port.get() as u32) << 16 | ports << 24,\n             translator | think_time << 16,\n             0,\n             0,\n             0,\n             0,\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:417:28: replace << with >> in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": ">>",
+    "span": {
+      "end": {
+        "column": 30,
+        "line": 417
+      },
+      "start": {
+        "column": 28,
+        "line": 417
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace << with >> in SlotContext::double_words\n@@ -410,17 +410,17 @@\n             ),\n             None => (0, false),\n         };\n         let multiple = (hub_multiple || translator_multiple) as u32;\n         [\n             self.route.get()\n                 | (self.speed.get() as u32) << 20\n                 | multiple << 25\n-                | is_hub << 26\n+                | is_hub >> /* ~ changed by cargo-mutants ~ */ 26\n                 | (self.entries.get() as u32) << 27,\n             (self.root_hub_port.get() as u32) << 16 | ports << 24,\n             translator | think_time << 16,\n             0,\n             0,\n             0,\n             0,\n             0,\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:418:26: replace << with >> in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": ">>",
+    "span": {
+      "end": {
+        "column": 28,
+        "line": 418
+      },
+      "start": {
+        "column": 26,
+        "line": 418
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace << with >> in SlotContext::double_words\n@@ -411,17 +411,17 @@\n             None => (0, false),\n         };\n         let multiple = (hub_multiple || translator_multiple) as u32;\n         [\n             self.route.get()\n                 | (self.speed.get() as u32) << 20\n                 | multiple << 25\n                 | is_hub << 26\n-                | (self.entries.get() as u32) << 27,\n+                | (self.entries.get() as u32) >> /* ~ changed by cargo-mutants ~ */ 27,\n             (self.root_hub_port.get() as u32) << 16 | ports << 24,\n             translator | think_time << 16,\n             0,\n             0,\n             0,\n             0,\n             0,\n         ]\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:419:47: replace << with >> in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": ">>",
+    "span": {
+      "end": {
+        "column": 49,
+        "line": 419
+      },
+      "start": {
+        "column": 47,
+        "line": 419
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace | with & in SlotContext::double_words\n@@ -412,17 +412,17 @@\n         };\n         let multiple = (hub_multiple || translator_multiple) as u32;\n         [\n             self.route.get()\n                 | (self.speed.get() as u32) << 20\n                 | multiple << 25\n                 | is_hub << 26\n                 | (self.entries.get() as u32) << 27,\n-            (self.root_hub_port.get() as u32) << 16 | ports << 24,\n+            (self.root_hub_port.get() as u32) << 16 & /* ~ changed by cargo-mutants ~ */ ports << 24,\n             translator | think_time << 16,\n             0,\n             0,\n             0,\n             0,\n             0,\n         ]\n     }\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:420:53: replace | with & in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": "&",
+    "span": {
+      "end": {
+        "column": 54,
+        "line": 420
+      },
+      "start": {
+        "column": 53,
+        "line": 420
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace | with ^ in SlotContext::double_words\n@@ -412,17 +412,17 @@\n         };\n         let multiple = (hub_multiple || translator_multiple) as u32;\n         [\n             self.route.get()\n                 | (self.speed.get() as u32) << 20\n                 | multiple << 25\n                 | is_hub << 26\n                 | (self.entries.get() as u32) << 27,\n-            (self.root_hub_port.get() as u32) << 16 | ports << 24,\n+            (self.root_hub_port.get() as u32) << 16 ^ /* ~ changed by cargo-mutants ~ */ ports << 24,\n             translator | think_time << 16,\n             0,\n             0,\n             0,\n             0,\n             0,\n         ]\n     }\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:420:53: replace | with ^ in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 54,
+        "line": 420
+      },
+      "start": {
+        "column": 53,
+        "line": 420
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace << with >> in SlotContext::double_words\n@@ -412,17 +412,17 @@\n         };\n         let multiple = (hub_multiple || translator_multiple) as u32;\n         [\n             self.route.get()\n                 | (self.speed.get() as u32) << 20\n                 | multiple << 25\n                 | is_hub << 26\n                 | (self.entries.get() as u32) << 27,\n-            (self.root_hub_port.get() as u32) << 16 | ports << 24,\n+            (self.root_hub_port.get() as u32) >> /* ~ changed by cargo-mutants ~ */ 16 | ports << 24,\n             translator | think_time << 16,\n             0,\n             0,\n             0,\n             0,\n             0,\n         ]\n     }\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:420:47: replace << with >> in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": ">>",
+    "span": {
+      "end": {
+        "column": 49,
+        "line": 420
+      },
+      "start": {
+        "column": 47,
+        "line": 420
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace << with >> in SlotContext::double_words\n@@ -412,17 +412,17 @@\n         };\n         let multiple = (hub_multiple || translator_multiple) as u32;\n         [\n             self.route.get()\n                 | (self.speed.get() as u32) << 20\n                 | multiple << 25\n                 | is_hub << 26\n                 | (self.entries.get() as u32) << 27,\n-            (self.root_hub_port.get() as u32) << 16 | ports << 24,\n+            (self.root_hub_port.get() as u32) << 16 | ports >> /* ~ changed by cargo-mutants ~ */ 24,\n             translator | think_time << 16,\n             0,\n             0,\n             0,\n             0,\n             0,\n         ]\n     }\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:420:61: replace << with >> in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": ">>",
+    "span": {
+      "end": {
+        "column": 63,
+        "line": 420
+      },
+      "start": {
+        "column": 61,
+        "line": 420
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace | with & in SlotContext::double_words\n@@ -413,17 +413,17 @@\n         let multiple = (hub_multiple || translator_multiple) as u32;\n         [\n             self.route.get()\n                 | (self.speed.get() as u32) << 20\n                 | multiple << 25\n                 | is_hub << 26\n                 | (self.entries.get() as u32) << 27,\n             (self.root_hub_port.get() as u32) << 16 | ports << 24,\n-            translator | think_time << 16,\n+            translator & /* ~ changed by cargo-mutants ~ */ think_time << 16,\n             0,\n             0,\n             0,\n             0,\n             0,\n         ]\n     }\n }\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:421:24: replace | with & in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": "&",
+    "span": {
+      "end": {
+        "column": 25,
+        "line": 421
+      },
+      "start": {
+        "column": 24,
+        "line": 421
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace | with ^ in SlotContext::double_words\n@@ -413,17 +413,17 @@\n         let multiple = (hub_multiple || translator_multiple) as u32;\n         [\n             self.route.get()\n                 | (self.speed.get() as u32) << 20\n                 | multiple << 25\n                 | is_hub << 26\n                 | (self.entries.get() as u32) << 27,\n             (self.root_hub_port.get() as u32) << 16 | ports << 24,\n-            translator | think_time << 16,\n+            translator ^ /* ~ changed by cargo-mutants ~ */ think_time << 16,\n             0,\n             0,\n             0,\n             0,\n             0,\n         ]\n     }\n }\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:421:24: replace | with ^ in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 25,
+        "line": 421
+      },
+      "start": {
+        "column": 24,
+        "line": 421
+      }
+    }
+  },
+  {
+    "diff": "--- src/context.rs\n+++ replace << with >> in SlotContext::double_words\n@@ -413,17 +413,17 @@\n         let multiple = (hub_multiple || translator_multiple) as u32;\n         [\n             self.route.get()\n                 | (self.speed.get() as u32) << 20\n                 | multiple << 25\n                 | is_hub << 26\n                 | (self.entries.get() as u32) << 27,\n             (self.root_hub_port.get() as u32) << 16 | ports << 24,\n-            translator | think_time << 16,\n+            translator | think_time >> /* ~ changed by cargo-mutants ~ */ 16,\n             0,\n             0,\n             0,\n             0,\n             0,\n         ]\n     }\n }\n",
+    "file": "src/context.rs",
+    "function": {
+      "function_name": "SlotContext::double_words",
+      "return_type": "-> [u32; 8]",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 428
+        },
+        "start": {
+          "column": 5,
+          "line": 386
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/context.rs:421:37: replace << with >> in SlotContext::double_words",
+    "package": "extensible_host_controller_interface",
+    "replacement": ">>",
+    "span": {
+      "end": {
+        "column": 39,
+        "line": 421
+      },
+      "start": {
+        "column": 37,
+        "line": 421
+      }
+    }
+  }
+]

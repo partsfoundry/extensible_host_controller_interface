@@ -1,0 +1,21 @@
+--- src/context.rs
++++ replace & with | in RouteString::tiers
+@@ -164,17 +164,17 @@
+         if bits & 0xf == 0 {
+             0
+         } else if bits & 0xf0 == 0 {
+             1
+         } else if bits & 0xf00 == 0 {
+             2
+         } else if bits & 0xf000 == 0 {
+             3
+-        } else if bits & 0xf_0000 == 0 {
++        } else if bits | /* ~ changed by cargo-mutants ~ */ 0xf_0000 == 0 {
+             4
+         } else {
+             5
+         }
+     }
+ 
+     /// The route of the device on port `port` of the hub at the end of this route, or `None` if
+     /// the port is not 1 to 15 or the route already passes through five hubs.

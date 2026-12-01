@@ -1,0 +1,21 @@
+--- src/context.rs
++++ replace << with >> in RouteString::downstream
+@@ -178,17 +178,17 @@
+ 
+     /// The route of the device on port `port` of the hub at the end of this route, or `None` if
+     /// the port is not 1 to 15 or the route already passes through five hubs.
+     pub const fn downstream(self, port: u8) -> Option<RouteString> {
+         let tiers = self.tiers();
+         if port == 0 || port > 15 || tiers >= RouteString::MAXIMUM_TIERS {
+             None
+         } else {
+-            Some(RouteString(self.0 | (port as u32) << (4 * tiers as u32)))
++            Some(RouteString(self.0 | (port as u32) >> /* ~ changed by cargo-mutants ~ */ (4 * tiers as u32)))
+         }
+     }
+ }
+ 
+ /// **A high-speed hub's transaction translator think time** (the TTT field, xHCI 1.2 section
+ /// 6.2.2, from `wHubCharacteristics` bits 5 and 6, USB 2.0 section 11.23.2.1): the most full-speed
+ /// bit times the translator waits between two full-speed or low-speed transactions. Each variant's
+ /// value is its field code.

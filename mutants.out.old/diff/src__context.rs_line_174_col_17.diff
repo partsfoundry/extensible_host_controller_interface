@@ -1,0 +1,21 @@
+--- src/context.rs
++++ replace == with != in RouteString::downstream
+@@ -166,17 +166,17 @@
+         }
+         tiers
+     }
+ 
+     /// The route of the device on port `port` of the hub at the end of this route, or `None` if
+     /// the port is not 1 to 15 or the route already passes through five hubs.
+     pub const fn downstream(self, port: u8) -> Option<RouteString> {
+         let tiers = self.tiers();
+-        if port == 0 || port > 15 || tiers >= RouteString::MAXIMUM_TIERS {
++        if port != /* ~ changed by cargo-mutants ~ */ 0 || port > 15 || tiers >= RouteString::MAXIMUM_TIERS {
+             None
+         } else {
+             Some(RouteString(self.0 | (port as u32) << (4 * tiers as u32)))
+         }
+     }
+ }
+ 
+ /// **A high-speed hub's transaction translator think time** (the TTT field, xHCI 1.2 section

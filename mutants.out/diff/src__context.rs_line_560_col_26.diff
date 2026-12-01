@@ -1,0 +1,21 @@
+--- src/context.rs
++++ replace - with + in interrupt_interval
+@@ -552,17 +552,17 @@
+     } else {
+         let clamped_interval = if descriptor_interval == 0 {
+             1
+         } else if descriptor_interval > 16 {
+             16
+         } else {
+             descriptor_interval
+         };
+-        clamped_interval - 1
++        clamped_interval + /* ~ changed by cargo-mutants ~ */ 1
+     }
+ }
+ 
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+ 
+     fn index(n: u8) -> DeviceContextIndex {

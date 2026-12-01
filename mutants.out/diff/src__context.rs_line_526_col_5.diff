@@ -1,0 +1,21 @@
+--- src/context.rs
++++ replace control_endpoint -> [u32; 8] with [0; 8]
+@@ -518,17 +518,17 @@
+         && ((0x7u32 << 3) & (0xffff << 16)) == 0
+         && ((0xffffu32 << 16) & 0xffff) == 0
+ );
+ 
+ /// Endpoint 0's context with a new packet size, everything else as [`endpoint`] built it for
+ /// `dequeue`: what Evaluate Context takes once the device's descriptor has said its size.
+ #[must_use]
+ pub const fn control_endpoint(maximum_packet: u16, dequeue: u64) -> [u32; 8] {
+-    endpoint(EndpointType::Control, maximum_packet, 0, dequeue, 8)
++    [0; 8] /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ /// Whether `speed` is one at which `bMaxPacketSize0` is an exponent.
+ pub const fn is_superspeed(speed: PortSpeed) -> bool {
+     speed.get() == PortSpeed::SUPER.get() || speed.get() == PortSpeed::SUPER_PLUS.get()
+ }
+ 
+ /// **The `bInterval` of an interrupt endpoint as the xHCI Interval field**, which is an exponent:

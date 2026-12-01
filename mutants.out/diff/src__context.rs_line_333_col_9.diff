@@ -1,0 +1,28 @@
+--- src/context.rs
++++ replace SlotContext::on_root_port -> SlotContext with Default::default()
+@@ -325,24 +325,17 @@
+ impl SlotContext {
+     /// A device on root port `port` at `speed`, whose highest context is `entries`: no route, no
+     /// hub fields, no translator.
+     pub const fn on_root_port(
+         speed: PortSpeed,
+         port: PortNumber,
+         entries: DeviceContextIndex,
+     ) -> SlotContext {
+-        SlotContext {
+-            speed,
+-            root_hub_port: port,
+-            route: RouteString::ROOT,
+-            entries,
+-            hub: None,
+-            transaction_translator: None,
+-        }
++        Default::default() /* ~ changed by cargo-mutants ~ */
+     }
+ 
+     /// **The context of the device at `speed` on port `port` of this hub**, which sits in slot
+     /// `hub_slot`, with `entries` its highest context. The device keeps the hub's root port, and
+     /// its route gains the port as its next tier.
+     ///
+     /// A low-speed or full-speed device below a high-speed hub talks through that hub's
+     /// translator, on this port. Below a full-speed or low-speed hub it talks through the

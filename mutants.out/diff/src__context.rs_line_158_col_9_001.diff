@@ -1,0 +1,21 @@
+--- src/context.rs
++++ replace RouteString::get -> u32 with 1
+@@ -150,17 +150,17 @@
+             Some(route)
+         } else {
+             None
+         }
+     }
+ 
+     /// The route's 20 bits.
+     pub const fn get(self) -> u32 {
+-        self.0
++        1 /* ~ changed by cargo-mutants ~ */
+     }
+ 
+     /// How many hubs the route passes through, 0 to 5: the count of nonzero tiers from the lowest.
+     pub const fn tiers(self) -> u8 {
+         let bits = self.0;
+         if bits & 0xf == 0 {
+             0
+         } else if bits & 0xf0 == 0 {

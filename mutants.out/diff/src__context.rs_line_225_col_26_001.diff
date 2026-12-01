@@ -1,0 +1,21 @@
+--- src/context.rs
++++ replace * with / in TransactionTranslatorThinkTime::bit_times
+@@ -217,17 +217,17 @@
+             24 => Some(TransactionTranslatorThinkTime::TwentyFourBitTimes),
+             32 => Some(TransactionTranslatorThinkTime::ThirtyTwoBitTimes),
+             _ => None,
+         }
+     }
+ 
+     /// The think time in full-speed bit times: 8, 16, 24 or 32.
+     pub const fn bit_times(self) -> u8 {
+-        (self as u8 + 1) * 8
++        (self as u8 + 1) / /* ~ changed by cargo-mutants ~ */ 8
+     }
+ }
+ 
+ /// **What a slot context says about a hub** (xHCI 1.2 section 6.2.2): set once the hub's
+ /// descriptor is read, so the controller knows the device is a hub.
+ #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+ pub struct Hub {
+     /// The hub's downstream port count, `bNbrPorts` (the Number of Ports field).
