@@ -227,11 +227,11 @@ fn any_slot_context() -> SlotContext {
 }
 
 /// Falsification: replayable `falsifications/verification.a_route_string_grows_by_one_tier_per_hub.patch`
-/// **A route string grows by exactly one four-bit tier per hub, and never past five** (xHCI 1.2
-/// section 8.9). For every route [`RouteString::new`] accepts and every port, `downstream` accepts
-/// exactly ports 1 to 15 below a route of fewer than five tiers; the new route keeps every tier of
-/// the old one, puts the port in the next tier, is itself a route `new` accepts, and has one tier
-/// more.
+/// **A route string grows by exactly one four-bit tier per hub, and never past five** (USB 3.2
+/// section 8.9, xHCI 1.2 Table 6-4). For every route [`RouteString::new`] accepts and every port,
+/// `downstream` accepts exactly the ports from 1 below a route of fewer than five tiers; the new
+/// route keeps every tier of the old one, puts the port in the next tier, written as 15 past 15,
+/// is itself a route `new` accepts, and has one tier more.
 #[kani::proof]
 fn a_route_string_grows_by_one_tier_per_hub() {
     let route = any_route();
@@ -241,14 +241,14 @@ fn a_route_string_grows_by_one_tier_per_hub() {
     assert!(route.get() >> 20 == 0);
     match route.downstream(port) {
         Some(below) => {
-            assert!((1..=15).contains(&port) && tiers < RouteString::MAXIMUM_TIERS);
+            assert!(port >= 1 && tiers < RouteString::MAXIMUM_TIERS);
             let shift = 4 * tiers as u32;
             assert_eq!(below.get() & ((1 << shift) - 1), route.get());
-            assert_eq!(below.get() >> shift, port as u32);
+            assert_eq!(below.get() >> shift, port.min(15) as u32);
             assert_eq!(below.tiers(), tiers + 1);
             assert_eq!(RouteString::new(below.get()), Some(below));
         }
-        None => assert!(port == 0 || port > 15 || tiers == RouteString::MAXIMUM_TIERS),
+        None => assert!(port == 0 || tiers == RouteString::MAXIMUM_TIERS),
     }
 }
 
@@ -299,10 +299,12 @@ fn a_hub_slot_context_keeps_each_field_in_its_own_bits() {
 
 /// Falsification: replayable `falsifications/verification.a_device_behind_a_hub_talks_through_the_nearest_high_speed_hub.patch`
 /// **A device behind a hub keeps the hub's root port, extends its route, and talks through the
-/// translator xHCI 1.2 section 4.3.3 names**, for every hub context and every child. A low-speed or
-/// full-speed child of a high-speed hub uses that hub's translator on its own port; one below a
-/// slower hub inherits the hub's translator; a child at high speed or faster uses none. Only a hub
-/// has children, and only on ports it has.
+/// translator xHCI 1.2 sections 4.3.7 and 4.5.2 name**, for every hub context and every child. A
+/// low-speed or full-speed child of a high-speed hub uses that hub's translator on its own port;
+/// one below a slower hub inherits the hub's translator; a child at high speed or faster uses
+/// none. Only a hub has children, and only on ports it has. The harness checks one hub at a time:
+/// the translator is the nearest high-speed hub's across several hubs when each hub's own context
+/// was built by `behind_hub`, by induction from a root port, which has none.
 #[kani::proof]
 fn a_device_behind_a_hub_talks_through_the_nearest_high_speed_hub() {
     let parent = any_slot_context();

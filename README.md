@@ -69,14 +69,14 @@ Eighteen [Kani](https://github.com/model-checking/kani) harnesses, in `src/verif
 - `a_slot_context_keeps_each_field_in_its_own_bits`: for every input, a slot context reads back
   each field from exactly the bits the specification gives it, and the reserved dwords stay zero.
 - `a_route_string_grows_by_one_tier_per_hub`: for every route and port, a route below a hub
-  accepts exactly ports 1 to 15 below fewer than five hubs, keeps every tier of the route above it
-  and puts the port in the next tier.
+  accepts exactly the ports from 1 below fewer than five hubs, keeps every tier of the route above
+  it and puts the port in the next tier, written as 15 past 15.
 - `a_hub_slot_context_keeps_each_field_in_its_own_bits`: for every slot context with a route, hub
   fields and a transaction translator, each field reads back from its own bits, MTT and the think
   time are set only as the specification allows, and the reserved bits and dwords stay zero.
 - `a_device_behind_a_hub_talks_through_the_nearest_high_speed_hub`: for every hub and child, the
   child keeps the hub's root port, extends its route, and talks through the translator xHCI 1.2
-  section 4.3.3 names; only a hub has children, and only on ports it has.
+  sections 4.3.7 and 4.5.2 name; only a hub has children, and only on ports it has.
 - `an_endpoint_context_keeps_each_field_in_its_own_bits`: for every input, an endpoint context
   reads back each field from exactly the bits the specification gives it. Every endpoint type reads
   back as its own code, the dequeue pointer reassembles from its two dwords, and the reserved bits
@@ -167,7 +167,7 @@ cargo kani setup
 
 CI uses version 0.68.0, and another version may verify differently.
 
-Then `cargo kani`, from the crate's directory, runs all fifteen harnesses. On an x86_64 Linux
+Then `cargo kani`, from the crate's directory, runs all eighteen harnesses. On an x86_64 Linux
 desktop that takes about 2 minutes and peaks near 0.8 gigabytes of memory.
 `the_capability_walk_ends_and_stays_inside_the_limit` takes about half of that time. CI
 runs plain `cargo kani`, with no extra flags. To run one harness, give its full path and `--exact`:
@@ -204,8 +204,9 @@ the assertion that the patch breaks. `git checkout -- src` reverts the patch.
 
 ## BUGS
 
-- A hub port past 15 has no route string, so `SlotContext::behind_hub` refuses it; Linux
-  saturates such a port to 15 instead. Hubs of more than 15 ports are rare.
+- A `SuperSpeed` device behind a `SuperSpeed` hub of a higher rank, such as a Gen 1 x1 device
+  behind a Gen 1 x2 hub, takes the hub's slot and port in the translator fields (xHCI 1.2 Table
+  6-6); `SlotContext::behind_hub` gives it none.
 - Speeds are the default ids, the associated constants of `PortSpeed`. A controller whose Supported Protocol capability
   has a speed id count other than 0 defines its own, and the crate does not decode its Protocol
   Speed ID dwords.
@@ -229,10 +230,10 @@ the assertion that the patch breaks. `git checkout -- src` reverts the patch.
   - a command ring wrap through the link TRB;
   - a stall on endpoint 0, and its recovery through Reset Endpoint and Set Transfer Ring (TR)
     Dequeue Pointer;
-  - a Supported Protocol capability that defines its own speed ids.
+  - a Supported Protocol capability that defines its own speed ids;
   - a device behind a high-speed hub through its transaction translator, with one translator and
     with several, and a think time other than 8 bit times;
-  - a USB 3 hub, and a route through five hubs.
+  - a USB 3 hub, a USB 2 hub of more than 15 ports, and a route through five hubs.
 
 The reference is the xHCI 1.2 specification, chapters 4 to 7.
 

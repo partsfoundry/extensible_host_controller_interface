@@ -114,11 +114,13 @@ pub const fn slot(speed: PortSpeed, port: PortNumber, entries: DeviceContextInde
 pub(crate) const SLOT_CONTEXT_FIELDS_DO_NOT_OVERLAP: () =
     assert!(((0xfu32 << 20) & (0x1f << 27)) == 0);
 
-/// **A route string** (xHCI 1.2 section 8.9): the path from a root port to a device through its
+/// **A route string** (xHCI 1.2 Table 6-4 and USB 3.2 section 8.9): the path from a root port to a device through its
 /// hubs, four bits per hub tier. The lowest four bits are the port on the hub nearest the root
 /// port, the next four the port on the hub below that, and so on, for at most
 /// [`RouteString::MAXIMUM_TIERS`] hubs. A device on a root port has the route
-/// [`RouteString::ROOT`], 0. A hub port past 15 has no route, since four bits cannot hold it.
+/// [`RouteString::ROOT`], 0. A port past 15 on a USB 2 hub is written as 15 (xHCI 1.2 Table 6-4,
+/// footnote 106), since four bits cannot hold it: the controller reaches such a device through its
+/// slot, and only a USB 3 hub, which has at most 15 ports, routes by the string.
 ///
 /// ```
 /// use extensible_host_controller_interface::context::RouteString;
@@ -126,7 +128,8 @@ pub(crate) const SLOT_CONTEXT_FIELDS_DO_NOT_OVERLAP: () =
 /// // A keyboard on port 3 of a hub that is itself on port 1 of a hub on a root port.
 /// let route = RouteString::ROOT.downstream(1).unwrap().downstream(3).unwrap();
 /// assert_eq!((route.get(), route.tiers()), (0x31, 2));
-/// assert_eq!(RouteString::ROOT.downstream(16), None);
+/// assert_eq!(RouteString::ROOT.downstream(16).unwrap().get(), 15);
+/// assert_eq!(RouteString::ROOT.downstream(0), None);
 /// // A route with a gap names no device.
 /// assert_eq!(RouteString::new(0x301), None);
 /// ```
@@ -176,14 +179,16 @@ impl RouteString {
         }
     }
 
-    /// The route of the device on port `port` of the hub at the end of this route, or `None` if
-    /// the port is not 1 to 15 or the route already passes through five hubs.
+    /// The route of the device on port `port` of the hub at the end of this route, with a port
+    /// past 15 written as 15, or `None` if the port is 0 or the route already passes through five
+    /// hubs.
     pub const fn downstream(self, port: u8) -> Option<RouteString> {
         let tiers = self.tiers();
-        if port == 0 || port > 15 || tiers >= RouteString::MAXIMUM_TIERS {
+        if port == 0 || tiers >= RouteString::MAXIMUM_TIERS {
             None
         } else {
-            Some(RouteString(self.0 | (port as u32) << (4 * tiers as u32)))
+            let tier = if port > 15 { 15 } else { port };
+            Some(RouteString(self.0 | (tier as u32) << (4 * tiers as u32)))
         }
     }
 }
@@ -242,8 +247,8 @@ pub struct Hub {
 }
 
 /// **The transaction translator a low-speed or full-speed device talks through**: the high-speed
-/// hub nearest it on its route, and the port on that hub its traffic leaves by (xHCI 1.2 section
-/// 4.3.3 and the TT Hub Slot ID and TT Port Number fields of section 6.2.2).
+/// hub nearest it on its route, and the port on that hub its traffic leaves by (xHCI 1.2 sections
+/// 4.3.7 and 4.5.2, Table 6-6, and the TT Hub Slot ID and TT Port Number fields of section 6.2.2).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct TransactionTranslator {
     /// The slot of the high-speed hub.
@@ -267,8 +272,8 @@ pub struct TransactionTranslator {
 ///
 /// To tell the controller a device is a hub, once its hub descriptor is read, set
 /// [`SlotContext::hub`] and hand the slot context to Configure Endpoint with the slot context's add
-/// flag set (`input_control(1, 0)`); a controller of version 0.95 takes Evaluate Context instead
-/// (xHCI 1.2 section 4.6.7). The hub's status change endpoint is an ordinary interrupt `IN`
+/// flag set (`input_control(1, 0)`), which xHCI 1.2 section 6.2.2.2 lets change the hub fields;
+/// Evaluate Context does not (section 6.2.2.3). The hub's status change endpoint is an ordinary interrupt `IN`
 /// endpoint ([`endpoint`] with [`EndpointType::InterruptIn`]); the same Configure Endpoint may add
 /// it, with its index's add flag set and `entries` raised to reach it.
 ///
@@ -349,7 +354,8 @@ impl SlotContext {
     /// translator the hub itself uses, if any. A high-speed or faster device uses none.
     ///
     /// `None` if this context is not a hub's, `port` is 0 or past the hub's port count, or the
-    /// device has no route: a port past 15, or a sixth hub.
+    /// device has no route: a sixth hub. A port past 15 takes 15 in the route, and its real number
+    /// in the translator.
     pub const fn behind_hub(
         &self,
         hub_slot: SlotId,
@@ -652,7 +658,7 @@ mod tests {
         SlotId::new(n).unwrap()
     }
 
-    /// Route strings from xHCI 1.2 section 8.9: four bits a tier, the tier nearest the root lowest.
+    /// Route strings from USB 3.2 section 8.9: four bits a tier, the tier nearest the root lowest.
     #[test]
     fn a_route_string_adds_one_tier_per_hub() {
         let mut route = RouteString::ROOT;
@@ -664,7 +670,14 @@ mod tests {
         assert_eq!(route.tiers(), RouteString::MAXIMUM_TIERS);
         assert_eq!(route.downstream(1), None, "a sixth hub has no route");
         assert_eq!(RouteString::ROOT.downstream(0), None);
-        assert_eq!(RouteString::ROOT.downstream(16), None);
+        assert_eq!(
+            RouteString::ROOT.downstream(16).map(RouteString::get),
+            Some(15)
+        );
+        assert_eq!(
+            RouteString::ROOT.downstream(255).map(RouteString::get),
+            Some(15)
+        );
         assert_eq!(
             RouteString::ROOT.downstream(15).map(RouteString::get),
             Some(0xf)
@@ -742,7 +755,7 @@ mod tests {
         assert_eq!(w[2], 0);
     }
 
-    /// The translator rule of xHCI 1.2 section 4.3.3: a slow device below a high-speed hub uses
+    /// The translator rule of xHCI 1.2 sections 4.3.7 and 4.5.2 and Table 6-6: a slow device below a high-speed hub uses
     /// that hub's translator on its own port, with the hub's MTT; a fast one uses none.
     #[test]
     fn a_slow_device_below_a_high_speed_hub_uses_its_translator() {
@@ -826,11 +839,15 @@ mod tests {
             hub.behind_hub(slot_id(1), 4, PortSpeed::FULL, index(1))
                 .is_some()
         );
-        let wide = high_speed_hub(16, false);
-        assert_eq!(
-            wide.behind_hub(slot_id(1), 16, PortSpeed::FULL, index(1)),
-            None
-        );
+        // A port past 15 takes 15 in the route and keeps its number in the translator (xHCI 1.2
+        // Table 6-4, footnote 106).
+        let wide = high_speed_hub(20, false);
+        let far = wide
+            .behind_hub(slot_id(1), 20, PortSpeed::FULL, index(1))
+            .unwrap();
+        assert_eq!(far.route.get(), 0xf);
+        assert_eq!(far.transaction_translator.unwrap().port.get(), 20);
+        assert_eq!(far.double_words()[2] >> 8 & 0xff, 20);
         let deep = SlotContext {
             route: RouteString::new(0x1_1111).unwrap(),
             ..hub

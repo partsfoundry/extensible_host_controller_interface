@@ -7,9 +7,11 @@ sentence beside it.
 
 Every name below that is new is provisional until the first release.
 
-- A slot context can describe a device behind a hub (xHCI 1.2 sections 4.3.3, 6.2.2 and 8.9).
+- A slot context can describe a device behind a hub (xHCI 1.2 sections 4.3.7, 4.5.2 and 6.2.2, and
+  USB 3.2 section 8.9).
   `context::RouteString` is the route through at most five hubs, with `ROOT`, `MAXIMUM_TIERS`,
-  `new`, `get`, `tiers` and `downstream`; a hub port past 15 has no route and is refused.
+  `new`, `get`, `tiers` and `downstream`; a USB 2 hub's port past 15 takes 15 in the route
+  (xHCI 1.2 Table 6-4).
   `context::Hub` carries a hub's port count, multiple transaction translators and think time
   (`context::TransactionTranslatorThinkTime`, with `from_bit_times` and `bit_times`), and
   `context::TransactionTranslator` the high-speed hub slot and port a low-speed or full-speed
