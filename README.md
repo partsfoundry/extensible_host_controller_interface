@@ -49,7 +49,7 @@ boot-keyboard driver. Run it with `cargo run --example boot_keyboard_layout`.
 
 ## What is proven
 
-Fifteen [Kani](https://github.com/model-checking/kani) harnesses, in `src/verification.rs`:
+Eighteen [Kani](https://github.com/model-checking/kani) harnesses, in `src/verification.rs`:
 
 - `a_producer_ring_stays_in_bounds`: from every reachable state, a producer ring never places a TRB
   on its link slot or past its end, and places the link exactly on the last slot.
@@ -68,6 +68,15 @@ Fifteen [Kani](https://github.com/model-checking/kani) harnesses, in `src/verifi
   device or input context.
 - `a_slot_context_keeps_each_field_in_its_own_bits`: for every input, a slot context reads back
   each field from exactly the bits the specification gives it, and the reserved dwords stay zero.
+- `a_route_string_grows_by_one_tier_per_hub`: for every route and port, a route below a hub
+  accepts exactly ports 1 to 15 below fewer than five hubs, keeps every tier of the route above it
+  and puts the port in the next tier.
+- `a_hub_slot_context_keeps_each_field_in_its_own_bits`: for every slot context with a route, hub
+  fields and a transaction translator, each field reads back from its own bits, MTT and the think
+  time are set only as the specification allows, and the reserved bits and dwords stay zero.
+- `a_device_behind_a_hub_talks_through_the_nearest_high_speed_hub`: for every hub and child, the
+  child keeps the hub's root port, extends its route, and talks through the translator xHCI 1.2
+  section 4.3.3 names; only a hub has children, and only on ports it has.
 - `an_endpoint_context_keeps_each_field_in_its_own_bits`: for every input, an endpoint context
   reads back each field from exactly the bits the specification gives it. Every endpoint type reads
   back as its own code, the dequeue pointer reassembles from its two dwords, and the reserved bits
@@ -195,8 +204,8 @@ the assertion that the patch breaks. `git checkout -- src` reverts the patch.
 
 ## BUGS
 
-- Hubs are not modeled (route string 0), so the crate cannot address a device behind a hub. Only devices
-  on the root ports work.
+- A hub port past 15 has no route string, so `SlotContext::behind_hub` refuses it; Linux
+  saturates such a port to 15 instead. Hubs of more than 15 ports are rare.
 - Speeds are the default ids, the associated constants of `PortSpeed`. A controller whose Supported Protocol capability
   has a speed id count other than 0 defines its own, and the crate does not decode its Protocol
   Speed ID dwords.
@@ -221,6 +230,9 @@ the assertion that the patch breaks. `git checkout -- src` reverts the patch.
   - a stall on endpoint 0, and its recovery through Reset Endpoint and Set Transfer Ring (TR)
     Dequeue Pointer;
   - a Supported Protocol capability that defines its own speed ids.
+  - a device behind a high-speed hub through its transaction translator, with one translator and
+    with several, and a think time other than 8 bit times;
+  - a USB 3 hub, and a route through five hubs.
 
 The reference is the xHCI 1.2 specification, chapters 4 to 7.
 
