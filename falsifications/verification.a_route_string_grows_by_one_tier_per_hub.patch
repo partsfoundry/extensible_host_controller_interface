@@ -1,19 +1,19 @@
 Falsifies `extensible_host_controller_interface::verification::a_route_string_grows_by_one_tier_per_hub`.
 
-The defect: `RouteString::downstream` accepts port 16, whose fifth bit spills into the next tier, so the route names port 0 on this hub and port 1 on a hub below it.
+The defect: `RouteString::downstream` writes a port past 15 as it is rather than as 15, so port 16's fifth bit spills into the next tier, and the route names port 0 on this hub and port 1 on a hub below it.
 
-Expected to fail: the harness's check that `downstream` accepts only ports 1 to 15, or that the new tier holds the port.
+Expected to fail: the harness's check that the new tier holds the port, written as 15 past 15.
 
 diff --git a/src/context.rs b/src/context.rs
-index af68a0d..4663bd6 100644
+index b5ad153..30638fa 100644
 --- a/src/context.rs
 +++ b/src/context.rs
-@@ -171,7 +171,7 @@ impl RouteString {
-     /// the port is not 1 to 15 or the route already passes through five hubs.
-     pub const fn downstream(self, port: u8) -> Option<RouteString> {
-         let tiers = self.tiers();
--        if port == 0 || port > 15 || tiers >= RouteString::MAXIMUM_TIERS {
-+        if port == 0 || port > 16 || tiers >= RouteString::MAXIMUM_TIERS {
+@@ -187,7 +187,7 @@ impl RouteString {
+         if port == 0 || tiers >= RouteString::MAXIMUM_TIERS {
              None
          } else {
-             Some(RouteString(self.0 | (port as u32) << (4 * tiers as u32)))
+-            let tier = if port > 15 { 15 } else { port };
++            let tier = port;
+             Some(RouteString(self.0 | (tier as u32) << (4 * tiers as u32)))
+         }
+     }

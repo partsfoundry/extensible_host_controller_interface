@@ -5,10 +5,10 @@ The defect: `SlotContext::double_words` puts the Hub flag in bit 24, which the s
 Expected to fail: the harness's check that bit 26 is set exactly for a hub, or that bit 24 stays 0.
 
 diff --git a/src/context.rs b/src/context.rs
-index af68a0d..6f252d0 100644
+index b5ad153..3bb2607 100644
 --- a/src/context.rs
 +++ b/src/context.rs
-@@ -415,7 +415,7 @@ impl SlotContext {
+@@ -430,7 +430,7 @@ impl SlotContext {
              self.route.get()
                  | (self.speed.get() as u32) << 20
                  | multiple << 25

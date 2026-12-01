@@ -2,13 +2,13 @@ Falsifies `extensible_host_controller_interface::verification::a_device_behind_a
 
 The defect: `SlotContext::behind_hub` gives a slow child its own hub's translator when that hub is full speed rather than high speed, so a keyboard below a high-speed hub inherits no translator and the controller sends it full-speed traffic at high speed.
 
-Expected to fail: the harness's check that the child's translator is the one section 4.3.3 names.
+Expected to fail: the harness's check that the child's translator is the one sections 4.3.7 and 4.5.2 name.
 
 diff --git a/src/context.rs b/src/context.rs
-index af68a0d..6565a19 100644
+index b5ad153..8e3dcb7 100644
 --- a/src/context.rs
 +++ b/src/context.rs
-@@ -360,7 +360,7 @@ impl SlotContext {
+@@ -375,7 +375,7 @@ impl SlotContext {
          let is_slow = speed.get() == PortSpeed::FULL.get() || speed.get() == PortSpeed::LOW.get();
          let transaction_translator = if !is_slow {
              None
