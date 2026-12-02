@@ -76,6 +76,15 @@ pub const CONTROLLER_RESET_TIMEOUT_MILLISECONDS: u64 = 10_000;
 /// `XHCI_CMD_DEFAULT_TIMEOUT`, which it takes from USB 3.2 section 9.2.6.1.
 pub const COMMAND_COMPLETION_TIMEOUT_MILLISECONDS: u64 = 5000;
 
+/// **The class code of every xHCI controller on Peripheral Component Interconnect (PCI)**: base
+/// class 0Ch (serial bus), subclass 03h (Universal Serial Bus), programming interface 30h (this
+/// specification's register interface), as the 24 bits of the Class Code register.
+///
+/// A controller's vendor and device identifiers say who built it, and there are hundreds; the
+/// class code is the one identity xHCI 1.2 section 5.2.1 requires of all of them, so it is how a
+/// bus walk finds the controllers this crate drives.
+pub const CLASS_CODE: u32 = 0x0c_03_30;
+
 /// Transfer Request Block (TRB) type codes (xHCI 1.2 Table 6-91). Reach for them when comparing
 /// [`TransferRequestBlock::kind`] or an [`Event::Other`] type against a named code.
 pub mod transfer_request_block_type;
