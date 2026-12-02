@@ -23,15 +23,15 @@ src/port.rs:74 # the eight preserved fields share no bit, so `^` is `|` (PRESERV
 src/registers.rs:145 # the three SMI-enable fields at 0, 4 and 13:15 share no bit, so `^` is `|` (LEGACY_ENABLE_BITS_DO_NOT_OVERLAP)
 src/registers.rs:220 # the scratchpad count's high field at 5:9 and low field at 0:4 share no bit, so `^` is `|` (SCRATCHPAD_FIELDS_DO_NOT_OVERLAP)
 src/context.rs:98 # the slot context's speed at 20:23 and entries at 27:31 share no bit, so `^` is `|` (SLOT_CONTEXT_FIELDS_DO_NOT_OVERLAP)
-src/context.rs:506 # the error count at 1:2, the endpoint type at 3:5 and packet size at 16:31 share no bit, so `^` is `|` (ENDPOINT_CONTEXT_FIELDS_DO_NOT_OVERLAP)
-src/context.rs:509 # the two u16 halves of the endpoint context's dword 4 share no bit, so `^` is `|` (ENDPOINT_CONTEXT_FIELDS_DO_NOT_OVERLAP)
-src/context.rs:423 # the translator's hub slot at 0:7 and port at 8:15 share no bit, so `^` is `|` (HUB_SLOT_CONTEXT_FIELDS_DO_NOT_OVERLAP)
-src/context.rs:431 # the route at 0:19 and the speed at 20:23 share no bit, so `^` is `|` (HUB_SLOT_CONTEXT_FIELDS_DO_NOT_OVERLAP)
-src/context.rs:432 # the route and speed at 0:23 and MTT at 25 share no bit, so `^` is `|` (HUB_SLOT_CONTEXT_FIELDS_DO_NOT_OVERLAP)
-src/context.rs:433 # the route, speed and MTT and the Hub flag at 26 share no bit, so `^` is `|` (HUB_SLOT_CONTEXT_FIELDS_DO_NOT_OVERLAP)
-src/context.rs:434 # the route, speed, MTT and Hub at 0:26 and the entries at 27:31 share no bit, so `^` is `|` (HUB_SLOT_CONTEXT_FIELDS_DO_NOT_OVERLAP)
-src/context.rs:435 # the root port at 16:23 and the port count at 24:31 share no bit, so `^` is `|` (HUB_SLOT_CONTEXT_FIELDS_DO_NOT_OVERLAP)
-src/context.rs:436 # the translator at 0:15 and the think time at 16:17 share no bit, so `^` is `|` (HUB_SLOT_CONTEXT_FIELDS_DO_NOT_OVERLAP)
+src/context.rs:509 # the error count at 1:2, the endpoint type at 3:5 and packet size at 16:31 share no bit, so `^` is `|` (ENDPOINT_CONTEXT_FIELDS_DO_NOT_OVERLAP)
+src/context.rs:512 # the two u16 halves of the endpoint context's dword 4 share no bit, so `^` is `|` (ENDPOINT_CONTEXT_FIELDS_DO_NOT_OVERLAP)
+src/context.rs:426 # the translator's hub slot at 0:7 and port at 8:15 share no bit, so `^` is `|` (HUB_SLOT_CONTEXT_FIELDS_DO_NOT_OVERLAP)
+src/context.rs:434 # the route at 0:19 and the speed at 20:23 share no bit, so `^` is `|` (HUB_SLOT_CONTEXT_FIELDS_DO_NOT_OVERLAP)
+src/context.rs:435 # the route and speed at 0:23 and MTT at 25 share no bit, so `^` is `|` (HUB_SLOT_CONTEXT_FIELDS_DO_NOT_OVERLAP)
+src/context.rs:436 # the route, speed and MTT and the Hub flag at 26 share no bit, so `^` is `|` (HUB_SLOT_CONTEXT_FIELDS_DO_NOT_OVERLAP)
+src/context.rs:437 # the route, speed, MTT and Hub at 0:26 and the entries at 27:31 share no bit, so `^` is `|` (HUB_SLOT_CONTEXT_FIELDS_DO_NOT_OVERLAP)
+src/context.rs:438 # the root port at 16:23 and the port count at 24:31 share no bit, so `^` is `|` (HUB_SLOT_CONTEXT_FIELDS_DO_NOT_OVERLAP)
+src/context.rs:439 # the translator at 0:15 and the think time at 16:17 share no bit, so `^` is `|` (HUB_SLOT_CONTEXT_FIELDS_DO_NOT_OVERLAP)
 src/event.rs:196 # the pointer's low and high words share no bit, so `^` is `|` (EVENT_POINTER_HALVES_DO_NOT_OVERLAP)
 src/transfer_request_block.rs:189 # the word with bit 0 cleared and the bool cycle share no bit, so `^` is `|` (CYCLE_BIT_AND_CLEARED_WORD_DO_NOT_OVERLAP)
 src/transfer_request_block.rs:208 # the type at 10:15 and the toggle at 1 share no bit, so `^` is `|` (TRANSFER_CONTROL_FIELDS_DO_NOT_OVERLAP)
@@ -57,4 +57,4 @@ src/context.rs:191 # `tiers` stops at the first zero tier and `new` refuses a no
 src/context.rs:190 # at exactly 15, `>=` writes 15, which is the port itself
 
 # Equivalent: the high-speed clamp in interrupt_interval, at its bound.
-src/context.rs:561 # at exactly 16, `>=` clamps to 16, which is the value it already has
+src/context.rs:564 # at exactly 16, `>=` clamps to 16, which is the value it already has
