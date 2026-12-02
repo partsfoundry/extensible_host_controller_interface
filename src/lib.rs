@@ -46,7 +46,8 @@
 //! - Speeds are the default ids, the associated constants of [`PortSpeed`]: a controller whose
 //!   [`extended_capabilities::SupportedProtocol::speed_id_count`] is not 0 defines its own, and
 //!   nothing here decodes its Protocol Speed ID dwords.
-//! - Hubs are not modeled (route string 0), so a device behind a hub cannot be addressed.
+//! - A `SuperSpeed` device behind a `SuperSpeed` hub of a higher rank takes no translator from
+//!   [`context::SlotContext::behind_hub`], though xHCI 1.2 Table 6-6 fills those fields for it.
 //! - [`ProducerRing::try_enqueue`] refuses at [`ProducerRing::capacity`] only while the caller
 //!   reports every completion through [`ProducerRing::complete`]; the ring cannot see the
 //!   controller's dequeue pointer.
