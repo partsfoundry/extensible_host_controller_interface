@@ -1,0 +1,19 @@
+Falsifies `extensible_host_controller_interface::verification::a_hub_slot_context_keeps_each_field_in_its_own_bits`.
+
+The defect: `SlotContext::double_words` puts the Hub flag in bit 24, which the specification reserves, so the controller never learns the device is a hub.
+
+Expected to fail: the harness's check that bit 26 is set exactly for a hub, or that bit 24 stays 0.
+
+diff --git a/src/context.rs b/src/context.rs
+index b5ad153..3bb2607 100644
+--- a/src/context.rs
++++ b/src/context.rs
+@@ -430,7 +430,7 @@ impl SlotContext {
+             self.route.get()
+                 | (self.speed.get() as u32) << 20
+                 | multiple << 25
+-                | is_hub << 26
++                | is_hub << 24
+                 | (self.entries.get() as u32) << 27,
+             (self.root_hub_port.get() as u32) << 16 | ports << 24,
+             translator | think_time << 16,
