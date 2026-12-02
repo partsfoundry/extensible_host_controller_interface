@@ -69,10 +69,10 @@ Eighteen [Kani](https://github.com/model-checking/kani) harnesses, in `src/verif
 - `a_slot_context_keeps_each_field_in_its_own_bits`: for every input, a slot context reads back
   each field from exactly the bits the specification gives it, and the reserved dwords stay zero.
 - `a_route_string_grows_by_one_tier_per_hub`: for every route and port, a route below a hub
-  accepts exactly the ports from 1 below fewer than five hubs, keeps every tier of the route above
-  it and puts the port in the next tier, written as 15 past 15.
+  accepts exactly the ports from 1 below fewer than five hubs. It keeps every tier of the route
+  above it and puts the port in the next tier, written as 15 past 15.
 - `a_hub_slot_context_keeps_each_field_in_its_own_bits`: for every slot context with a route, hub
-  fields and a transaction translator, each field reads back from its own bits, MTT and the think
+  fields and a transaction translator, each field reads back from its own bits. MTT and the think
   time are set only as the specification allows, and the reserved bits and dwords stay zero.
 - `a_device_behind_a_hub_talks_through_the_nearest_high_speed_hub`: for every hub and child, the
   child keeps the hub's root port, extends its route, and talks through the translator xHCI 1.2
@@ -204,9 +204,9 @@ the assertion that the patch breaks. `git checkout -- src` reverts the patch.
 
 ## BUGS
 
-- A `SuperSpeed` device behind a `SuperSpeed` hub of a higher rank, such as a Gen 1 x1 device
-  behind a Gen 1 x2 hub, takes the hub's slot and port in the translator fields (xHCI 1.2 Table
-  6-6); `SlotContext::behind_hub` gives it none.
+- A `SuperSpeed` device behind a `SuperSpeed` hub of a higher rank takes the hub's slot and port
+  in the translator fields (xHCI 1.2 Table 6-6). A Gen 1 x1 device behind a Gen 1 x2 hub is one
+  such case. `SlotContext::behind_hub` gives it none.
 - Speeds are the default ids, the associated constants of `PortSpeed`. A controller whose Supported Protocol capability
   has a speed id count other than 0 defines its own, and the crate does not decode its Protocol
   Speed ID dwords.
