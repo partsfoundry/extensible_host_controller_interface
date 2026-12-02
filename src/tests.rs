@@ -945,3 +945,9 @@ fn a_transfer_request_block_has_a_little_endian_byte_form() {
     assert_eq!(bytes, core::array::from_fn(|i| i as u8 + 1));
     assert_eq!(TransferRequestBlock::from_le_bytes(bytes), t);
 }
+
+#[test]
+fn the_class_code_is_serial_bus_universal_serial_bus_xhci() {
+    // Base class, subclass and programming interface, high byte first.
+    assert_eq!(crate::CLASS_CODE.to_be_bytes(), [0x00, 0x0c, 0x03, 0x30]);
+}
