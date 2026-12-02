@@ -193,10 +193,10 @@ impl RouteString {
     }
 }
 
-/// **A high-speed hub's transaction translator think time** (the TTT field, xHCI 1.2 section
-/// 6.2.2, from `wHubCharacteristics` bits 5 and 6, USB 2.0 section 11.23.2.1): the most full-speed
-/// bit times the translator waits between two full-speed or low-speed transactions. Each variant's
-/// value is its field code.
+/// **A high-speed hub's transaction translator think time** (the Transaction Translator Think Time
+/// (TTT) field, xHCI 1.2 section 6.2.2, from `wHubCharacteristics` bits 5 and 6, USB 2.0 section
+/// 11.23.2.1): the most full-speed bit times the translator waits between two full-speed or
+/// low-speed transactions. Each variant's value is its field code.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(u8)]
 #[doc(alias = "TTT")]
@@ -238,8 +238,9 @@ pub struct Hub {
     /// The hub's downstream port count, `bNbrPorts` (the Number of Ports field).
     #[doc(alias = "Number of Ports")]
     pub ports: u8,
-    /// Whether a high-speed hub has one transaction translator per port and the host selected
-    /// that interface (the MTT field). Ignored for a hub at any other speed.
+    /// Whether a high-speed hub has one transaction translator per port and the host selected that
+    /// interface (the Multiple Transaction Translators (MTT) field). Ignored for a hub at any other
+    /// speed.
     #[doc(alias = "MTT")]
     pub multiple_transaction_translators: bool,
     /// A high-speed hub's think time. Ignored for a hub at any other speed.
@@ -248,7 +249,8 @@ pub struct Hub {
 
 /// **The transaction translator a low-speed or full-speed device talks through**: the high-speed
 /// hub nearest it on its route, and the port on that hub its traffic leaves by (xHCI 1.2 sections
-/// 4.3.7 and 4.5.2, Table 6-6, and the TT Hub Slot ID and TT Port Number fields of section 6.2.2).
+/// 4.3.7 and 4.5.2, Table 6-6, and the Transaction Translator (TT) Hub Slot ID and TT Port Number
+/// fields of section 6.2.2).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct TransactionTranslator {
     /// The slot of the high-speed hub.

@@ -72,8 +72,9 @@ Eighteen [Kani](https://github.com/model-checking/kani) harnesses, in `src/verif
   accepts exactly the ports from 1 below fewer than five hubs. It keeps every tier of the route
   above it and puts the port in the next tier, written as 15 past 15.
 - `a_hub_slot_context_keeps_each_field_in_its_own_bits`: for every slot context with a route, hub
-  fields and a transaction translator, each field reads back from its own bits. MTT and the think
-  time are set only as the specification allows, and the reserved bits and dwords stay zero.
+  fields and a transaction translator, each field reads back from its own bits. The Multiple
+  Transaction Translators (MTT) bit and the think time are set only as the specification allows, and
+  the reserved bits and dwords stay zero.
 - `a_device_behind_a_hub_talks_through_the_nearest_high_speed_hub`: for every hub and child, the
   child keeps the hub's root port, extends its route, and talks through the translator xHCI 1.2
   sections 4.3.7 and 4.5.2 name; only a hub has children, and only on ports it has.
