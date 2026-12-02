@@ -272,13 +272,6 @@ pub struct TransactionTranslator {
 /// [`SlotContext::behind_hub`] on the hub's own context, which works out the route and the
 /// translator. [`SlotContext::double_words`] gives the words for an input context.
 ///
-/// To tell the controller a device is a hub, once its hub descriptor is read, set
-/// [`SlotContext::hub`] and hand the slot context to Configure Endpoint with the slot context's add
-/// flag set (`input_control(1, 0)`), which xHCI 1.2 section 6.2.2.2 lets change the hub fields;
-/// Evaluate Context does not (section 6.2.2.3). The hub's status change endpoint is an ordinary interrupt `IN`
-/// endpoint ([`endpoint`] with [`EndpointType::InterruptIn`]); the same Configure Endpoint may add
-/// it, with its index's add flag set and `entries` raised to reach it.
-///
 /// ```
 /// use extensible_host_controller_interface::context::{
 ///     self, EndpointType, Hub, SlotContext, TransactionTranslatorThinkTime,
@@ -324,6 +317,14 @@ pub struct SlotContext {
     #[doc(alias = "Context Entries")]
     pub entries: DeviceContextIndex,
     /// The device's hub fields, if it is a hub.
+    ///
+    /// To tell the controller a device is a hub, once its hub descriptor is read, set this field
+    /// and hand the slot context to Configure Endpoint with the slot context's add flag set
+    /// (`input_control(1, 0)`). xHCI 1.2 section 6.2.2.2 lets that command change the hub fields;
+    /// Evaluate Context does not (section 6.2.2.3). The hub's status change endpoint is an ordinary
+    /// interrupt `IN` endpoint ([`endpoint`] with [`EndpointType::InterruptIn`]). The same
+    /// Configure Endpoint may add it, with its index's add flag set and `entries` raised to reach
+    /// it.
     pub hub: Option<Hub>,
     /// The translator a low-speed or full-speed device behind a high-speed hub talks through.
     pub transaction_translator: Option<TransactionTranslator>,
