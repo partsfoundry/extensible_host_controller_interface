@@ -7,6 +7,9 @@ sentence beside it.
 
 Every name below that is new is provisional until the first release.
 
+- `CLASS_CODE`, the class code every controller this crate drives reports on Peripheral Component
+  Interconnect (PCI). It moved here from `pci_configuration_space`, which no longer names the
+  classes of particular controllers.
 - A slot context can describe a device behind a hub (xHCI 1.2 sections 4.3.7, 4.5.2 and 6.2.2, and
   USB 3.2 section 8.9).
   `context::RouteString` is the route through at most five hubs, with `ROOT`, `MAXIMUM_TIERS`,
