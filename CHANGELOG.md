@@ -17,8 +17,8 @@ Every name below that is new is provisional until the first release.
   `context::TransactionTranslator` the high-speed hub slot and port a low-speed or full-speed
   device talks through. `context::SlotContext` holds them all with the speed, root port and
   entries; `on_root_port` builds a root port's device, `behind_hub` works out a child's route and
-  translator from its hub's context, and `double_words` gives the eight words. `context::slot` is
-  unchanged.
+  translator from its hub's context, and `double_words` gives the eight words. `context::slot`
+  stays as it was.
 - Three proofs cover the route string, the hub fields' bits and the translator rule.
 
 ## 0.1.0-pre.6
