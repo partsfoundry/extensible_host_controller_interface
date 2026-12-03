@@ -71,10 +71,10 @@ pub(crate) const PORT_CHANGE_BITS_DO_NOT_OVERLAP: () = assert!(
 /// read-write ones that must keep their value (power, indicator, link state without its strobe,
 /// wake enables). xHCI 1.2 section 5.4.8, Table 5-27, gives each bit's access: these are the fields
 /// marked RO, ROS or RWS, less the read-only Cold Attach Status (bit 24), so every field marked
-/// RW1C or RW1S and the link state strobe are written 0. OpenBSD's `XHCI_PS_CLEAR` mask
-/// (`sys/dev/usb/xhcireg.h` 1.20, `xhci_root_ctrl_start`) keeps the same RWS fields except the link
-/// state. The controller ignores a link state written without its strobe, so the two write the same
-/// thing.
+/// RW1CS or RW1S and the link state strobe are written 0. OpenBSD's `xhci_root_ctrl_start`
+/// (`sys/dev/usb/xhci.c` 1.136) masks with `XHCI_PS_CLEAR` (`xhcireg.h` 1.20), which keeps the same
+/// RWS fields except the link state. The controller ignores a link state written without its
+/// strobe, so the two have the same effect.
 pub(crate) const PRESERVE: u32 =
     1 | 1 << 3 | 0xf << 10 | 1 << 30 | 0xf << 5 | 1 << 9 | 0x3 << 14 | 0x7 << 25;
 
