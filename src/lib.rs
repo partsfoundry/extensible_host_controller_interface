@@ -66,15 +66,16 @@ pub mod registers;
 pub use registers::Capabilities;
 
 /// **How long to wait for [`registers::STATUS_HALTED`]** after clearing [`registers::COMMAND_RUN`]. The controller halts
-/// within 16 ms (xHCI 1.2 section 5.4.1, Table 5-20); this is Linux's `XHCI_MAX_HALT_USEC`, twice
-/// that.
+/// within 16 ms (xHCI 1.2 section 5.4.1, Table 5-20); this crate allows twice that. OpenBSD's
+/// `xhci_reset` allows 100 ms (`sys/dev/usb/xhci.c` 1.136).
 pub const HALT_TIMEOUT_MILLISECONDS: u64 = 32;
 /// **How long to wait for [`registers::COMMAND_RESET`] and then [`registers::STATUS_NOT_READY`] to clear** after a
-/// reset. The specification sets no bound; this is Linux's `XHCI_RESET_LONG_USEC`, the bound it
-/// uses when it first brings a controller up.
+/// reset. The specification sets no bound; ten seconds is this crate's own choice. OpenBSD's
+/// `xhci_reset` allows 100 ms for both (`sys/dev/usb/xhci.c` 1.136).
 pub const CONTROLLER_RESET_TIMEOUT_MILLISECONDS: u64 = 10_000;
-/// **How long to wait for a Command Completion Event** after ringing doorbell 0. This is Linux's
-/// `XHCI_CMD_DEFAULT_TIMEOUT`, which it takes from USB 3.2 section 9.2.6.1.
+/// **How long to wait for a Command Completion Event** after ringing doorbell 0. Five seconds, the
+/// limit USB 3.2 section 9.2.6.1 puts on a request; OpenBSD allows 500 ms (`XHCI_CMD_TIMEOUT`,
+/// `sys/dev/usb/xhcivar.h` 1.17).
 pub const COMMAND_COMPLETION_TIMEOUT_MILLISECONDS: u64 = 5000;
 
 /// **The class code of every xHCI controller on Peripheral Component Interconnect (PCI)**: base

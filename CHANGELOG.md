@@ -105,6 +105,11 @@ Every name below that is new is provisional until the first release.
 - The crate's code does not change. The README names the checks that have not run on a controller in
   silicon, and the stranger-test record is current.
 
+## Unreleased
+
+- The port's preserved bits and the waits cite the specification and OpenBSD, or say they are this
+  crate's own choice. No value changes.
+
 ## 0.1.0-pre.3
 
 - No `Unreleased` section existed, so these lines come from the commits since 0.1.0-pre.2.
