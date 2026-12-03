@@ -74,8 +74,8 @@ pub const HALT_TIMEOUT_MILLISECONDS: u64 = 32;
 /// `xhci_reset` allows 100 ms for both (`sys/dev/usb/xhci.c` 1.136).
 pub const CONTROLLER_RESET_TIMEOUT_MILLISECONDS: u64 = 10_000;
 /// **How long to wait for a Command Completion Event** after ringing doorbell 0. Five seconds, the
-/// limit USB 3.2 section 9.2.6.1 puts on a request; OpenBSD allows 500 ms (`XHCI_CMD_TIMEOUT`,
-/// `sys/dev/usb/xhcivar.h` 1.17).
+/// limit USB 3.2 section 9.2.6.1 puts on a request; OpenBSD's `XHCI_CMD_TIMEOUT` allows 500 ms
+/// (`sys/dev/usb/xhcivar.h` 1.17).
 pub const COMMAND_COMPLETION_TIMEOUT_MILLISECONDS: u64 = 5000;
 
 /// **The class code of every xHCI controller on Peripheral Component Interconnect (PCI)**: base

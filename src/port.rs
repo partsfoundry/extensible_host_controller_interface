@@ -71,8 +71,8 @@ pub(crate) const PORT_CHANGE_BITS_DO_NOT_OVERLAP: () = assert!(
 /// read-write ones that must keep their value (power, indicator, link state without its strobe,
 /// wake enables). xHCI 1.2 section 5.4.8, Table 5-27, gives each bit's access: these are the fields
 /// marked read-only (RO), read-only sticky (ROS) or read-write sticky (RWS), less the read-only Cold
-/// Attach Status (bit 24). Every field marked write-1-to-clear or write-1-to-set, and
-/// the link state strobe, is therefore written 0. OpenBSD's `xhci_root_ctrl_start`
+/// Attach Status (bit 24). Every field marked write-1-to-clear or write-1-to-set, and the link state
+/// strobe, is therefore written 0. OpenBSD's `xhci_root_ctrl_start`
 /// (`sys/dev/usb/xhci.c` 1.136) masks with `XHCI_PS_CLEAR` (`xhcireg.h` 1.20), which keeps the same
 /// RWS fields except the link state. The controller ignores a link state written without its
 /// strobe, so the two have the same effect.
@@ -156,12 +156,12 @@ pub struct PortDebounce {
 pub type Connections = [u32; 8];
 
 /// USB 2.0's `TATTDB` (section 7.1.7.3), a connection's debounce interval. It also covers USB 2.0's
-/// `TSIGATT` (a device attaches within 100 ms of power). OpenBSD waits longer, 300 ms, to allow for
-/// devices that do not conform (`USB_PORT_POWERUP_DELAY`, `sys/dev/usb/usb.h` 1.65).
+/// `TSIGATT` (a device attaches within 100 ms of power). OpenBSD's `USB_PORT_POWERUP_DELAY` waits
+/// longer, 300 ms, to allow for devices that do not conform (`sys/dev/usb/usb.h` 1.65).
 pub const DEBOUNCE_STABLE_MILLISECONDS: u64 = 100;
 /// How often to read the ports while they settle. This crate's own choice: the specification states
-/// no figure, and OpenBSD sleeps once rather than sampling (`uhub_port_connect`,
-/// `sys/dev/usb/uhub.c` 1.99).
+/// no figure, and OpenBSD's `uhub_port_connect` sleeps once rather than sampling
+/// (`sys/dev/usb/uhub.c` 1.99).
 pub const DEBOUNCE_STEP_MILLISECONDS: u64 = 25;
 /// When to stop waiting for ports that keep changing. This crate's own choice: neither the
 /// specification nor OpenBSD states a limit.
