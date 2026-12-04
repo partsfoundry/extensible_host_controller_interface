@@ -69,7 +69,13 @@ pub(crate) const PORT_CHANGE_BITS_DO_NOT_OVERLAP: () = assert!(
 
 /// The bits a write may carry back unchanged: the read-only ones (ignored on write) and the
 /// read-write ones that must keep their value (power, indicator, link state without its strobe,
-/// wake enables). The same set Linux's `xhci_port_state_to_neutral` keeps.
+/// wake enables). xHCI 1.2 section 5.4.8, Table 5-27, gives each bit's access: these are the fields
+/// marked read-only (RO), read-only sticky (ROS) or read-write sticky (RWS), less the read-only Cold
+/// Attach Status (bit 24). Every field marked write-1-to-clear or write-1-to-set, and the link state
+/// strobe, is therefore written 0. OpenBSD's `xhci_root_ctrl_start`
+/// (`sys/dev/usb/xhci.c` 1.136) masks with `XHCI_PS_CLEAR` (`xhcireg.h` 1.20), which keeps the same
+/// RWS fields except the link state. The controller ignores a link state written without its
+/// strobe, so the two have the same effect.
 pub(crate) const PRESERVE: u32 =
     1 | 1 << 3 | 0xf << 10 | 1 << 30 | 0xf << 5 | 1 << 9 | 0x3 << 14 | 0x7 << 25;
 
@@ -126,7 +132,7 @@ pub const fn speed_name(speed: PortSpeed) -> &'static str {
 /// does it at once. A boot-time scan therefore waits until no port's `CCS` has changed for
 /// [`DEBOUNCE_STABLE_MILLISECONDS`], read every [`DEBOUNCE_STEP_MILLISECONDS`], giving up at [`DEBOUNCE_TIMEOUT_MILLISECONDS`].
 /// The clock starts when the ports are powered, so nothing is believed before
-/// [`DEBOUNCE_STABLE_MILLISECONDS`] after power either. The numbers are Linux's (`drivers/usb/core/hub.c`).
+/// [`DEBOUNCE_STABLE_MILLISECONDS`] after power either. The stable time is USB 2.0's; the step and the limit are this crate's own choices.
 ///
 /// ```
 /// use extensible_host_controller_interface::port::{
@@ -149,21 +155,23 @@ pub struct PortDebounce {
 /// Every root port's `CCS`, one bit per port number: 256 bits, since `HCSPARAMS1.MaxPorts` is a byte.
 pub type Connections = [u32; 8];
 
-/// USB 2.0's `TATTDB` (section 7.1.7.3), a connection's debounce interval, and Linux's
-/// `HUB_DEBOUNCE_STABLE`. It also covers USB 2.0's `TSIGATT` (a device attaches within 100 ms of
-/// power), and is the floor Linux puts on an external hub's power-on-to-good time (a root hub has
-/// none).
+/// USB 2.0's `TATTDB` (section 7.1.7.3), a connection's debounce interval. It also covers USB 2.0's
+/// `TSIGATT` (a device attaches within 100 ms of power). OpenBSD's `USB_PORT_POWERUP_DELAY` waits
+/// longer, 300 ms, to allow for devices that do not conform (`sys/dev/usb/usb.h` 1.65).
 pub const DEBOUNCE_STABLE_MILLISECONDS: u64 = 100;
-/// Linux's `HUB_DEBOUNCE_STEP`.
+/// How often to read the ports while they settle. This crate's own choice: the specification states
+/// no figure, and OpenBSD's `uhub_port_connect` sleeps once rather than sampling
+/// (`sys/dev/usb/uhub.c` 1.99).
 pub const DEBOUNCE_STEP_MILLISECONDS: u64 = 25;
-/// Linux's `HUB_DEBOUNCE_TIMEOUT`.
+/// When to stop waiting for ports that keep changing. This crate's own choice: neither the
+/// specification nor OpenBSD states a limit.
 pub const DEBOUNCE_TIMEOUT_MILLISECONDS: u64 = 2000;
 
 /// **How long to wait after setting [`POWER`]** before changing the port's state, on a controller
 /// with Port Power Control (xHCI 1.2 section 5.4.8).
 pub const POWER_ON_WAIT_MILLISECONDS: u64 = 20;
-/// **How long to wait for [`RESET_CHANGE`]** after setting [`RESET`]. This is Linux's
-/// `HUB_RESET_TIMEOUT`.
+/// **How long to wait for [`RESET_CHANGE`]** after setting [`RESET`]. This crate's own
+/// choice; OpenBSD's `usbd_reset_port` allows ten waits of 50 ms (`sys/dev/usb/usb_subr.c` 1.171).
 pub const RESET_TIMEOUT_MILLISECONDS: u64 = 800;
 
 /// **What [`PortDebounce::sample`] says**, after each read of the ports.
@@ -251,7 +259,7 @@ mod tests {
     }
 
     #[test]
-    fn the_preserved_set_is_linuxs() {
+    fn the_preserved_set_is_the_specifications() {
         assert_eq!(PRESERVE, 0x4e00_ffe9);
     }
 

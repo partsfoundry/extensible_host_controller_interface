@@ -7,6 +7,8 @@ sentence beside it.
 
 Every name below that is new is provisional until the first release.
 
+- The port's preserved bits and the waits cite the specification and OpenBSD, or say they are this
+  crate's own choice. No value changes.
 - `CLASS_CODE`, the class code every controller this crate drives reports on Peripheral Component
   Interconnect (PCI). It moved here from `pci_configuration_space`, which no longer names the
   classes of particular controllers.
