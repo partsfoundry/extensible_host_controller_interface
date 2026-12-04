@@ -219,15 +219,19 @@ the assertion that the patch breaks. `git checkout -- src` reverts the patch.
 - The TRB builders do not check the 64 KiB rule: a data buffer must not cross a 64 KiB boundary
   (xHCI 1.2 section 6.4.1). `fits_one_transfer_request_block` says whether one does, and the
   caller chains several TRBs for a buffer that crosses one.
-- One run against a controller in silicon is recorded, on an Intel 200-series PCH controller on
-  2026-12-02 (UTC). It ran scratchpad buffers, event and command ring wraps, an endpoint 0 stall and
-  its recovery, and a device at speed id 4 on a USB 3 root port. The host tests and proofs model the
-  controller QEMU presents (`qemu-xhci`), and one port test replays the timing a real controller
-  showed after reset. The run's USB 3 Supported
-  Protocol capability defined ids 1, 2 and 3, the first three rows of xHCI 1.2's Table 7-12 (an
-  example for SuperSpeed Inter-Chip). One attached drive still reported id 4, which that capability
-  does not define; `port::speed_of` returns it as reported. These have not run on silicon:
-  - the port debounce against devices that bounce (it settled on a device that did not);
+- One run of this repository's code on a controller in silicon has a bench record: 2026-12-02 (UTC),
+  on an Intel 200-series chipset controller. The image's source, as the bench session reported it,
+  pins commit
+  [`a10790e`](https://github.com/partsfoundry/extensible_host_controller_interface/commit/a10790e1557aa761b889663f68c8a3541d0c5402)
+  (0.1.0-pre.4), and the run is evidence for that commit only. It ran scratchpad buffers, event and
+  command ring wraps, an endpoint 0 stall and its recovery, and a device at speed id 4 on a USB 3
+  root port. The run's USB 3 Supported Protocol capability defined ids 1, 2 and 3, the first three
+  rows of xHCI 1.2's Table 7-12 (an example for SuperSpeed Inter-Chip). One attached drive still
+  reported id 4, which that capability does not define; `port::speed_of` returns it as reported.
+  The host tests and proofs model the controller QEMU presents (`qemu-xhci`), and one port test
+  replays the timing a real controller showed after reset. No bench record shows these on
+  silicon:
+  - the port debounce against devices that bounce (the run's devices did not);
   - the legacy support handoff on firmware that holds the basic input/output system (BIOS)
     semaphore;
   - a device at speed id 5, and the pairing of USB 3 ports with their USB 2 twins in general (one
