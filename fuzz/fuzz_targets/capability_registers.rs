@@ -50,7 +50,10 @@ fn walk(file: &[u8], first: u64, id: u8) {
         Ok(None) => {}
         Err(refused) => match refused.kind() {
             FindExtendedErrorKind::OutsideLimit => assert!(
-                refused.offset().checked_add(4).is_none_or(|end| end > limit),
+                refused
+                    .offset()
+                    .checked_add(4)
+                    .is_none_or(|end| end > limit),
                 "a walk refused as outside the limit names an offset outside it"
             ),
             FindExtendedErrorKind::TooManyHops => {
