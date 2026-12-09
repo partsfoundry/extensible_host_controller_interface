@@ -115,7 +115,7 @@ fuzz_target!(|data: &[u8]| {
         capabilities.scratchpads() < 1 << 10,
         "the scratchpad count is 10 bits"
     );
-    assert!(matches!(capabilities.context_bytes(), 32 | 64));
+    assert!(matches!(capabilities.context_size_bytes(), 32 | 64));
     assert_eq!(
         capabilities.extended() % 4,
         0,

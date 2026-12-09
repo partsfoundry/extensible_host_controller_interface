@@ -174,7 +174,7 @@ pub struct Capabilities {
     maximum_interrupters: u16,
     maximum_ports: u8,
     scratchpads: u16,
-    context_bytes: u64,
+    context_size_bytes: u64,
     extended: u64,
     doorbells: u64,
     runtime: u64,
@@ -198,7 +198,7 @@ impl Capabilities {
     /// assert_eq!(capabilities.version(), 0x0100);
     /// assert_eq!(capabilities.maximum_slots(), 64);
     /// assert_eq!(capabilities.maximum_ports(), 8);
-    /// assert_eq!(capabilities.context_bytes(), 32);
+    /// assert_eq!(capabilities.context_size_bytes(), 32);
     /// assert_eq!(capabilities.extended(), 0x20);
     /// assert!(!capabilities.has_64_bit_addressing());
     /// ```
@@ -218,7 +218,7 @@ impl Capabilities {
             maximum_ports: (structural_parameters_1 >> 24) as u8,
             scratchpads: (((structural_parameters_2 >> 21) & 0x1f) << 5
                 | (structural_parameters_2 >> 27)) as u16,
-            context_bytes: if capability_parameters_1 & (1 << 2) != 0 {
+            context_size_bytes: if capability_parameters_1 & (1 << 2) != 0 {
                 64
             } else {
                 32
@@ -262,8 +262,8 @@ impl Capabilities {
     }
 
     /// How many bytes one context is: 32, or 64 when `HCCPARAMS1.CSZ` is set.
-    pub const fn context_bytes(&self) -> u64 {
-        self.context_bytes
+    pub const fn context_size_bytes(&self) -> u64 {
+        self.context_size_bytes
     }
 
     /// Where the extended capabilities list starts, in bytes, or 0 for none.
@@ -484,7 +484,7 @@ mod tests {
         assert_eq!(capabilities.maximum_interrupters(), 8);
         assert_eq!(capabilities.maximum_ports(), 8);
         assert_eq!(capabilities.scratchpads(), 0);
-        assert_eq!(capabilities.context_bytes(), 32);
+        assert_eq!(capabilities.context_size_bytes(), 32);
         assert_eq!(
             (capabilities.doorbells(), capabilities.runtime()),
             (0x2000, 0x1000)
@@ -530,7 +530,7 @@ mod tests {
         let low = 0b00011 << 27; // plus three
         let capabilities = Capabilities::decode(0x40, 0, high | low, 1 << 2, 0, 0);
         assert_eq!(capabilities.scratchpads(), 35);
-        assert_eq!(capabilities.context_bytes(), 64);
+        assert_eq!(capabilities.context_size_bytes(), 64);
     }
 
     /// `AC64` is bit 0 of `HCCPARAMS1`, beside the context size at bit 2, and `ERST Max` is the
@@ -542,7 +542,7 @@ mod tests {
         let capabilities = Capabilities::decode(0x40, 0, 0xf << 4, 1, 0, 0);
         assert!(capabilities.has_64_bit_addressing());
         assert_eq!(capabilities.maximum_event_ring_segments(), 32_768);
-        assert_eq!(capabilities.context_bytes(), 32);
+        assert_eq!(capabilities.context_size_bytes(), 32);
         assert_eq!(capabilities.scratchpads(), 0);
         let capabilities = Capabilities::decode(0x40, 0, 3 << 4 | !0xf0, !1, 0, 0);
         assert!(!capabilities.has_64_bit_addressing());

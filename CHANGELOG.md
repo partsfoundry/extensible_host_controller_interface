@@ -3,6 +3,12 @@
 Dates are UTC. One line per release, what changed and why, so a reader of the diff has the
 sentence beside it.
 
+## 0.1.0-pre.8
+
+Every name below that is new is provisional until the first release.
+
+- Every count of bytes puts a quantity word before `_bytes`. `Capabilities::context_bytes` is now `context_size_bytes`, as are the `context_bytes` parameters of `context::input_offset` and `context::device_offset`. `Event::EventData`'s `transferred_bytes` is now `transferred_length_bytes`, and the endpoint context's `average_transfer_request_block_bytes` parameter is now `average_transfer_request_block_length_bytes`. The size of a context is a fixed dimension of the controller, and the transferred count is the extent of one transfer. No value changes.
+
 ## 0.1.0-pre.7
 
 Every name below that is new is provisional until the first release.

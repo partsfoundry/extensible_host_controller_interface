@@ -20,7 +20,7 @@ pub enum Event {
         transfer_request_block: u64,
         /// Bytes *not* transferred: zero for a full buffer, positive for a short packet. With
         /// [`CompletionCode::STOPPED_SHORT_PACKET`] it counts the bytes transferred instead, as
-        /// [`EventData`](Self::EventData)'s `transferred_bytes` does.
+        /// [`EventData`](Self::EventData)'s `transferred_length_bytes` does.
         residual_bytes: u32,
         /// The completion code.
         code: CompletionCode,
@@ -44,7 +44,7 @@ pub enum Event {
         /// or since its start: the controller's Event Data Transfer Length Accumulator.
         #[doc(alias = "EDTLA")]
         #[doc(alias = "Event Data Transfer Length Accumulator")]
-        transferred_bytes: u32,
+        transferred_length_bytes: u32,
         /// The completion code.
         code: CompletionCode,
         /// The device slot, or `None` when the field reads 0, the reserved slot id.
@@ -212,7 +212,7 @@ impl Event {
                 } else {
                     Event::EventData {
                         data: pointer,
-                        transferred_bytes: length,
+                        transferred_length_bytes: length,
                         code,
                         slot,
                         endpoint,
