@@ -157,10 +157,16 @@ fn a_device_context_index_is_one_to_thirty_one_and_distinct() {
     if address & 0x0f != 0 && other & 0x0f != 0 && !same_endpoint {
         assert_ne!(index, context::endpoint_index(other));
     }
-    let context_bytes: u64 = if kani::any() { 32 } else { 64 };
+    let context_size_bytes: u64 = if kani::any() { 32 } else { 64 };
     let index = index.get();
-    assert!(context::device_offset(index, context_bytes) + context_bytes <= 32 * context_bytes);
-    assert!(context::input_offset(index + 1, context_bytes) + context_bytes <= 33 * context_bytes);
+    assert!(
+        context::device_offset(index, context_size_bytes) + context_size_bytes
+            <= 32 * context_size_bytes
+    );
+    assert!(
+        context::input_offset(index + 1, context_size_bytes) + context_size_bytes
+            <= 33 * context_size_bytes
+    );
 }
 
 /// Falsification: replayable `falsifications/verification.a_slot_context_keeps_each_field_in_its_own_bits.patch`
@@ -496,7 +502,7 @@ fn assert_transfer_ring_event(words: [u32; 4], event: Event) {
         }
         Event::EventData {
             data,
-            transferred_bytes,
+            transferred_length_bytes,
             code,
             slot,
             endpoint,
@@ -504,7 +510,7 @@ fn assert_transfer_ring_event(words: [u32; 4], event: Event) {
             assert_eq!(kind, transfer_request_block_type::TRANSFER_EVENT);
             assert!(event_data_bit);
             assert_eq!(data, pointer);
-            assert_eq!(transferred_bytes, words[2] & 0x00ff_ffff);
+            assert_eq!(transferred_length_bytes, words[2] & 0x00ff_ffff);
             assert_code_and_slot(words, code, slot);
             assert_eq!(
                 endpoint.map_or(0, DeviceContextIndex::get) as u32,
@@ -775,7 +781,7 @@ fn the_capability_registers_decode_each_field_from_its_own_bits() {
     assert_eq!(capabilities.scratchpads() as u32, high << 5 | low);
     assert!(capabilities.scratchpads() < 1 << 10);
     assert_eq!(
-        capabilities.context_bytes(),
+        capabilities.context_size_bytes(),
         if parameters_1 & 1 << 2 != 0 { 64 } else { 32 }
     );
     assert_eq!(capabilities.extended(), ((parameters_1 >> 16) as u64) * 4);

@@ -55,14 +55,14 @@ pub const fn endpoint_index(endpoint_number_and_direction: u8) -> DeviceContextI
 
 /// Byte offset of the input control context's successor `index` in an input context: the slot
 /// context is index 1, DCI `n` is index `n + 1`.
-pub const fn input_offset(index: u8, context_bytes: u64) -> u64 {
-    index as u64 * context_bytes
+pub const fn input_offset(index: u8, context_size_bytes: u64) -> u64 {
+    index as u64 * context_size_bytes
 }
 
 /// Byte offset of a context in a device (output) context: the slot is 0, and a
 /// `device_context_index` of `n` is `n`.
-pub const fn device_offset(device_context_index: u8, context_bytes: u64) -> u64 {
-    device_context_index as u64 * context_bytes
+pub const fn device_offset(device_context_index: u8, context_size_bytes: u64) -> u64 {
+    device_context_index as u64 * context_size_bytes
 }
 
 /// **The input control context**: `add` and `drop` are bitmaps of context indices (bit 0 the slot
@@ -495,7 +495,7 @@ pub const fn endpoint(
     maximum_packet: u16,
     interval: u8,
     dequeue: u64,
-    average_transfer_request_block_bytes: u16,
+    average_transfer_request_block_length_bytes: u16,
 ) -> [u32; 8] {
     // For an interrupt endpoint, the most it moves per service interval: one packet, since a
     // keyboard has no burst. Zero for control.
@@ -509,7 +509,7 @@ pub const fn endpoint(
         3 << 1 | (kind as u32 & 0x7) << 3 | (maximum_packet as u32) << 16,
         dequeue as u32,
         (dequeue >> 32) as u32,
-        average_transfer_request_block_bytes as u32 | maximum_service_interval_payload << 16,
+        average_transfer_request_block_length_bytes as u32 | maximum_service_interval_payload << 16,
         0,
         0,
         0,

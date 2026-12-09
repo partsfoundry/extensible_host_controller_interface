@@ -115,7 +115,7 @@ fn transfer_ring_events_decode_their_fields_and_ignore_their_reserved_bits() {
         ),
         Event::EventData {
             data: 0xfeed_f00d_dead_beef,
-            transferred_bytes: 0x00ab_cdef,
+            transferred_length_bytes: 0x00ab_cdef,
             code: CompletionCode::SUCCESS,
             slot: Some(slot_id(7)),
             endpoint: Some(index(31))
