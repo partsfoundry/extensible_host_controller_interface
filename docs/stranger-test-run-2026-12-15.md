@@ -2,8 +2,8 @@
 
 The second run of this repository's stranger test. This page records what the stranger did, what
 it found, and where the README was not enough. The run found one false claim in the README, a
-stale harness count in the line that says what a passing proof run prints; it is corrected with
-this record.
+stale harness count in the line that says what a passing proof run prints, and this record
+corrects it.
 
 ## How it was run
 
@@ -42,8 +42,8 @@ on the machine that ran it. The README's list of alarming-looking lines held.
    that prints `Complete - 15 successfully verified harnesses`. The run printed 18. The count in
    that line had not followed the crate from fifteen harnesses to eighteen.
 2. The README gave "about 2 minutes" for `cargo kani` on an x86_64 Linux desktop. It took 4m22s
-   here, for eighteen harnesses rather than the seven the first run timed. Both were corrected
-   with this record: the line now says 18, and the estimate 4 minutes.
+   here, for eighteen harnesses rather than the seven the first run timed. This record corrects
+   both: the line now says 18, and the estimate four minutes.
 
 ## Questions it would have asked a person
 
