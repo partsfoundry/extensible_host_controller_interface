@@ -169,7 +169,7 @@ cargo kani setup
 CI uses version 0.68.0, and another version may verify differently.
 
 Then `cargo kani`, from the crate's directory, runs all eighteen harnesses. On an x86_64 Linux
-desktop that takes about 2 minutes and peaks near 0.8 gigabytes of memory.
+desktop that takes about 4 minutes and peaks near 0.8 gigabytes of memory.
 `the_capability_walk_ends_and_stays_inside_the_limit` takes about half of that time. CI
 runs plain `cargo kani`, with no extra flags. To run one harness, give its full path and `--exact`:
 
@@ -189,7 +189,7 @@ A passing run prints several lines that look alarming. All of them are expected:
 - Source paths under `/home/runner/.rustup`, a directory that does not exist on your machine. They
   come from the toolchain Kani ships.
 
-Trust the last line of the run: `Complete - 15 successfully verified harnesses, 0 failures, 15 total.`
+Trust the last line of the run: `Complete - 18 successfully verified harnesses, 0 failures, 18 total.`
 
 ### Running one falsification patch
 
