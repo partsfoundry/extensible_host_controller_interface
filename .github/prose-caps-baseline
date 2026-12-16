@@ -1,0 +1,7 @@
+# Prose caps this repository cannot pay yet, read by helpers/prose_caps.py --baseline. One finding
+# a row: <path> <cap> <measured> <reason>. A row holds exactly the number it records, so a document
+# that grows fails, and a row whose finding is gone fails until the row is dropped.
+
+docs/stranger-test.md longest 47 the run's result is one record of one pass
+docs/stranger-test-run-2026-11-11.md longest 51 the list of alarming output a proof run prints is one record
+docs/stranger-test-run-2026-12-15.md longest 54 the list of alarming output a proof run prints is one record
