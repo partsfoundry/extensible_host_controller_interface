@@ -4,11 +4,13 @@ The defect: `SlotContext::behind_hub` gives a slow child its own hub's translato
 
 Expected to fail: the harness's check that the child's translator is the one sections 4.3.7 and 4.5.2 name.
 
+Region: 1 src/context.rs SlotContext::behind_hub sha256:0cd522a46f3128e93afac3c3ca99e426c53d0f5896a8614319577cdb0d71b0c2
+
 diff --git a/src/context.rs b/src/context.rs
 index b5ad153..8e3dcb7 100644
 --- a/src/context.rs
 +++ b/src/context.rs
-@@ -375,7 +375,7 @@ impl SlotContext {
+@@ -378,7 +378,7 @@
          let is_slow = speed.get() == PortSpeed::FULL.get() || speed.get() == PortSpeed::LOW.get();
          let transaction_translator = if !is_slow {
              None

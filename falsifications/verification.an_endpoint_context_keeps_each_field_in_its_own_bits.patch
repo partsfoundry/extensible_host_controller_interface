@@ -4,10 +4,12 @@ The defect: `endpoint` drops the mask on the endpoint type and shifts it one bit
 
 Expected to fail: the harness's check that bits 3 to 5 of dword 1 hold the endpoint type's code, and its check that bits 6 to 15 are zero.
 
+Region: 1 src/context.rs - sha256:54c58f30e2384805e5f10a8d73134e7c0047ca071d203b4b70458aeddb81c61f
+
 diff --git a/src/context.rs b/src/context.rs
 --- a/src/context.rs
 +++ b/src/context.rs
-@@ -122,7 +122,7 @@
+@@ -506,7 +506,7 @@
      };
      [
          (interval as u32) << 16,

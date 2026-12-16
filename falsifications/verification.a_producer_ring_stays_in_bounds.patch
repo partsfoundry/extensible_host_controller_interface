@@ -7,10 +7,12 @@ link, so the controller walks off the end of the segment.
 Expected to fail: the harness's final `assert!(ring.enqueue < entries - 1)`: the enqueue index is left standing on
 the link slot after the last ordinary TRB.
 
+Region: 1 src/ring.rs ProducerRing::enqueue sha256:567d7dee067aca101cfff0f370d3adc0a4b55108680d69a38740b871f7a32e18
+
 diff --git a/src/ring.rs b/src/ring.rs
 --- a/src/ring.rs
 +++ b/src/ring.rs
-@@ -90,7 +90,7 @@
+@@ -217,7 +217,7 @@
          let placed = transfer_request_block.with_cycle(self.cycle);
          self.enqueue += 1;
          let mut link = None;

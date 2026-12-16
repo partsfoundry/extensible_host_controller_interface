@@ -4,10 +4,12 @@ The defect: the full- and low-speed exponent is computed one too high, so the pe
 
 Expected to fail: the harness's check that `2^interval` microframes do not exceed the device's period.
 
+Region: 1 src/context.rs interrupt_interval sha256:8e1136613509fe66f225b062311204accb9896774cd7287bb29d8740d22bd339
+
 diff --git a/src/context.rs b/src/context.rs
 --- a/src/context.rs
 +++ b/src/context.rs
-@@ -167,7 +167,7 @@
+@@ -557,7 +557,7 @@
          }) as u32
              * 8;
          // 8 to 2040 microframes, so the exponent is 3 to 10 with no clamp.

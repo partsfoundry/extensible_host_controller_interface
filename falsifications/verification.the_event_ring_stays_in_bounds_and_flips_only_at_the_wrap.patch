@@ -7,10 +7,12 @@ step late, so it reads memory the controller never writes and mistakes the next 
 Expected to fail: the harness's first assertion, `assert!(ring.dequeue < entries)`, from the state
 where the index is on the last entry.
 
+Region: 1 src/ring.rs EventRing::advance sha256:11a67f2c44f1f8b0d348120758526cc119ad85bf27243c5a62f05c73344127a3
+
 diff --git a/src/ring.rs b/src/ring.rs
 --- a/src/ring.rs
 +++ b/src/ring.rs
-@@ -144,7 +144,7 @@
+@@ -337,7 +337,7 @@
      /// Consume the entry at [`index`](Self::index).
      pub fn advance(&mut self) {
          self.dequeue += 1;

@@ -4,10 +4,12 @@ The defect: `write_value` writes back the whole register read, so the write-one-
 
 Expected to fail: the harness's check that writing nothing writes no change bit.
 
+Region: 1 src/port.rs write_value sha256:61ff48fb4df2f42bda156f9014e7a08fe8f9f9ead890dccec971af5ca786705f
+
 diff --git a/src/port.rs b/src/port.rs
 --- a/src/port.rs
 +++ b/src/port.rs
-@@ -91,7 +91,7 @@
+@@ -99,7 +99,7 @@
  /// **What to write to set `bits`** without disabling the port or acknowledging a change nobody
  /// asked to: `port_status_and_control`'s preserved bits, plus `bits`.
  pub const fn write_value(port_status_and_control: u32, bits: u32) -> u32 {

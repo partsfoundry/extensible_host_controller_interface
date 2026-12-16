@@ -4,10 +4,12 @@ The defect: the device context index drops the direction bit, so an endpoint's I
 
 Expected to fail: the harness's `assert_ne!` of the indexes of two different endpoints, on addresses that differ only in the direction bit.
 
+Region: 1 src/context.rs endpoint_index sha256:20a3734af5759b602fea83c0894107e7ef7e312fafabb77d4f0e9dd16a82d9bc
+
 diff --git a/src/context.rs b/src/context.rs
 --- a/src/context.rs
 +++ b/src/context.rs
-@@ -47,7 +47,7 @@ pub const fn endpoint_index(endpoint_number_and_direction: u8) -> DeviceContextI
+@@ -49,7 +49,7 @@
      DeviceContextIndex(if number == 0 {
          1
      } else {

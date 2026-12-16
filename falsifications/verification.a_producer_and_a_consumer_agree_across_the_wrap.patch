@@ -4,10 +4,12 @@ The defect: the link TRB loses its Toggle Cycle bit, so the controller keeps its
 
 Expected to fail: the harness's check that the controller sees a TRB exactly when one is outstanding.
 
+Region: 1 src/transfer_request_block.rs TransferRequestBlock::link sha256:1815ec3c78d45e43788bccbd640110036b708d644f2966bdb1431ec95dfff5ed
+
 diff --git a/src/transfer_request_block.rs b/src/transfer_request_block.rs
 --- a/src/transfer_request_block.rs
 +++ b/src/transfer_request_block.rs
-@@ -88,7 +88,7 @@
+@@ -205,7 +205,7 @@
      pub const fn link(target: u64) -> TransferRequestBlock {
          TransferRequestBlock::pointer(
              target,
