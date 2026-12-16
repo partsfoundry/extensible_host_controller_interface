@@ -4,10 +4,12 @@ The defect: `Capabilities::decode` reads `MaxIntrs` as twelve bits, so the reser
 
 Expected to fail: the harness's check that the interrupter count is the eleven bits at 8 to 18.
 
+Region: 1 src/registers.rs Capabilities::decode sha256:b15bc9aa88a130604790dd017f703c4f2f39312991d879b9685ab658ea1f0ef3
+
 diff --git a/src/registers.rs b/src/registers.rs
 --- a/src/registers.rs
 +++ b/src/registers.rs
-@@ -200,7 +200,7 @@ impl Capabilities {
+@@ -214,7 +214,7 @@
              operational: (capability_registers_length & 0xff) as u64,
              version: (capability_registers_length >> 16) as u16,
              maximum_slots: structural_parameters_1 as u8,

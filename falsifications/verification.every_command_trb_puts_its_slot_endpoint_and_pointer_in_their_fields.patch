@@ -4,10 +4,12 @@ The defect: `reset_endpoint` puts the device context index one bit high, at 17 t
 
 Expected to fail: the harness's check that the Reset Endpoint TRB's dword 3 holds the endpoint at bits 16 to 20 and nothing outside its type, slot and endpoint fields.
 
+Region: 1 src/transfer_request_block.rs TransferRequestBlock::reset_endpoint sha256:b006a2b55fe2dd10783060c2e0c65ad1ab6c1ee6f50fa364365c19d759ed356c
+
 diff --git a/src/transfer_request_block.rs b/src/transfer_request_block.rs
 --- a/src/transfer_request_block.rs
 +++ b/src/transfer_request_block.rs
-@@ -266,7 +266,7 @@ impl TransferRequestBlock {
+@@ -279,7 +279,7 @@
              0,
              0,
              control(transfer_request_block_type::RESET_ENDPOINT)
