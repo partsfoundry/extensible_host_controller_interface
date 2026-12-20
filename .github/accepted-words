@@ -3,3 +3,9 @@
 # nobody says its expansion). A line without a reason is refused. Plurals with `s` or `es` follow.
 #
 # lba  the specifications and every reader say LBA
+#
+# The USB and xHCI specifications' own words, and the names this specification gives them.
+isochronous  the USB and xHCI specifications' word
+underrun  the USB and xHCI specifications' word
+xhci  the specification's own name, used only in test and proof names
+trb  the specification's own name, used only in test and proof names
