@@ -10,7 +10,7 @@ diff --git a/src/context.rs b/src/context.rs
 index b5ad153..8e3dcb7 100644
 --- a/src/context.rs
 +++ b/src/context.rs
-@@ -378,7 +378,7 @@
+@@ -383,7 +383,7 @@
          let is_slow = speed.get() == PortSpeed::FULL.get() || speed.get() == PortSpeed::LOW.get();
          let transaction_translator = if !is_slow {
              None

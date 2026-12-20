@@ -78,25 +78,25 @@ impl ProducerRing {
     /// 64 KiB (xHCI 1.2 Table 6-1), which is 4096 TRBs of 16 bytes.
     pub const MAXIMUM_SEGMENT_ENTRIES: u16 = 4096;
 
-    /// A ring of `entries` TRBs (the last of them the link) at physical `base`, in the state a
-    /// zeroed ring starts in: producer cycle 1, so the zeros read as not produced. On a controller
-    /// without [`has_64_bit_addressing`](crate::Capabilities::has_64_bit_addressing), `base` and
-    /// every address the ring carries must lie below 4 GiB.
+    /// A ring of `entries` TRBs (the last of them the link) at physical `base_physical_address`, in
+    /// the state a zeroed ring starts in: producer cycle 1, so the zeros read as not produced. On a
+    /// controller without [`has_64_bit_addressing`](crate::Capabilities::has_64_bit_addressing),
+    /// `base_physical_address` and every address the ring carries must lie below 4 GiB.
     ///
     /// # Panics
     /// When `entries` is outside [`MINIMUM_SEGMENT_ENTRIES`](Self::MINIMUM_SEGMENT_ENTRIES) to
     /// [`MAXIMUM_SEGMENT_ENTRIES`](Self::MAXIMUM_SEGMENT_ENTRIES). A size that is a constant
     /// belongs here, where the check runs at compile time in a `const`; a size from configuration
     /// goes to [`try_new`](Self::try_new), which refuses instead.
-    pub const fn new(base: u64, entries: u16) -> ProducerRing {
-        match Self::try_new(base, entries) {
+    pub const fn new(base_physical_address: u64, entries: u16) -> ProducerRing {
+        match Self::try_new(base_physical_address, entries) {
             Ok(ring) => ring,
             Err(_) => panic!("a producer ring holds 3 to 4096 entries"),
         }
     }
 
-    /// **A ring of `entries` TRBs at physical `base`, or a refusal** when `entries` is outside
-    /// [`MINIMUM_SEGMENT_ENTRIES`](Self::MINIMUM_SEGMENT_ENTRIES) to
+    /// **A ring of `entries` TRBs at physical `base_physical_address`, or a refusal** when
+    /// `entries` is outside [`MINIMUM_SEGMENT_ENTRIES`](Self::MINIMUM_SEGMENT_ENTRIES) to
     /// [`MAXIMUM_SEGMENT_ENTRIES`](Self::MAXIMUM_SEGMENT_ENTRIES). The ring is the one
     /// [`new`](Self::new) makes.
     ///
@@ -110,7 +110,10 @@ impl ProducerRing {
     /// let refused = ProducerRing::try_new(0x1000, 2).unwrap_err();
     /// assert!(matches!(refused, NewRingError::EntriesOutOfRange { entries: 2, .. }));
     /// ```
-    pub const fn try_new(base: u64, entries: u16) -> Result<ProducerRing, NewRingError> {
+    pub const fn try_new(
+        base_physical_address: u64,
+        entries: u16,
+    ) -> Result<ProducerRing, NewRingError> {
         if entries < Self::MINIMUM_SEGMENT_ENTRIES || entries > Self::MAXIMUM_SEGMENT_ENTRIES {
             return Err(NewRingError::EntriesOutOfRange {
                 entries,
@@ -119,7 +122,7 @@ impl ProducerRing {
             });
         }
         Ok(ProducerRing {
-            base,
+            base: base_physical_address,
             entries,
             enqueue: 0,
             cycle: true,
@@ -267,8 +270,9 @@ impl EventRing {
     pub const MAXIMUM_SEGMENT_ENTRIES: u16 = 4096;
 
     /// A zeroed ring: consumer cycle 1, so the zeros read as not yet written. On a controller
-    /// without [`has_64_bit_addressing`](crate::Capabilities::has_64_bit_addressing), `base` must
-    /// lie below 4 GiB. The ring is one segment, which every controller takes, since
+    /// without [`has_64_bit_addressing`](crate::Capabilities::has_64_bit_addressing),
+    /// `base_physical_address` must lie below 4 GiB. The ring is one segment, which every
+    /// controller takes, since
     /// [`maximum_event_ring_segments`](crate::Capabilities::maximum_event_ring_segments) is at
     /// least 1.
     ///
@@ -277,15 +281,16 @@ impl EventRing {
     /// [`MAXIMUM_SEGMENT_ENTRIES`](Self::MAXIMUM_SEGMENT_ENTRIES), which a controller refuses. A
     /// size that is a constant belongs here, where the check runs at compile time in a `const`; a
     /// size from configuration goes to [`try_new`](Self::try_new), which refuses instead.
-    pub const fn new(base: u64, entries: u16) -> EventRing {
-        match Self::try_new(base, entries) {
+    pub const fn new(base_physical_address: u64, entries: u16) -> EventRing {
+        match Self::try_new(base_physical_address, entries) {
             Ok(ring) => ring,
             Err(_) => panic!("an event ring segment holds 16 to 4096 entries"),
         }
     }
 
-    /// **A ring of one segment of `entries` TRBs at physical `base`, or a refusal** when
-    /// `entries` is outside [`MINIMUM_SEGMENT_ENTRIES`](Self::MINIMUM_SEGMENT_ENTRIES) to
+    /// **A ring of one segment of `entries` TRBs at physical `base_physical_address`, or a
+    /// refusal** when `entries` is outside
+    /// [`MINIMUM_SEGMENT_ENTRIES`](Self::MINIMUM_SEGMENT_ENTRIES) to
     /// [`MAXIMUM_SEGMENT_ENTRIES`](Self::MAXIMUM_SEGMENT_ENTRIES). The ring is the one
     /// [`new`](Self::new) makes.
     ///
@@ -299,7 +304,10 @@ impl EventRing {
     /// let refused = EventRing::try_new(0x3000, 8).unwrap_err();
     /// assert_eq!(refused.to_string(), "8 entries is outside the ring's range of 16 to 4096");
     /// ```
-    pub const fn try_new(base: u64, entries: u16) -> Result<EventRing, NewRingError> {
+    pub const fn try_new(
+        base_physical_address: u64,
+        entries: u16,
+    ) -> Result<EventRing, NewRingError> {
         if entries < Self::MINIMUM_SEGMENT_ENTRIES || entries > Self::MAXIMUM_SEGMENT_ENTRIES {
             return Err(NewRingError::EntriesOutOfRange {
                 entries,
@@ -308,7 +316,7 @@ impl EventRing {
             });
         }
         Ok(EventRing {
-            base,
+            base: base_physical_address,
             entries,
             dequeue: 0,
             cycle: true,

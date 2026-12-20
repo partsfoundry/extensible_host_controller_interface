@@ -4,17 +4,20 @@ The defect: `slot` puts the speed id one bit low, at 19 to 22, so it reads back 
 
 Expected to fail: the harness's check that the speed id reads back from bits 20 to 23, or that dword 0 holds nothing outside the speed and context count fields.
 
-Region: 1 src/context.rs - sha256:415a78e5c3f1b164950867f8354c1fdd84899742a9800e70c58018c787539f3f
+Region: 1 src/context.rs - sha256:60ee6de99c168e08e461bb93fcd42a4eaf294b785cca34c06bb4e8dd2d596374
 
 diff --git a/src/context.rs b/src/context.rs
 --- a/src/context.rs
 +++ b/src/context.rs
-@@ -95,7 +95,7 @@
- #[must_use]
- pub const fn slot(speed: PortSpeed, port: PortNumber, entries: DeviceContextIndex) -> [u32; 8] {
+@@ -97,10 +97,10 @@
+ pub const fn slot(
+     speed: PortSpeed,
+     port: PortNumber,
+     context_entries: DeviceContextIndex,
+ ) -> [u32; 8] {
      [
--        (speed.get() as u32) << 20 | (entries.get() as u32) << 27,
-+        (speed.get() as u32) << 19 | (entries.get() as u32) << 27,
+-        (speed.get() as u32) << 20 | (context_entries.get() as u32) << 27,
++        (speed.get() as u32) << 19 | (context_entries.get() as u32) << 27,
          (port.get() as u32) << 16,
          0,
          0,

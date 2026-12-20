@@ -74,7 +74,7 @@ pub const COMMAND_RUN: u32 = 1 << 0;
 pub const COMMAND_RESET: u32 = 1 << 1;
 /// `USBCMD` Interrupter Enable.
 #[doc(alias = "USBCMD.INTE")]
-pub const COMMAND_INTERRUPTS: u32 = 1 << 2;
+pub const COMMAND_INTERRUPT_ENABLE: u32 = 1 << 2;
 
 /// `USBSTS` `HCHalted`.
 #[doc(alias = "USBSTS.HCH")]
@@ -345,19 +345,19 @@ impl Capabilities {
     }
 }
 
-/// **Find an extended capability** with id `id`, walking the list from `first` (the byte offset
-/// [`Capabilities::extended`] gives) through a `read` of dwords at byte offsets. `Ok(None)` when
-/// the list has no such entry or there is no list (`first` is 0).
+/// **Find an extended capability** with id `id`, walking the list from `first_offset` (the byte
+/// offset [`Capabilities::extended`] gives) through a `read` of dwords at byte offsets. `Ok(None)`
+/// when the list has no such entry or there is no list (`first_offset` is 0).
 ///
-/// Bounded at 64 hops and by `limit`: the list is a linked list in a device's register file, so a
-/// broken controller must end the walk, not hang the caller walking it.
+/// Bounded at 64 hops and by `limit_offset`: the list is a linked list in a device's register
+/// file, so a broken controller must end the walk, not hang the caller walking it.
 ///
 /// # Errors
-/// Each refusal means a broken controller or a `limit` short of the register file, never an absent
-/// capability. [`FindExtendedError::offset`] is where the walk would have read next.
+/// Each refusal means a broken controller or a `limit_offset` short of the register file, never an
+/// absent capability. [`FindExtendedError::offset`] is where the walk would have read next.
 ///
 /// - [`FindExtendedErrorKind::OutsideLimit`] when the next entry's dword does not end at or before
-///   `limit`.
+///   `limit_offset`.
 /// - [`FindExtendedErrorKind::TooManyHops`] when 64 entries were read and the list goes on.
 ///
 /// ```
@@ -379,20 +379,20 @@ impl Capabilities {
 /// assert_eq!((refused.kind(), refused.offset()), (FindExtendedErrorKind::OutsideLimit, 0x30));
 /// ```
 pub fn find_extended(
-    first: u64,
-    limit: u64,
+    first_offset: u64,
+    limit_offset: u64,
     id: u8,
     read: &mut dyn FnMut(u64) -> u32,
 ) -> Result<Option<u64>, FindExtendedError> {
-    if first == 0 {
+    if first_offset == 0 {
         return Ok(None);
     }
     let outside = |at: u64| FindExtendedError {
         kind: FindExtendedErrorKind::OutsideLimit,
         offset: at,
     };
-    let inside = |at: u64| at.checked_add(4).is_some_and(|end| end <= limit);
-    let mut at = first;
+    let inside = |at: u64| at.checked_add(4).is_some_and(|end| end <= limit_offset);
+    let mut at = first_offset;
     for _ in 0..64 {
         if !inside(at) {
             return Err(outside(at));
@@ -433,8 +433,8 @@ impl FindExtendedError {
         self.kind
     }
 
-    /// The byte offset the walk would have read next: `first`, or the offset an entry's next
-    /// pointer gave. [`u64::MAX`] stands for an offset past the end of the address space.
+    /// The byte offset the walk would have read next: `first_offset`, or the offset an entry's
+    /// next pointer gave. [`u64::MAX`] stands for an offset past the end of the address space.
     pub const fn offset(&self) -> u64 {
         self.offset
     }
@@ -444,7 +444,7 @@ impl FindExtendedError {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum FindExtendedErrorKind {
-    /// The next entry's dword does not end at or before `limit`.
+    /// The next entry's dword does not end at or before `limit_offset`.
     OutsideLimit,
     /// The walk read 64 entries and the list went on, as a list that loops does.
     TooManyHops,
@@ -553,7 +553,10 @@ mod tests {
     /// sections 5.4.1, 5.4.2, 5.5.2 and 7.1, so a shift written the wrong way round fails here.
     #[test]
     fn the_register_bits_are_where_the_specification_puts_them() {
-        assert_eq!([COMMAND_RUN, COMMAND_RESET, COMMAND_INTERRUPTS], [1, 2, 4]);
+        assert_eq!(
+            [COMMAND_RUN, COMMAND_RESET, COMMAND_INTERRUPT_ENABLE],
+            [1, 2, 4]
+        );
         assert_eq!(
             [
                 STATUS_HALTED,

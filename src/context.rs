@@ -80,8 +80,9 @@ pub const fn input_control(add: u32, drop: u32) -> [u32; 8] {
 }
 
 /// **A slot context for a device on root port `port`** at `speed`, whose highest context is DCI
-/// `entries`. Route string 0: the device is on a root port, not behind a hub. The same words as
-/// [`SlotContext::on_root_port`] gives; [`SlotContext`] also carries a hub's fields and a route.
+/// `context_entries`. Route string 0: the device is on a root port, not behind a hub. The same
+/// words as [`SlotContext::on_root_port`] gives; [`SlotContext`] also carries a hub's fields and
+/// a route.
 ///
 /// ```
 /// use extensible_host_controller_interface::{PortNumber, PortSpeed, context};
@@ -93,9 +94,13 @@ pub const fn input_control(add: u32, drop: u32) -> [u32; 8] {
 /// assert_eq!(slot[1], 3 << 16);
 /// ```
 #[must_use]
-pub const fn slot(speed: PortSpeed, port: PortNumber, entries: DeviceContextIndex) -> [u32; 8] {
+pub const fn slot(
+    speed: PortSpeed,
+    port: PortNumber,
+    context_entries: DeviceContextIndex,
+) -> [u32; 8] {
     [
-        (speed.get() as u32) << 20 | (entries.get() as u32) << 27,
+        (speed.get() as u32) << 20 | (context_entries.get() as u32) << 27,
         (port.get() as u32) << 16,
         0,
         0,
@@ -127,7 +132,7 @@ pub(crate) const SLOT_CONTEXT_FIELDS_DO_NOT_OVERLAP: () =
 ///
 /// // A keyboard on port 3 of a hub that is itself on port 1 of a hub on a root port.
 /// let route = RouteString::ROOT.downstream(1).unwrap().downstream(3).unwrap();
-/// assert_eq!((route.get(), route.tiers()), (0x31, 2));
+/// assert_eq!((route.get(), route.tier_count()), (0x31, 2));
 /// assert_eq!(RouteString::ROOT.downstream(16).unwrap().get(), 15);
 /// assert_eq!(RouteString::ROOT.downstream(0), None);
 /// // A route with a gap names no device.
@@ -149,7 +154,7 @@ impl RouteString {
     /// one, which no device has.
     pub const fn new(bits: u32) -> Option<RouteString> {
         let route = RouteString(bits);
-        if bits >> (4 * route.tiers() as u32) == 0 {
+        if bits >> (4 * route.tier_count() as u32) == 0 {
             Some(route)
         } else {
             None
@@ -162,7 +167,7 @@ impl RouteString {
     }
 
     /// How many hubs the route passes through, 0 to 5: the count of nonzero tiers from the lowest.
-    pub const fn tiers(self) -> u8 {
+    pub const fn tier_count(self) -> u8 {
         let bits = self.0;
         if bits & 0xf == 0 {
             0
@@ -183,7 +188,7 @@ impl RouteString {
     /// past 15 written as 15, or `None` if the port is 0 or the route already passes through five
     /// hubs.
     pub const fn downstream(self, port: u8) -> Option<RouteString> {
-        let tiers = self.tiers();
+        let tiers = self.tier_count();
         if port == 0 || tiers >= RouteString::MAXIMUM_TIERS {
             None
         } else {
@@ -237,7 +242,7 @@ impl TransactionTranslatorThinkTime {
 pub struct Hub {
     /// The hub's downstream port count, `bNbrPorts` (the Number of Ports field).
     #[doc(alias = "Number of Ports")]
-    pub ports: u8,
+    pub port_count: u8,
     /// Whether a high-speed hub has one transaction translator per port and the host selected that
     /// interface (the Multiple Transaction Translators (MTT) field). Ignored for a hub at any other
     /// speed.
@@ -282,7 +287,7 @@ pub struct TransactionTranslator {
 /// let status = context::endpoint_index(0x81);
 /// let hub = SlotContext {
 ///     hub: Some(Hub {
-///         ports: 4,
+///         port_count: 4,
 ///         multiple_transaction_translators: false,
 ///         think_time: TransactionTranslatorThinkTime::EightBitTimes,
 ///     }),
@@ -315,7 +320,7 @@ pub struct SlotContext {
     pub route: RouteString,
     /// The highest device context index the slot uses (the Context Entries field).
     #[doc(alias = "Context Entries")]
-    pub entries: DeviceContextIndex,
+    pub context_entries: DeviceContextIndex,
     /// The device's hub fields, if it is a hub.
     ///
     /// To tell the controller a device is a hub, once its hub descriptor is read, set this field
@@ -323,34 +328,34 @@ pub struct SlotContext {
     /// (`input_control(1, 0)`). xHCI 1.2 section 6.2.2.2 lets that command change the hub fields;
     /// Evaluate Context does not (section 6.2.2.3). The hub's status change endpoint is an ordinary
     /// interrupt `IN` endpoint ([`endpoint`] with [`EndpointType::InterruptIn`]). The same
-    /// Configure Endpoint may add it, with its index's add flag set and `entries` raised to reach
-    /// it.
+    /// Configure Endpoint may add it, with its index's add flag set and `context_entries` raised to
+    /// reach it.
     pub hub: Option<Hub>,
     /// The translator a low-speed or full-speed device behind a high-speed hub talks through.
     pub transaction_translator: Option<TransactionTranslator>,
 }
 
 impl SlotContext {
-    /// A device on root port `port` at `speed`, whose highest context is `entries`: no route, no
-    /// hub fields, no translator.
+    /// A device on root port `port` at `speed`, whose highest context is `context_entries`: no
+    /// route, no hub fields, no translator.
     pub const fn on_root_port(
         speed: PortSpeed,
         port: PortNumber,
-        entries: DeviceContextIndex,
+        context_entries: DeviceContextIndex,
     ) -> SlotContext {
         SlotContext {
             speed,
             root_hub_port: port,
             route: RouteString::ROOT,
-            entries,
+            context_entries,
             hub: None,
             transaction_translator: None,
         }
     }
 
     /// **The context of the device at `speed` on port `port` of this hub**, which sits in slot
-    /// `hub_slot`, with `entries` its highest context. The device keeps the hub's root port, and
-    /// its route gains the port as its next tier.
+    /// `hub_slot`, with `context_entries` its highest context. The device keeps the hub's root
+    /// port, and its route gains the port as its next tier.
     ///
     /// A low-speed or full-speed device below a high-speed hub talks through that hub's
     /// translator, on this port. Below a full-speed or low-speed hub it talks through the
@@ -364,12 +369,12 @@ impl SlotContext {
         hub_slot: SlotId,
         port: u8,
         speed: PortSpeed,
-        entries: DeviceContextIndex,
+        context_entries: DeviceContextIndex,
     ) -> Option<SlotContext> {
         let Some(hub) = self.hub else {
             return None;
         };
-        if port > hub.ports {
+        if port > hub.port_count {
             return None;
         }
         let Some(route) = self.route.downstream(port) else {
@@ -395,7 +400,7 @@ impl SlotContext {
             speed,
             root_hub_port: self.root_hub_port,
             route,
-            entries,
+            context_entries,
             hub: None,
             transaction_translator,
         })
@@ -415,7 +420,7 @@ impl SlotContext {
         let (is_hub, ports, hub_multiple, think_time) = match self.hub {
             Some(hub) => (
                 1,
-                hub.ports as u32,
+                hub.port_count as u32,
                 is_high && hub.multiple_transaction_translators,
                 if is_high { hub.think_time as u32 } else { 0 },
             ),
@@ -434,7 +439,7 @@ impl SlotContext {
                 | (self.speed.get() as u32) << 20
                 | multiple << 25
                 | is_hub << 26
-                | (self.entries.get() as u32) << 27,
+                | (self.context_entries.get() as u32) << 27,
             (self.root_hub_port.get() as u32) << 16 | ports << 24,
             translator | think_time << 16,
             0,
@@ -447,10 +452,11 @@ impl SlotContext {
 }
 
 /// The hub fields of the slot context share no bit with each other or with the fields [`slot`]
-/// fills: dword 0's route at 0:19, speed at 20:23, MTT at 25, Hub at 26 and entries at 27:31;
-/// dword 1's root port at 16:23 and port count at 24:31; dword 2's translator slot at 0:7, port at
-/// 8:15 and think time at 16:17. The compiler checks it here. The constant-assertion lint is off
-/// on purpose: the assertion is constant by construction, and the compiler checking it is its job.
+/// fills: dword 0's route at 0:19, speed at 20:23, MTT at 25, Hub at 26 and context entries at
+/// 27:31; dword 1's root port at 16:23 and port count at 24:31; dword 2's translator slot at
+/// 0:7, port at 8:15 and think time at 16:17. The compiler checks it here. The constant-assertion
+/// lint is off on purpose: the assertion is constant by construction, and the compiler checking it
+/// is its job.
 #[allow(clippy::assertions_on_constants, clippy::eq_op, dead_code)]
 pub(crate) const HUB_SLOT_CONTEXT_FIELDS_DO_NOT_OVERLAP: () = assert!(
     (0xf_ffffu32 & (0xf << 20)) == 0
@@ -469,8 +475,8 @@ pub const fn slot_device_number(context: &[u32; 8]) -> u8 {
     context[3] as u8
 }
 
-/// **An endpoint context.** `dequeue` is the ring's physical base with the consumer cycle in bit
-/// 0 (`ProducerRing::dequeue_pointer`). `interval` is already the xHCI exponent
+/// **An endpoint context.** `dequeue_pointer` is the ring's physical base with the consumer cycle
+/// in bit 0 (`ProducerRing::dequeue_pointer`). `interval` is already the xHCI exponent
 /// (`crate::interrupt_interval`). Three retries on error, which is the specification's suggested
 /// value for everything but isochronous.
 ///
@@ -492,9 +498,9 @@ pub const fn slot_device_number(context: &[u32; 8]) -> u8 {
 #[must_use]
 pub const fn endpoint(
     kind: EndpointType,
-    maximum_packet: u16,
+    maximum_packet_size_bytes: u16,
     interval: u8,
-    dequeue: u64,
+    dequeue_pointer: u64,
     average_transfer_request_block_length_bytes: u16,
 ) -> [u32; 8] {
     // For an interrupt endpoint, the most it moves per service interval: one packet, since a
@@ -502,13 +508,13 @@ pub const fn endpoint(
     let maximum_service_interval_payload = if matches!(kind, EndpointType::Control) {
         0
     } else {
-        maximum_packet as u32
+        maximum_packet_size_bytes as u32
     };
     [
         (interval as u32) << 16,
-        3 << 1 | (kind as u32 & 0x7) << 3 | (maximum_packet as u32) << 16,
-        dequeue as u32,
-        (dequeue >> 32) as u32,
+        3 << 1 | (kind as u32 & 0x7) << 3 | (maximum_packet_size_bytes as u32) << 16,
+        dequeue_pointer as u32,
+        (dequeue_pointer >> 32) as u32,
         average_transfer_request_block_length_bytes as u32 | maximum_service_interval_payload << 16,
         0,
         0,
@@ -529,10 +535,17 @@ pub(crate) const ENDPOINT_CONTEXT_FIELDS_DO_NOT_OVERLAP: () = assert!(
 );
 
 /// Endpoint 0's context with a new packet size, everything else as [`endpoint`] built it for
-/// `dequeue`: what Evaluate Context takes once the device's descriptor has said its size.
+/// `dequeue_pointer`: what Evaluate Context takes once the device's descriptor has said its
+/// size.
 #[must_use]
-pub const fn control_endpoint(maximum_packet: u16, dequeue: u64) -> [u32; 8] {
-    endpoint(EndpointType::Control, maximum_packet, 0, dequeue, 8)
+pub const fn control_endpoint(maximum_packet_size_bytes: u16, dequeue_pointer: u64) -> [u32; 8] {
+    endpoint(
+        EndpointType::Control,
+        maximum_packet_size_bytes,
+        0,
+        dequeue_pointer,
+        8,
+    )
 }
 
 /// Whether `speed` is one at which `bMaxPacketSize0` is an exponent.
@@ -649,7 +662,7 @@ mod tests {
     fn high_speed_hub(ports: u8, multiple: bool) -> SlotContext {
         SlotContext {
             hub: Some(Hub {
-                ports,
+                port_count: ports,
                 multiple_transaction_translators: multiple,
                 think_time: TransactionTranslatorThinkTime::SixteenBitTimes,
             }),
@@ -666,11 +679,11 @@ mod tests {
     fn a_route_string_adds_one_tier_per_hub() {
         let mut route = RouteString::ROOT;
         for (tier, port) in [1u8, 15, 2, 9, 4].into_iter().enumerate() {
-            assert_eq!(route.tiers() as usize, tier);
+            assert_eq!(route.tier_count() as usize, tier);
             route = route.downstream(port).unwrap();
         }
         assert_eq!(route.get(), 0x4_92f1);
-        assert_eq!(route.tiers(), RouteString::MAXIMUM_TIERS);
+        assert_eq!(route.tier_count(), RouteString::MAXIMUM_TIERS);
         assert_eq!(route.downstream(1), None, "a sixth hub has no route");
         assert_eq!(RouteString::ROOT.downstream(0), None);
         assert_eq!(
@@ -690,12 +703,15 @@ mod tests {
     #[test]
     fn a_route_string_refuses_a_gap_or_a_twenty_first_bit() {
         assert_eq!(RouteString::new(0).map(RouteString::get), Some(0));
-        assert_eq!(RouteString::new(0xf_ffff).map(RouteString::tiers), Some(5));
+        assert_eq!(
+            RouteString::new(0xf_ffff).map(RouteString::tier_count),
+            Some(5)
+        );
         assert_eq!(RouteString::new(0x10_0000), None);
         assert_eq!(RouteString::new(0x1f_ffff), None);
         assert_eq!(RouteString::new(0x10), None);
         assert_eq!(RouteString::new(0x1_0001), None);
-        assert_eq!(RouteString::new(0x21).map(RouteString::tiers), Some(2));
+        assert_eq!(RouteString::new(0x21).map(RouteString::tier_count), Some(2));
     }
 
     #[test]
@@ -805,7 +821,7 @@ mod tests {
             .behind_hub(slot_id(1), 3, PortSpeed::FULL, index(3))
             .unwrap();
         full_hub.hub = Some(Hub {
-            ports: 4,
+            port_count: 4,
             multiple_transaction_translators: false,
             think_time: TransactionTranslatorThinkTime::EightBitTimes,
         });

@@ -12,7 +12,7 @@ Region: 1 src/ring.rs EventRing::advance sha256:11a67f2c44f1f8b0d348120758526cc1
 diff --git a/src/ring.rs b/src/ring.rs
 --- a/src/ring.rs
 +++ b/src/ring.rs
-@@ -337,7 +337,7 @@
+@@ -345,7 +345,7 @@
      /// Consume the entry at [`index`](Self::index).
      pub fn advance(&mut self) {
          self.dequeue += 1;

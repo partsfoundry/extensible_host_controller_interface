@@ -50,11 +50,11 @@ pub(crate) const TRANSFER_CONTROL_FIELDS_DO_NOT_OVERLAP: () = assert!(
 #[allow(dead_code)]
 pub(crate) const CYCLE_BIT_AND_CLEARED_WORD_DO_NOT_OVERLAP: () = assert!(((!1u32) & 1) == 0);
 
-/// **Whether `len` bytes at physical `buffer` can be one transfer TRB's data**: true when they do
-/// not cross a 64 KiB boundary. A data buffer that a Transfer TRB references shall not span one
-/// (xHCI 1.2 section 6.4.1, the note on 64 KiB boundaries); software chains several TRBs for a
-/// buffer that does. A buffer that ends exactly at a boundary fits, and so does an empty one, so a
-/// whole 64 KiB at an aligned address fits.
+/// **Whether `len` bytes at physical `buffer_physical_address` can be one transfer TRB's data**:
+/// true when they do not cross a 64 KiB boundary. A data buffer that a Transfer TRB references
+/// shall not span one (xHCI 1.2 section 6.4.1, the note on 64 KiB boundaries); software chains
+/// several TRBs for a buffer that does. A buffer that ends exactly at a boundary fits, and so does
+/// an empty one, so a whole 64 KiB at an aligned address fits.
 ///
 /// ```
 /// use extensible_host_controller_interface::{TransferByteCount, fits_one_transfer_request_block};
@@ -63,8 +63,11 @@ pub(crate) const CYCLE_BIT_AND_CLEARED_WORD_DO_NOT_OVERLAP: () = assert!(((!1u32
 /// assert!(fits_one_transfer_request_block(0x2_0000, whole));
 /// assert!(!fits_one_transfer_request_block(0x2_0001, whole));
 /// ```
-pub const fn fits_one_transfer_request_block(buffer: u64, len: TransferByteCount) -> bool {
-    (buffer & 0xffff) + len.get() as u64 <= 0x1_0000
+pub const fn fits_one_transfer_request_block(
+    buffer_physical_address: u64,
+    len: TransferByteCount,
+) -> bool {
+    (buffer_physical_address & 0xffff) + len.get() as u64 <= 0x1_0000
 }
 
 /// **A control transfer's shape**: the Transfer Type field of its Setup Stage TRB (xHCI 1.2
@@ -199,12 +202,12 @@ impl TransferRequestBlock {
         ])
     }
 
-    /// A link TRB back to `target` with Toggle Cycle set, which is what flips the consumer's
-    /// cycle as it follows the link.
+    /// A link TRB back to `target_physical_address` with Toggle Cycle set, which is what flips the
+    /// consumer's cycle as it follows the link.
     #[must_use]
-    pub const fn link(target: u64) -> TransferRequestBlock {
+    pub const fn link(target_physical_address: u64) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
-            target,
+            target_physical_address,
             [0, control(transfer_request_block_type::LINK) | 1 << 1],
         )
     }
@@ -227,12 +230,15 @@ impl TransferRequestBlock {
     }
 
     /// (`address_device`, xHCI 1.2 specification section 4.6.5) Address Device: take the input
-    /// context at `input` (physical) for `slot`, and send the device its address.
+    /// context at `input_context_physical_address` for `slot`, and send the device its address.
     #[doc(alias = "Address Device command")]
     #[must_use]
-    pub const fn address_device(input: u64, slot: SlotId) -> TransferRequestBlock {
+    pub const fn address_device(
+        input_context_physical_address: u64,
+        slot: SlotId,
+    ) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
-            input,
+            input_context_physical_address,
             [
                 0,
                 control(transfer_request_block_type::DEVICE_ADDRESSING_COMMAND)
@@ -243,9 +249,12 @@ impl TransferRequestBlock {
 
     /// Configure Endpoint: add the endpoints the input context's add flags name.
     #[must_use]
-    pub const fn configure_endpoint(input: u64, slot: SlotId) -> TransferRequestBlock {
+    pub const fn configure_endpoint(
+        input_context_physical_address: u64,
+        slot: SlotId,
+    ) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
-            input,
+            input_context_physical_address,
             [
                 0,
                 control(transfer_request_block_type::CONFIGURE_ENDPOINT)
@@ -257,9 +266,12 @@ impl TransferRequestBlock {
     /// Evaluate Context: update the fields the input context names (here, endpoint 0's packet
     /// size once the device has said what it is).
     #[must_use]
-    pub const fn evaluate_context(input: u64, slot: SlotId) -> TransferRequestBlock {
+    pub const fn evaluate_context(
+        input_context_physical_address: u64,
+        slot: SlotId,
+    ) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
-            input,
+            input_context_physical_address,
             [
                 0,
                 control(transfer_request_block_type::EVALUATE_CONTEXT) | (slot.get() as u32) << 24,
@@ -284,18 +296,18 @@ impl TransferRequestBlock {
         ])
     }
 
-    /// Set TR Dequeue Pointer of endpoint `device_context_index` of `slot` to `pointer` (the ring
-    /// position with the consumer cycle in bit 0, [`ProducerRing::dequeue_pointer`]), skipping
-    /// what a stall left on the ring. The index is at most 31, so it keeps to the five bits of the
-    /// Endpoint ID field (xHCI 1.2 section 6.4.3.9).
+    /// Set TR Dequeue Pointer of endpoint `device_context_index` of `slot` to `dequeue_pointer`
+    /// (the ring position with the consumer cycle in bit 0, [`ProducerRing::dequeue_pointer`]),
+    /// skipping what a stall left on the ring. The index is at most 31, so it keeps to the five
+    /// bits of the Endpoint ID field (xHCI 1.2 section 6.4.3.9).
     #[must_use]
     pub const fn set_dequeue(
-        pointer: u64,
+        dequeue_pointer: u64,
         slot: SlotId,
         device_context_index: DeviceContextIndex,
     ) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
-            pointer,
+            dequeue_pointer,
             [
                 0,
                 control(transfer_request_block_type::SET_TRANSFER_RING_DEQUEUE_POINTER)
@@ -318,18 +330,18 @@ impl TransferRequestBlock {
         ])
     }
 
-    /// A control transfer's Data Stage: `len` bytes at `buffer` (physical), flowing `direction`,
-    /// which agrees with the Setup Stage's [`TransferType`]. The bytes must not cross a 64 KiB
-    /// boundary ([`fits_one_transfer_request_block`] says whether they do); this builder does not
-    /// check. `len` is at most 65,536, which [`TransferByteCount`] holds to.
+    /// A control transfer's Data Stage: `len` bytes at `buffer_physical_address` (physical),
+    /// flowing `direction`, which agrees with the Setup Stage's [`TransferType`]. The bytes must
+    /// not cross a 64 KiB boundary ([`fits_one_transfer_request_block`] says whether they do); this
+    /// builder does not check. `len` is at most 65,536, which [`TransferByteCount`] holds to.
     #[must_use]
     pub const fn data(
-        buffer: u64,
+        buffer_physical_address: u64,
         len: TransferByteCount,
         direction: Direction,
     ) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
-            buffer,
+            buffer_physical_address,
             [
                 len.get(),
                 control(transfer_request_block_type::DATA)
@@ -369,14 +381,17 @@ impl TransferRequestBlock {
         ])
     }
 
-    /// A Normal TRB: `len` bytes at `buffer` (physical), with an event on completion or a short
-    /// packet. What an interrupt `IN` endpoint's ring holds. The bytes must not cross a 64 KiB
-    /// boundary ([`fits_one_transfer_request_block`] says whether they do); this builder does not
-    /// check. `len` is at most 65,536, which [`TransferByteCount`] holds to.
+    /// A Normal TRB: `len` bytes at `buffer_physical_address` (physical), with an event on
+    /// completion or a short packet. What an interrupt `IN` endpoint's ring holds. The bytes must
+    /// not cross a 64 KiB boundary ([`fits_one_transfer_request_block`] says whether they do); this
+    /// builder does not check. `len` is at most 65,536, which [`TransferByteCount`] holds to.
     #[must_use]
-    pub const fn normal(buffer: u64, len: TransferByteCount) -> TransferRequestBlock {
+    pub const fn normal(
+        buffer_physical_address: u64,
+        len: TransferByteCount,
+    ) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
-            buffer,
+            buffer_physical_address,
             [
                 len.get(),
                 control(transfer_request_block_type::NORMAL)
@@ -409,12 +424,12 @@ impl TransferRequestBlock {
 pub struct TransferByteCount(u32);
 
 impl TransferByteCount {
-    /// The length `bytes`, or `None` above 65,536.
-    pub const fn new(bytes: u32) -> Option<TransferByteCount> {
-        if bytes > 0x1_0000 {
+    /// The length `length_bytes`, or `None` above 65,536.
+    pub const fn new(length_bytes: u32) -> Option<TransferByteCount> {
+        if length_bytes > 0x1_0000 {
             None
         } else {
-            Some(TransferByteCount(bytes))
+            Some(TransferByteCount(length_bytes))
         }
     }
 
