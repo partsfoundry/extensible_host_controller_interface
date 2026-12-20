@@ -74,7 +74,8 @@ fuzz_target!(|data: &[u8]| {
     for sample in samples.as_chunks::<40>().0 {
         check_port_status(double_word(&sample[0..4]));
         now_milliseconds = now_milliseconds.saturating_add(u64::from(double_word(&sample[4..8])));
-        let seen: Connections = core::array::from_fn(|i| double_word(&sample[8 + i * 4..12 + i * 4]));
+        let seen: Connections =
+            core::array::from_fn(|i| double_word(&sample[8 + i * 4..12 + i * 4]));
         if seen != last {
             last = seen;
             last_change_milliseconds = now_milliseconds;
