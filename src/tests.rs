@@ -489,9 +489,9 @@ fn every_command_decodes_back_to_its_slot_endpoint_and_pointer() {
     assert_eq!(ring.index(), 0);
 }
 
-/// **The smallest producer ring, three entries, links on every second enqueue.**
+/// **The smallest producer ring, three entries, places a link on each lap.**
 #[test]
-fn a_producer_ring_of_three_links_every_second_time() {
+fn a_producer_ring_of_three_links_places_a_link_each_lap() {
     let mut ring = ProducerRing::new(0x9000, 3);
     assert_eq!(ring.enqueue(TransferRequestBlock::enable_slot()).link, None);
     let p = ring.enqueue(TransferRequestBlock::enable_slot());
