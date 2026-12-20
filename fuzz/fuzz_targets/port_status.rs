@@ -20,7 +20,7 @@ use extensible_host_controller_interface::port::{
 };
 use libfuzzer_sys::fuzz_target;
 
-fn dword(bytes: &[u8]) -> u32 {
+fn double_word(bytes: &[u8]) -> u32 {
     u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]])
 }
 
@@ -62,7 +62,7 @@ fuzz_target!(|data: &[u8]| {
     let Some((context_bytes, samples)) = data.split_first_chunk::<32>() else {
         return;
     };
-    let context: [u32; 8] = core::array::from_fn(|i| dword(&context_bytes[i * 4..i * 4 + 4]));
+    let context: [u32; 8] = core::array::from_fn(|i| double_word(&context_bytes[i * 4..i * 4 + 4]));
     assert_eq!(slot_device_number(&context), context[3] as u8);
 
     let start_milliseconds = 0u64;
@@ -72,9 +72,9 @@ fuzz_target!(|data: &[u8]| {
     let mut last_change_milliseconds = now_milliseconds;
     let mut last = first;
     for sample in samples.as_chunks::<40>().0 {
-        check_port_status(dword(&sample[0..4]));
-        now_milliseconds = now_milliseconds.saturating_add(u64::from(dword(&sample[4..8])));
-        let seen: Connections = core::array::from_fn(|i| dword(&sample[8 + i * 4..12 + i * 4]));
+        check_port_status(double_word(&sample[0..4]));
+        now_milliseconds = now_milliseconds.saturating_add(u64::from(double_word(&sample[4..8])));
+        let seen: Connections = core::array::from_fn(|i| double_word(&sample[8 + i * 4..12 + i * 4]));
         if seen != last {
             last = seen;
             last_change_milliseconds = now_milliseconds;

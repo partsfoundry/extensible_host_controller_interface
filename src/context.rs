@@ -822,7 +822,7 @@ mod tests {
     }
 
     #[test]
-    fn behind_hub_refuses_a_non_hub_a_missing_port_and_a_sixth_tier() {
+    fn behind_hub_refuses_a_non_hub_a_missing_port_and_a_route_beyond_five_hubs() {
         let hub = high_speed_hub(4, false);
         let device =
             SlotContext::on_root_port(PortSpeed::HIGH, PortNumber::new(1).unwrap(), index(1));
