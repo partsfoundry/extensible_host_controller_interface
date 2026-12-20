@@ -12,7 +12,7 @@ Region: 1 src/registers.rs find_extended sha256:d1ebf084c8e1ef2b513ffaad4d503e10
 diff --git a/src/registers.rs b/src/registers.rs
 --- a/src/registers.rs
 +++ b/src/registers.rs
-@@ -391,7 +391,7 @@
+@@ -484,7 +484,7 @@
          kind: FindExtendedErrorKind::OutsideLimit,
          offset: at,
      };

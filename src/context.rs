@@ -1,47 +1,52 @@
-//! **Slot and endpoint contexts** (xHCI 1.2 section 6.2): what the caller tells the controller about a
-//! device and its endpoints.
-//!
-//! A *device context* is an array of contexts the controller owns once a device is addressed: the
-//! slot context, then one endpoint context per device context index (DCI), where endpoint 0 is DCI 1,
-//! endpoint `n` `OUT` is `2n` and `IN` is `2n + 1`. An *input context* is what the caller hands a
-//! command: an input control context saying which contexts to add or drop, then a slot context
-//! and endpoint contexts in the same order, one index along. A context is 32 or 64 bytes depending
-//! on the controller (`HCCPARAMS1.CSZ`); only the first 32 carry fields.
-//!
-//! Reach for it when building the input context for Address Device or Configure Endpoint, and
-//! when finding a device's endpoint in its device context.
-
 use core::num::NonZeroU8;
 
 use crate::{DeviceContextIndex, PortNumber, PortSpeed, SlotId};
 
 /// **The Endpoint Type field of an endpoint context** (xHCI 1.2 Table 6-9), each variant's value
 /// its code. Code 0, Not Valid, has no variant: [`endpoint`] builds only a valid context.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(u8)]
 #[doc(alias = "EP Type")]
 pub enum EndpointType {
     /// An isochronous endpoint, host to device.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "Isoch Out")]
     IsochronousOut = 1,
     /// A bulk endpoint, host to device.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     BulkOut = 2,
     /// An interrupt endpoint, host to device.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     InterruptOut = 3,
     /// A control endpoint, which is bidirectional.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     Control = 4,
     /// An isochronous endpoint, device to host.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "Isoch In")]
     IsochronousIn = 5,
     /// A bulk endpoint, device to host.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     BulkIn = 6,
     /// An interrupt endpoint, device to host.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     InterruptIn = 7,
 }
 
 /// **The device context index** of the endpoint with `endpoint_number_and_direction`, the
 /// endpoint descriptor's `bEndpointAddress` (direction bit included, bits 4 to 6 reserved and
 /// ignored). Endpoint 0 is 1 in either direction.
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub const fn endpoint_index(endpoint_number_and_direction: u8) -> DeviceContextIndex {
     let number = endpoint_number_and_direction & 0x0f;
     // 1 for endpoint 0, and 2 to 31 for endpoints 1 to 15: never outside the type's range, which
@@ -55,12 +60,16 @@ pub const fn endpoint_index(endpoint_number_and_direction: u8) -> DeviceContextI
 
 /// Byte offset of the input control context's successor `index` in an input context: the slot
 /// context is index 1, DCI `n` is index `n + 1`.
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub const fn input_offset(index: u8, context_size_bytes: u64) -> u64 {
     index as u64 * context_size_bytes
 }
 
 /// Byte offset of a context in a device (output) context: the slot is 0, and a
 /// `device_context_index` of `n` is `n`.
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub const fn device_offset(device_context_index: u8, context_size_bytes: u64) -> u64 {
     device_context_index as u64 * context_size_bytes
 }
@@ -74,6 +83,8 @@ pub const fn device_offset(device_context_index: u8, context_size_bytes: u64) ->
 /// // Address Device adds the slot context and endpoint 0's, DCI 0 and 1.
 /// assert_eq!(context::input_control(0b11, 0), [0, 0b11, 0, 0, 0, 0, 0, 0]);
 /// ```
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[must_use]
 pub const fn input_control(add: u32, drop: u32) -> [u32; 8] {
     [drop, add, 0, 0, 0, 0, 0, 0]
@@ -93,6 +104,8 @@ pub const fn input_control(add: u32, drop: u32) -> [u32; 8] {
 /// assert_eq!(slot[0], 1 << 20 | 1 << 27);
 /// assert_eq!(slot[1], 3 << 16);
 /// ```
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[must_use]
 pub const fn slot(
     speed: PortSpeed,
@@ -138,20 +151,28 @@ pub(crate) const SLOT_CONTEXT_FIELDS_DO_NOT_OVERLAP: () =
 /// // A route with a gap names no device.
 /// assert_eq!(RouteString::new(0x301), None);
 /// ```
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[doc(alias = "Route String")]
 pub struct RouteString(u32);
 
 impl RouteString {
     /// The route of a device on a root port: no hub between.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const ROOT: RouteString = RouteString(0);
 
     /// The most hubs a route passes through: five, since the Universal Serial Bus allows five hubs
     /// between the root port and a device (USB 2.0 section 4.1.1) and the field is 20 bits.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const MAXIMUM_TIERS: u8 = 5;
 
     /// The route `bits`, or `None` if it is wider than 20 bits or a nonzero tier follows a zero
     /// one, which no device has.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn new(bits: u32) -> Option<RouteString> {
         let route = RouteString(bits);
         if bits >> (4 * route.tier_count() as u32) == 0 {
@@ -162,11 +183,15 @@ impl RouteString {
     }
 
     /// The route's 20 bits.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn get(self) -> u32 {
         self.0
     }
 
     /// How many hubs the route passes through, 0 to 5: the count of nonzero tiers from the lowest.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn tier_count(self) -> u8 {
         let bits = self.0;
         if bits & 0xf == 0 {
@@ -187,6 +212,8 @@ impl RouteString {
     /// The route of the device on port `port` of the hub at the end of this route, with a port
     /// past 15 written as 15, or `None` if the port is 0 or the route already passes through five
     /// hubs.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn downstream(self, port: u8) -> Option<RouteString> {
         let tiers = self.tier_count();
         if port == 0 || tiers >= RouteString::MAXIMUM_TIERS {
@@ -202,24 +229,36 @@ impl RouteString {
 /// (TTT) field, xHCI 1.2 section 6.2.2, from `wHubCharacteristics` bits 5 and 6, USB 2.0 section
 /// 11.23.2.1): the most full-speed bit times the translator waits between two full-speed or
 /// low-speed transactions. Each variant's value is its field code.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(u8)]
 #[doc(alias = "TTT")]
 #[doc(alias = "TT Think Time")]
 pub enum TransactionTranslatorThinkTime {
     /// At most 8 full-speed bit times.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     EightBitTimes = 0,
     /// At most 16 full-speed bit times.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     SixteenBitTimes = 1,
     /// At most 24 full-speed bit times.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     TwentyFourBitTimes = 2,
     /// At most 32 full-speed bit times.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     ThirtyTwoBitTimes = 3,
 }
 
 impl TransactionTranslatorThinkTime {
     /// The think time of `bit_times` full-speed bit times, as a hub descriptor states it, or
     /// `None` unless it is 8, 16, 24 or 32.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn from_bit_times(bit_times: u8) -> Option<TransactionTranslatorThinkTime> {
         match bit_times {
             8 => Some(TransactionTranslatorThinkTime::EightBitTimes),
@@ -231,6 +270,8 @@ impl TransactionTranslatorThinkTime {
     }
 
     /// The think time in full-speed bit times: 8, 16, 24 or 32.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn bit_times(self) -> u8 {
         (self as u8 + 1) * 8
     }
@@ -238,17 +279,25 @@ impl TransactionTranslatorThinkTime {
 
 /// **What a slot context says about a hub** (xHCI 1.2 section 6.2.2): set once the hub's
 /// descriptor is read, so the controller knows the device is a hub.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Hub {
     /// The hub's downstream port count, `bNbrPorts` (the Number of Ports field).
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "Number of Ports")]
     pub port_count: u8,
     /// Whether a high-speed hub has one transaction translator per port and the host selected that
     /// interface (the Multiple Transaction Translators (MTT) field). Ignored for a hub at any other
     /// speed.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "MTT")]
     pub multiple_transaction_translators: bool,
     /// A high-speed hub's think time. Ignored for a hub at any other speed.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub think_time: TransactionTranslatorThinkTime,
 }
 
@@ -256,15 +305,23 @@ pub struct Hub {
 /// hub nearest it on its route, and the port on that hub its traffic leaves by (xHCI 1.2 sections
 /// 4.3.7 and 4.5.2, Table 6-6, and the Transaction Translator (TT) Hub Slot ID and TT Port Number
 /// fields of section 6.2.2).
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct TransactionTranslator {
     /// The slot of the high-speed hub.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "TT Hub Slot ID")]
     pub hub_slot: SlotId,
     /// The port on that hub below which the device sits.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "TT Port Number")]
     pub port: NonZeroU8,
     /// Whether that hub has one translator per port (the MTT field of the device's slot context).
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "MTT")]
     pub multiple_transaction_translators: bool,
 }
@@ -282,7 +339,6 @@ pub struct TransactionTranslator {
 ///     self, EndpointType, Hub, SlotContext, TransactionTranslatorThinkTime,
 /// };
 /// use extensible_host_controller_interface::{PortNumber, PortSpeed, SlotId};
-///
 /// // A high-speed hub with four ports and one translator, on root port 2, in slot 1.
 /// let status = context::endpoint_index(0x81);
 /// let hub = SlotContext {
@@ -297,7 +353,6 @@ pub struct TransactionTranslator {
 /// let control = context::input_control(1 | 1 << status.get(), 0);
 /// let endpoint = context::endpoint(EndpointType::InterruptIn, 1, 11, 0x9000 | 1, 1);
 /// assert_eq!(hub.double_words()[0] >> 26 & 1, 1);
-///
 /// // A full-speed keyboard on its port 3: route 3, and the hub's translator.
 /// let slot = SlotId::new(1).unwrap();
 /// let keyboard = hub
@@ -309,16 +364,26 @@ pub struct TransactionTranslator {
 /// assert_eq!(words[2] & 0xffff, 1 | 3 << 8, "the hub's slot and the port below it");
 /// # let _ = (control, endpoint);
 /// ```
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct SlotContext {
     /// The device's speed id.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub speed: PortSpeed,
     /// The root port the device's route starts from.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "Root Hub Port Number")]
     pub root_hub_port: PortNumber,
     /// The route from that root port through hubs to the device.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub route: RouteString,
     /// The highest device context index the slot uses (the Context Entries field).
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "Context Entries")]
     pub context_entries: DeviceContextIndex,
     /// The device's hub fields, if it is a hub.
@@ -330,14 +395,20 @@ pub struct SlotContext {
     /// interrupt `IN` endpoint ([`endpoint`] with [`EndpointType::InterruptIn`]). The same
     /// Configure Endpoint may add it, with its index's add flag set and `context_entries` raised to
     /// reach it.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub hub: Option<Hub>,
     /// The translator a low-speed or full-speed device behind a high-speed hub talks through.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub transaction_translator: Option<TransactionTranslator>,
 }
 
 impl SlotContext {
     /// A device on root port `port` at `speed`, whose highest context is `context_entries`: no
     /// route, no hub fields, no translator.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn on_root_port(
         speed: PortSpeed,
         port: PortNumber,
@@ -364,6 +435,8 @@ impl SlotContext {
     /// `None` if this context is not a hub's, `port` is 0 or past the hub's port count, or the
     /// device has no route: a sixth hub. A port past 15 takes 15 in the route, and its real number
     /// in the translator.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn behind_hub(
         &self,
         hub_slot: SlotId,
@@ -414,6 +487,8 @@ impl SlotContext {
     ///
     /// MTT is set for a high-speed hub with multiple translators, and for a device whose
     /// translator is one of several in its hub.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
     pub const fn double_words(&self) -> [u32; 8] {
         let is_high = self.speed.get() == PortSpeed::HIGH.get();
@@ -470,6 +545,8 @@ pub(crate) const HUB_SLOT_CONTEXT_FIELDS_DO_NOT_OVERLAP: () = assert!(
 
 /// The slot context's USB device number, assigned by Address Device: dword 3's low byte of a slot
 /// context the controller wrote.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "USB Device Address")]
 pub const fn slot_device_number(context: &[u32; 8]) -> u8 {
     context[3] as u8
@@ -495,6 +572,8 @@ pub const fn slot_device_number(context: &[u32; 8]) -> u8 {
 /// assert_eq!(endpoint[1], 3 << 1 | 7 << 3 | 8 << 16);
 /// assert_eq!([endpoint[2], endpoint[3]], [0x7001, 0]);
 /// ```
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[must_use]
 pub const fn endpoint(
     kind: EndpointType,
@@ -537,6 +616,8 @@ pub(crate) const ENDPOINT_CONTEXT_FIELDS_DO_NOT_OVERLAP: () = assert!(
 /// Endpoint 0's context with a new packet size, everything else as [`endpoint`] built it for
 /// `dequeue_pointer`: what Evaluate Context takes once the device's descriptor has said its
 /// size.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[must_use]
 pub const fn control_endpoint(maximum_packet_size_bytes: u16, dequeue_pointer: u64) -> [u32; 8] {
     endpoint(
@@ -549,6 +630,8 @@ pub const fn control_endpoint(maximum_packet_size_bytes: u16, dequeue_pointer: u
 }
 
 /// Whether `speed` is one at which `bMaxPacketSize0` is an exponent.
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub const fn is_superspeed(speed: PortSpeed) -> bool {
     speed.get() == PortSpeed::SUPER.get() || speed.get() == PortSpeed::SUPER_PLUS.get()
 }
@@ -561,6 +644,8 @@ pub const fn is_superspeed(speed: PortSpeed) -> bool {
 /// largest exponent whose period does not exceed it. That lands in the specification's 3 (1 ms) to
 /// 10 (128 ms) for every `bInterval`, 0 read as 1. High-speed and `SuperSpeed` devices already state an exponent, plus one (1 to 16),
 /// so the field is that minus one.
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub const fn interrupt_interval(speed: PortSpeed, descriptor_interval: u8) -> u8 {
     if speed.get() == PortSpeed::FULL.get() || speed.get() == PortSpeed::LOW.get() {
         let microframes = (if descriptor_interval == 0 {

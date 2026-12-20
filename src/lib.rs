@@ -53,14 +53,66 @@
 //!   controller's dequeue pointer.
 //! - The TRB builders do not check the 64 KiB rule (xHCI 1.2 section 6.4.1);
 //!   [`fits_one_transfer_request_block`] says whether a buffer crosses a boundary.
+//!
+//! Name: ratified 2026-12-17 (UTC).
 
 #[cfg(doctest)]
 #[doc = include_str!("../README.md")]
 struct ReadmeExample;
 
+/// **Slot and endpoint contexts** (xHCI 1.2 section 6.2): what the caller tells the controller about a
+/// device and its endpoints.
+///
+/// A *device context* is an array of contexts the controller owns once a device is addressed: the
+/// slot context, then one endpoint context per device context index (DCI), where endpoint 0 is DCI 1,
+/// endpoint `n` `OUT` is `2n` and `IN` is `2n + 1`. An *input context* is what the caller hands a
+/// command: an input control context saying which contexts to add or drop, then a slot context
+/// and endpoint contexts in the same order, one index along. A context is 32 or 64 bytes depending
+/// on the controller (`HCCPARAMS1.CSZ`); only the first 32 carry fields.
+///
+/// Reach for it when building the input context for Address Device or Configure Endpoint, and
+/// when finding a device's endpoint in its device context.
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub mod context;
+
+/// **Extended capability ids** (xHCI 1.2 section 7): the ids in the list that starts at
+/// [`Capabilities::extended`](crate::Capabilities::extended), for
+/// [`find_extended`](crate::registers::find_extended) to look for, and
+/// [`SupportedProtocol`](crate::extended_capabilities::SupportedProtocol), the decoder a driver
+/// reaches for to learn which root hub ports are USB 2 and which USB 3.
+///
+/// Reach for it during bring-up, to find the firmware handoff and to sort the root hub ports by
+/// protocol before resetting any of them.
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub mod extended_capabilities;
+
+/// **The port status and control register** (`PORTSC`, xHCI 1.2 section 5.4.8), and the trap in it.
+///
+/// Half its bits are write-one-to-clear, and one of those is Port Enabled: writing back what was
+/// read, with a single bit added, **disables the port** and acknowledges every pending change
+/// nobody has looked at yet. So a write is always [`write_value`](crate::port::write_value): the
+/// bits that are safe to write back, plus the one the caller means.
+///
+/// Reach for it whenever reading or writing a port status register: on a Port Status Change
+/// Event, to reset a port, and to debounce a connection.
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub mod port;
+
+/// **Register offsets and the capability registers' facts** (xHCI 1.2 section 5).
+///
+/// The register file has four parts, each found from the one before: the **capability** registers
+/// at offset 0 (read-only facts about this controller), the **operational** registers at
+/// `CAPLENGTH` (run, reset, ring bases, then one register set per port at 0x400), the **runtime**
+/// registers at `RTSOFF` (one set per interrupter, from 0x20), and the **doorbell array** at
+/// `DBOFF` (one 32-bit doorbell per device slot, slot 0 being the command ring's).
+///
+/// Reach for it first: every register access the caller makes takes its offset from here, from
+/// halting and resetting the controller to ringing a doorbell.
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub mod registers;
 
 pub use registers::Capabilities;
@@ -68,14 +120,20 @@ pub use registers::Capabilities;
 /// **How long to wait for [`registers::STATUS_HALTED`]** after clearing [`registers::COMMAND_RUN`]. The controller halts
 /// within 16 ms (xHCI 1.2 section 5.4.1, Table 5-20); this crate allows twice that. OpenBSD's
 /// `xhci_reset` allows 100 ms (`sys/dev/usb/xhci.c` 1.136).
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub const HALT_TIMEOUT_MILLISECONDS: u64 = 32;
 /// **How long to wait for [`registers::COMMAND_RESET`] and then [`registers::STATUS_NOT_READY`] to clear** after a
 /// reset. The specification sets no bound; ten seconds is this crate's own choice. OpenBSD's
 /// `xhci_reset` allows 100 ms for both (`sys/dev/usb/xhci.c` 1.136).
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub const CONTROLLER_RESET_TIMEOUT_MILLISECONDS: u64 = 10_000;
 /// **How long to wait for a Command Completion Event** after ringing doorbell 0. Five seconds, the
 /// limit USB 3.2 section 9.2.6.1 puts on a request; OpenBSD's `XHCI_CMD_TIMEOUT` allows 500 ms
 /// (`sys/dev/usb/xhcivar.h` 1.17).
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub const COMMAND_COMPLETION_TIMEOUT_MILLISECONDS: u64 = 5000;
 
 /// **The class code of every xHCI controller on Peripheral Component Interconnect (PCI)**: base
@@ -85,10 +143,14 @@ pub const COMMAND_COMPLETION_TIMEOUT_MILLISECONDS: u64 = 5000;
 /// A controller's vendor and device identifiers say who built it, and there are hundreds; the
 /// class code is the one identity xHCI 1.2 section 5.2.1 requires of all of them, so it is how a
 /// bus walk finds the controllers this crate drives.
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub const CLASS_CODE: u32 = 0x0c_03_30;
 
 /// Transfer Request Block (TRB) type codes (xHCI 1.2 Table 6-91). Reach for them when comparing
 /// [`TransferRequestBlock::kind`] or an [`Event::Other`] type against a named code.
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub mod transfer_request_block_type;
 
 #[cfg(test)]

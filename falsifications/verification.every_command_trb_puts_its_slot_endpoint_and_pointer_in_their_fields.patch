@@ -9,7 +9,7 @@ Region: 1 src/transfer_request_block.rs TransferRequestBlock::reset_endpoint sha
 diff --git a/src/transfer_request_block.rs b/src/transfer_request_block.rs
 --- a/src/transfer_request_block.rs
 +++ b/src/transfer_request_block.rs
-@@ -291,7 +291,7 @@
+@@ -337,7 +337,7 @@
              0,
              0,
              control(transfer_request_block_type::RESET_ENDPOINT)

@@ -9,7 +9,7 @@ Region: 1 src/transfer_request_block.rs TransferRequestBlock::link sha256:8eb6a6
 diff --git a/src/transfer_request_block.rs b/src/transfer_request_block.rs
 --- a/src/transfer_request_block.rs
 +++ b/src/transfer_request_block.rs
-@@ -208,7 +208,7 @@
+@@ -242,7 +242,7 @@
      pub const fn link(target_physical_address: u64) -> TransferRequestBlock {
          TransferRequestBlock::pointer(
              target_physical_address,

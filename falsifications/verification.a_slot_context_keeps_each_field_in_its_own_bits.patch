@@ -9,7 +9,7 @@ Region: 1 src/context.rs - sha256:60ee6de99c168e08e461bb93fcd42a4eaf294b785cca34
 diff --git a/src/context.rs b/src/context.rs
 --- a/src/context.rs
 +++ b/src/context.rs
-@@ -97,10 +97,10 @@
+@@ -110,10 +110,10 @@
  pub const fn slot(
      speed: PortSpeed,
      port: PortNumber,

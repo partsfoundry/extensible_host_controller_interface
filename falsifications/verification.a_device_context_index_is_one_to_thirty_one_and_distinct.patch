@@ -9,7 +9,7 @@ Region: 1 src/context.rs endpoint_index sha256:20a3734af5759b602fea83c0894107e7e
 diff --git a/src/context.rs b/src/context.rs
 --- a/src/context.rs
 +++ b/src/context.rs
-@@ -49,7 +49,7 @@
+@@ -54,7 +54,7 @@
      DeviceContextIndex(if number == 0 {
          1
      } else {

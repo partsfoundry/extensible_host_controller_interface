@@ -9,7 +9,7 @@ Region: 1 src/context.rs interrupt_interval sha256:8e1136613509fe66f225b06231120
 diff --git a/src/context.rs b/src/context.rs
 --- a/src/context.rs
 +++ b/src/context.rs
-@@ -570,7 +570,7 @@
+@@ -655,7 +655,7 @@
          }) as u32
              * 8;
          // 8 to 2040 microframes, so the exponent is 3 to 10 with no clamp.

@@ -9,6 +9,8 @@ use super::*;
 ///
 /// The dwords are private, so the builders below are the way to make one. A TRB the controller
 /// wrote, such as an event, comes in through [`TransferRequestBlock::from_double_words`].
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct TransferRequestBlock(pub(crate) [u32; 4]);
 
@@ -63,6 +65,8 @@ pub(crate) const CYCLE_BIT_AND_CLEARED_WORD_DO_NOT_OVERLAP: () = assert!(((!1u32
 /// assert!(fits_one_transfer_request_block(0x2_0000, whole));
 /// assert!(!fits_one_transfer_request_block(0x2_0001, whole));
 /// ```
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub const fn fits_one_transfer_request_block(
     buffer_physical_address: u64,
     len: TransferByteCount,
@@ -72,17 +76,25 @@ pub const fn fits_one_transfer_request_block(
 
 /// **A control transfer's shape**: the Transfer Type field of its Setup Stage TRB (xHCI 1.2
 /// section 6.4.1.2.1), each variant's value its code. Code 1 is reserved and has no variant.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(u8)]
 #[doc(alias = "TRT")]
 pub enum TransferType {
     /// No Data Stage: the Status Stage follows the Setup Stage.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "No Data Stage")]
     NoDataStage = 0,
     /// A Data Stage host to device.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "OUT Data Stage")]
     HostToDevice = 2,
     /// A Data Stage device to host.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "IN Data Stage")]
     DeviceToHost = 3,
 }
@@ -90,13 +102,19 @@ pub enum TransferType {
 /// **Which way a stage's data flows**, as the Direction field of a Data or Status Stage TRB gives
 /// it (xHCI 1.2 sections 6.4.1.2.2 and 6.4.1.2.3). The names are the USB specification's, which
 /// are the host's point of view.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[doc(alias = "DIR")]
 pub enum Direction {
     /// Host to device: Direction 0.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "OUT")]
     Out,
     /// Device to host: Direction 1.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "IN")]
     In,
 }
@@ -125,6 +143,8 @@ impl TransferRequestBlock {
     /// let t = TransferRequestBlock::from_double_words([0x1000, 0, 0, 1]);
     /// assert_eq!((t.double_words(), t.is_cycle()), ([0x1000, 0, 0, 1], true));
     /// ```
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "Dword")]
     pub const fn from_double_words(double_words: [u32; 4]) -> TransferRequestBlock {
         TransferRequestBlock(double_words)
@@ -132,6 +152,8 @@ impl TransferRequestBlock {
 
     /// **The four dwords**, in the host's order, for the caller to write to memory: dwords 0 to 2
     /// first, then dword 3, which holds the cycle bit.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "Dword")]
     pub const fn double_words(&self) -> [u32; 4] {
         self.0
@@ -147,6 +169,8 @@ impl TransferRequestBlock {
     /// assert_eq!(bytes[12..], [0x00, 0x24, 0x00, 0x00]); // type 9 at bits 10 to 15
     /// assert_eq!(TransferRequestBlock::from_le_bytes(bytes), TransferRequestBlock::enable_slot());
     /// ```
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn to_le_bytes(&self) -> [u8; 16] {
         let [a, b, c, d] = self.0[0].to_le_bytes();
         let [e, f, g, h] = self.0[1].to_le_bytes();
@@ -157,6 +181,8 @@ impl TransferRequestBlock {
 
     /// **A TRB from the sixteen bytes the controller wrote**, each dword little-endian: the
     /// inverse of [`TransferRequestBlock::to_le_bytes`].
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn from_le_bytes(bytes: [u8; 16]) -> TransferRequestBlock {
         let [a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p] = bytes;
         TransferRequestBlock([
@@ -170,6 +196,8 @@ impl TransferRequestBlock {
     /// (`interrupt_on_completion`, xHCI 1.2 specification section 6.4.1.1) Whether the TRB asks the
     /// controller for an event when it completes: the Interrupt On Completion bit, bit 5 of
     /// dword 3.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "IOC")]
     #[doc(alias = "asks for a completion event")]
     pub const fn interrupt_on_completion(&self) -> bool {
@@ -177,11 +205,15 @@ impl TransferRequestBlock {
     }
 
     /// The TRB's type code.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn kind(&self) -> u8 {
         ((self.0[3] >> 10) & 0x3f) as u8
     }
 
     /// The cycle bit.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn is_cycle(&self) -> bool {
         self.0[3] & 1 != 0
     }
@@ -204,6 +236,8 @@ impl TransferRequestBlock {
 
     /// A link TRB back to `target_physical_address` with Toggle Cycle set, which is what flips the
     /// consumer's cycle as it follows the link.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
     pub const fn link(target_physical_address: u64) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
@@ -213,12 +247,16 @@ impl TransferRequestBlock {
     }
 
     /// Enable Slot: ask the controller for a device slot.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
     pub const fn enable_slot() -> TransferRequestBlock {
         TransferRequestBlock([0, 0, 0, control(transfer_request_block_type::ENABLE_SLOT)])
     }
 
     /// Disable Slot `slot`: give it back.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
     pub const fn disable_slot(slot: SlotId) -> TransferRequestBlock {
         TransferRequestBlock([
@@ -231,6 +269,8 @@ impl TransferRequestBlock {
 
     /// (`address_device`, xHCI 1.2 specification section 4.6.5) Address Device: take the input
     /// context at `input_context_physical_address` for `slot`, and send the device its address.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "Address Device command")]
     #[must_use]
     pub const fn address_device(
@@ -248,6 +288,8 @@ impl TransferRequestBlock {
     }
 
     /// Configure Endpoint: add the endpoints the input context's add flags name.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
     pub const fn configure_endpoint(
         input_context_physical_address: u64,
@@ -265,6 +307,8 @@ impl TransferRequestBlock {
 
     /// Evaluate Context: update the fields the input context names (here, endpoint 0's packet
     /// size once the device has said what it is).
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
     pub const fn evaluate_context(
         input_context_physical_address: u64,
@@ -281,6 +325,8 @@ impl TransferRequestBlock {
 
     /// Reset Endpoint `device_context_index` of `slot`, after a stall halted it. The index is at
     /// most 31, so it keeps to the five bits of the Endpoint ID field (xHCI 1.2 section 6.4.3.7).
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
     pub const fn reset_endpoint(
         slot: SlotId,
@@ -300,6 +346,8 @@ impl TransferRequestBlock {
     /// (the ring position with the consumer cycle in bit 0, [`ProducerRing::dequeue_pointer`]),
     /// skipping what a stall left on the ring. The index is at most 31, so it keeps to the five
     /// bits of the Endpoint ID field (xHCI 1.2 section 6.4.3.9).
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
     pub const fn set_dequeue(
         dequeue_pointer: u64,
@@ -319,6 +367,8 @@ impl TransferRequestBlock {
 
     /// A control transfer's Setup Stage, the eight-byte packet carried immediately, and
     /// `transfer_type` saying whether a Data Stage follows and which way it flows.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
     pub const fn setup(packet: u64, transfer_type: TransferType) -> TransferRequestBlock {
         let transfer_type = transfer_type as u32;
@@ -334,6 +384,8 @@ impl TransferRequestBlock {
     /// flowing `direction`, which agrees with the Setup Stage's [`TransferType`]. The bytes must
     /// not cross a 64 KiB boundary ([`fits_one_transfer_request_block`] says whether they do); this
     /// builder does not check. `len` is at most 65,536, which [`TransferByteCount`] holds to.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
     pub const fn data(
         buffer_physical_address: u64,
@@ -369,6 +421,8 @@ impl TransferRequestBlock {
     /// ];
     /// assert!(stages[2].interrupt_on_completion());
     /// ```
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
     pub const fn status(direction: Direction) -> TransferRequestBlock {
         TransferRequestBlock([
@@ -385,6 +439,8 @@ impl TransferRequestBlock {
     /// completion or a short packet. What an interrupt `IN` endpoint's ring holds. The bytes must
     /// not cross a 64 KiB boundary ([`fits_one_transfer_request_block`] says whether they do); this
     /// builder does not check. `len` is at most 65,536, which [`TransferByteCount`] holds to.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
     pub const fn normal(
         buffer_physical_address: u64,
@@ -418,6 +474,8 @@ impl TransferRequestBlock {
 /// assert_eq!(TransferRequestBlock::normal(0x2_0000, whole).double_words()[2], 0x1_0000);
 /// assert_eq!(TransferByteCount::new(65_537), None);
 /// ```
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[doc(alias = "TRB Transfer Length")]
 #[doc(alias = "Transfer Length")]
@@ -425,6 +483,8 @@ pub struct TransferByteCount(u32);
 
 impl TransferByteCount {
     /// The length `length_bytes`, or `None` above 65,536.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn new(length_bytes: u32) -> Option<TransferByteCount> {
         if length_bytes > 0x1_0000 {
             None
@@ -434,6 +494,8 @@ impl TransferByteCount {
     }
 
     /// The length in bytes, 0 to 65,536.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn get(self) -> u32 {
         self.0
     }

@@ -38,6 +38,8 @@ use super::*;
 /// assert_eq!((d.index, d.transfer_request_block.is_cycle()), (0, false)); // second lap, cycle flipped
 /// assert_eq!(ring.entry_physical_address(d.index), 0x1000);
 /// ```
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ProducerRing {
     pub(crate) base: u64,
@@ -57,25 +59,37 @@ pub struct ProducerRing {
 /// a TRB's cycle bit matches, the controller treats it as not yet produced, so the dword that
 /// carries it goes in after the rest. [`ProducerRing::try_enqueue`] states the order and the
 /// barriers.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 #[must_use = "the TRB, and on the last entry of a lap the link, must be written to the ring"]
 pub struct TransferRequestBlockPlacement {
     /// Where the TRB goes.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub index: u16,
     /// The TRB, cycle stamped.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub transfer_request_block: TransferRequestBlock,
     /// The link TRB and where it goes, when this enqueue filled the lap.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub link: Option<(u16, TransferRequestBlock)>,
 }
 
 impl ProducerRing {
     /// **The fewest entries a producer ring may have**: the link, one entry that stays empty
     /// (xHCI 1.2 section 4.9.2.2) and one TRB, so that [`capacity`](Self::capacity) is at least 1.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const MINIMUM_SEGMENT_ENTRIES: u16 = 3;
 
     /// **The most entries a producer ring may have**: a transfer or command ring segment is at most
     /// 64 KiB (xHCI 1.2 Table 6-1), which is 4096 TRBs of 16 bytes.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const MAXIMUM_SEGMENT_ENTRIES: u16 = 4096;
 
     /// A ring of `entries` TRBs (the last of them the link) at physical `base_physical_address`, in
@@ -88,6 +102,8 @@ impl ProducerRing {
     /// [`MAXIMUM_SEGMENT_ENTRIES`](Self::MAXIMUM_SEGMENT_ENTRIES). A size that is a constant
     /// belongs here, where the check runs at compile time in a `const`; a size from configuration
     /// goes to [`try_new`](Self::try_new), which refuses instead.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn new(base_physical_address: u64, entries: u16) -> ProducerRing {
         match Self::try_new(base_physical_address, entries) {
             Ok(ring) => ring,
@@ -110,6 +126,8 @@ impl ProducerRing {
     /// let refused = ProducerRing::try_new(0x1000, 2).unwrap_err();
     /// assert!(matches!(refused, NewRingError::EntriesOutOfRange { entries: 2, .. }));
     /// ```
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn try_new(
         base_physical_address: u64,
         entries: u16,
@@ -134,17 +152,23 @@ impl ProducerRing {
     /// controller. One entry is the link, and one more stays empty, because the ring is full when
     /// advancing the Enqueue Pointer would make it equal to the Dequeue Pointer (xHCI 1.2 section
     /// 4.9.2.2). Placing more overwrites a TRB the controller has not reached.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn capacity(&self) -> u16 {
         self.entries - 2
     }
 
     /// The physical address of entry `index`.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn entry_physical_address(&self, index: u16) -> u64 {
         self.base + index as u64 * 16
     }
 
     /// The physical address and cycle of the next TRB to be written: what a Transfer Ring (TR) Dequeue Pointer or
     /// `CRCR` is set to (the cycle in bit 0, as both registers take it).
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn dequeue_pointer(&self) -> u64 {
         self.entry_physical_address(self.enqueue) | self.cycle as u64
     }
@@ -168,6 +192,8 @@ impl ProducerRing {
     /// same way after it. Last comes a write barrier that orders all of that memory before the
     /// doorbell register write. On a weakly ordered machine (aarch64, riscv64) both barriers are
     /// instructions, not only compiler fences; Linux spells them `wmb()`.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
     pub fn try_enqueue(
         &mut self,
@@ -190,6 +216,8 @@ impl ProducerRing {
     ///   it, off a 16-byte boundary, or its link entry, which holds no TRB the caller placed.
     /// - [`CompleteError::Stale`] when the address is an entry of this ring that holds no
     ///   outstanding TRB: its TRB was reported already or overwritten, or none is placed there yet.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub fn complete(
         &mut self,
         transfer_request_block_physical_address: u64,
@@ -253,6 +281,8 @@ impl ProducerRing {
 /// // The one segment table entry the ERSTBA register points at.
 /// assert_eq!(events.segment_table_entry(), [0x3000, 0, 16, 0]);
 /// ```
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct EventRing {
     pub(crate) base: u64,
@@ -264,9 +294,13 @@ pub struct EventRing {
 impl EventRing {
     /// **The fewest entries an event ring segment may have** (xHCI 1.2 section 6.5, Table 6-95,
     /// the Ring Segment Size field).
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const MINIMUM_SEGMENT_ENTRIES: u16 = 16;
 
     /// **The most entries an event ring segment may have** (xHCI 1.2 section 6.5, Table 6-95).
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const MAXIMUM_SEGMENT_ENTRIES: u16 = 4096;
 
     /// A zeroed ring: consumer cycle 1, so the zeros read as not yet written. On a controller
@@ -281,6 +315,8 @@ impl EventRing {
     /// [`MAXIMUM_SEGMENT_ENTRIES`](Self::MAXIMUM_SEGMENT_ENTRIES), which a controller refuses. A
     /// size that is a constant belongs here, where the check runs at compile time in a `const`; a
     /// size from configuration goes to [`try_new`](Self::try_new), which refuses instead.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn new(base_physical_address: u64, entries: u16) -> EventRing {
         match Self::try_new(base_physical_address, entries) {
             Ok(ring) => ring,
@@ -304,6 +340,8 @@ impl EventRing {
     /// let refused = EventRing::try_new(0x3000, 8).unwrap_err();
     /// assert_eq!(refused.to_string(), "8 entries is outside the ring's range of 16 to 4096");
     /// ```
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn try_new(
         base_physical_address: u64,
         entries: u16,
@@ -324,6 +362,8 @@ impl EventRing {
     }
 
     /// The entry the next event will be at.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn index(&self) -> u16 {
         self.dequeue
     }
@@ -338,11 +378,15 @@ impl EventRing {
     /// data on a weakly ordered machine (aarch64, riscv64), where the barrier is an instruction;
     /// Linux spells it `rmb()`. After the event is handled, [`advance`](Self::advance) and the
     /// `ERDP` write follow (xHCI 1.2 section 4.9.4).
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn is_ready(&self, transfer_request_block: &TransferRequestBlock) -> bool {
         transfer_request_block.is_cycle() == self.cycle
     }
 
     /// Consume the entry at [`index`](Self::index).
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub fn advance(&mut self) {
         self.dequeue += 1;
         if self.dequeue == self.entries {
@@ -356,11 +400,15 @@ impl EventRing {
     /// `dequeue_pointer() | EVENT_RING_DEQUEUE_POINTER_BUSY`: the bit is write-one-to-clear, and a
     /// write without it leaves Event Handler Busy set, so the interrupter raises no further
     /// interrupt (xHCI 1.2 section 5.5.2.3.3 and section 4.17.2).
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn dequeue_pointer(&self) -> u64 {
         self.base + self.dequeue as u64 * 16
     }
 
     /// The one event ring segment table entry describing this ring.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn segment_table_entry(&self) -> [u32; 4] {
         [
             self.base as u32,
@@ -372,16 +420,22 @@ impl EventRing {
 }
 
 /// **Why [`ProducerRing::complete`] refused an address.** Either way the ring changed nothing.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum CompleteError {
     /// The address is an entry of the ring that holds no outstanding TRB: its TRB was reported
     /// already, or overwritten since, or none is placed there yet. A completion event the caller
     /// has seen before, or one the controller wrote twice, lands here.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     Stale,
     /// The address is no TRB entry of the ring: below or past it, off a 16-byte boundary, or the
     /// link entry. An event meant for another ring, or a TRB pointer the controller garbled,
     /// lands here.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     Foreign,
 }
 
@@ -397,19 +451,29 @@ impl core::fmt::Display for CompleteError {
 impl core::error::Error for CompleteError {}
 
 /// **Why [`ProducerRing::try_new`] or [`EventRing::try_new`] refused to make a ring.**
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum NewRingError {
     /// `entries` is outside `minimum` to `maximum`, the sizes the ring's constructor takes:
     /// [`ProducerRing::MINIMUM_SEGMENT_ENTRIES`] to [`ProducerRing::MAXIMUM_SEGMENT_ENTRIES`], or
     /// [`EventRing::MINIMUM_SEGMENT_ENTRIES`] to [`EventRing::MAXIMUM_SEGMENT_ENTRIES`].
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[non_exhaustive]
     EntriesOutOfRange {
         /// The size asked for.
+        ///
+        /// Name: ratified 2026-12-17 (UTC).
         entries: u16,
         /// The fewest entries the ring takes.
+        ///
+        /// Name: ratified 2026-12-17 (UTC).
         minimum: u16,
         /// The most entries the ring takes.
+        ///
+        /// Name: ratified 2026-12-17 (UTC).
         maximum: u16,
     },
 }
