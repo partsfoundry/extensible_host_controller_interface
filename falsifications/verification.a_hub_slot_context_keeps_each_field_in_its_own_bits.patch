@@ -4,18 +4,18 @@ The defect: `SlotContext::double_words` puts the Hub flag in bit 24, which the s
 
 Expected to fail: the harness's check that bit 26 is set exactly for a hub, or that bit 24 stays 0.
 
-Region: 1 src/context.rs SlotContext sha256:b37d9f8911cbf994097c301f3d7a9221febeb490eb00e52338b77424adeef2d7
+Region: 1 src/context.rs SlotContext sha256:e3ccd2b30231fdcaaa1c7e857e8404d68208248a1e4f867687d9be043d4c60a8
 
 diff --git a/src/context.rs b/src/context.rs
 index b5ad153..3bb2607 100644
 --- a/src/context.rs
 +++ b/src/context.rs
-@@ -433,7 +433,7 @@
+@@ -513,7 +513,7 @@
              self.route.get()
                  | (self.speed.get() as u32) << 20
                  | multiple << 25
 -                | is_hub << 26
 +                | is_hub << 24
-                 | (self.entries.get() as u32) << 27,
+                 | (self.context_entries.get() as u32) << 27,
              (self.root_hub_port.get() as u32) << 16 | ports << 24,
              translator | think_time << 16,

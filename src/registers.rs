@@ -1,64 +1,77 @@
-//! **Register offsets and the capability registers' facts** (xHCI 1.2 section 5).
-//!
-//! The register file has four parts, each found from the one before: the **capability** registers
-//! at offset 0 (read-only facts about this controller), the **operational** registers at
-//! `CAPLENGTH` (run, reset, ring bases, then one register set per port at 0x400), the **runtime**
-//! registers at `RTSOFF` (one set per interrupter, from 0x20), and the **doorbell array** at
-//! `DBOFF` (one 32-bit doorbell per device slot, slot 0 being the command ring's).
-//!
-//! Reach for it first: every register access the caller makes takes its offset from here, from
-//! halting and resetting the controller to ringing a doorbell.
-
 use crate::PortNumber;
 
 /// **Capability Registers Length** (`CAPLENGTH`, xHCI specification), the capability register
 /// whose low byte is how many bytes the capability registers take, so where the operational
 /// registers start; the dword read here carries `HCIVERSION` in its high half.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "CAPLENGTH")]
 pub const CAPABILITY_REGISTERS_LENGTH_BYTES_REGISTER: u64 = 0x00;
 /// **Structural Parameters 1** (`HCSPARAMS1`, xHCI specification), a capability register: slots,
 /// interrupters, ports.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "HCSPARAMS1")]
 pub const STRUCTURAL_PARAMETERS_1_REGISTER: u64 = 0x04;
 /// **Structural Parameters 2** (`HCSPARAMS2`, xHCI specification), a capability register: the
 /// scratchpad count, among others.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "HCSPARAMS2")]
 pub const STRUCTURAL_PARAMETERS_2_REGISTER: u64 = 0x08;
 /// **Capability Parameters 1** (`HCCPARAMS1`, xHCI specification), a capability register: the
 /// context size and the extended capabilities pointer, among others.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "HCCPARAMS1")]
 pub const CAPABILITY_PARAMETERS_1_REGISTER: u64 = 0x10;
 /// **Doorbell Offset** (`DBOFF`, xHCI specification), a capability register: the doorbell array's
 /// offset.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "DBOFF")]
 pub const DOORBELL_OFFSET_REGISTER: u64 = 0x14;
 /// **Runtime Register Space Offset** (`RTSOFF`, xHCI specification), a capability register: the
 /// runtime registers' offset.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "RTSOFF")]
 pub const RUNTIME_REGISTER_SPACE_OFFSET_REGISTER: u64 = 0x18;
 
 /// **USB Command** (`USBCMD`, xHCI specification), an operational register, from
 /// [`CAPABILITY_REGISTERS_LENGTH_BYTES_REGISTER`]'s offset: run, reset, interrupts.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "USBCMD")]
 pub const USB_COMMAND_REGISTER: u64 = 0x00;
 /// **USB Status** (`USBSTS`, xHCI specification), an operational register.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "USBSTS")]
 pub const USB_STATUS_REGISTER: u64 = 0x04;
 /// **Page Size** (`PAGESIZE`, xHCI specification), an operational register: a bitmap of the page
 /// size orders the controller supports; bit n set is a page size of 2^(n + 12) bytes, so bit 0 is
 /// 4 KiB.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "PAGESIZE")]
 pub const SUPPORTED_PAGE_SIZE_ORDER_REGISTER: u64 = 0x08;
 /// **Command Ring Control** (`CRCR`, xHCI specification), an operational register: the command
 /// ring's base and cycle.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "CRCR")]
 pub const COMMAND_RING_CONTROL_REGISTER: u64 = 0x18;
 /// **Device Context Base Address Array Pointer** (`DCBAAP`, xHCI specification), an operational
 /// register: the physical address of the array that holds each device context's physical address.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "DCBAAP")]
 pub const DEVICE_CONTEXT_BASE_PHYSICAL_ADDRESS_ARRAY_POINTER_REGISTER: u64 = 0x30;
 /// **Configure** (`CONFIG`, xHCI specification), an operational register whose low byte is how
 /// many slots are enabled.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "CONFIG")]
 pub const CONFIGURATION_REGISTER: u64 = 0x38;
 /// Port 1's **Port Status and Control** register (`PORTSC`, xHCI specification); port `n`'s is
@@ -67,31 +80,49 @@ pub const CONFIGURATION_REGISTER: u64 = 0x38;
 pub(crate) const FIRST_PORT_STATUS_AND_CONTROL_REGISTER: u64 = 0x400;
 
 /// `USBCMD` Run/Stop.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "USBCMD.RS")]
 pub const COMMAND_RUN: u32 = 1 << 0;
 /// `USBCMD` Host Controller Reset.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "USBCMD.HCRST")]
 pub const COMMAND_RESET: u32 = 1 << 1;
 /// `USBCMD` Interrupter Enable.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "USBCMD.INTE")]
-pub const COMMAND_INTERRUPTS: u32 = 1 << 2;
+pub const COMMAND_INTERRUPT_ENABLE: u32 = 1 << 2;
 
 /// `USBSTS` `HCHalted`.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "USBSTS.HCH")]
 pub const STATUS_HALTED: u32 = 1 << 0;
 /// `USBSTS` Host System Error.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "USBSTS.HSE")]
 pub const STATUS_HOST_SYSTEM_ERROR: u32 = 1 << 2;
 /// `USBSTS` Event Interrupt, write one to clear.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "USBSTS.EINT")]
 pub const STATUS_EVENT_INTERRUPT: u32 = 1 << 3;
 /// `USBSTS` Port Change Detect, write one to clear.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "USBSTS.PCD")]
 pub const STATUS_PORT_CHANGE: u32 = 1 << 4;
 /// `USBSTS` Controller Not Ready.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "USBSTS.CNR")]
 pub const STATUS_NOT_READY: u32 = 1 << 11;
 /// `USBSTS` Host Controller Error.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "USBSTS.HCE")]
 pub const STATUS_CONTROLLER_ERROR: u32 = 1 << 12;
 
@@ -100,47 +131,69 @@ pub const STATUS_CONTROLLER_ERROR: u32 = 1 << 12;
 pub(crate) const INTERRUPTER_0_REGISTER: u64 = 0x20;
 /// **Interrupter Management** (`IMAN`, xHCI specification), an interrupter register: pending and
 /// enable.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "IMAN")]
 pub const INTERRUPTER_MANAGEMENT_REGISTER: u64 = 0x00;
 /// **Interrupter Moderation** (`IMOD`, xHCI specification), an interrupter register: the
 /// moderation interval.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "IMOD")]
 pub const INTERRUPTER_MODERATION_REGISTER: u64 = 0x04;
 /// **Event Ring Segment Table Size** (`ERSTSZ`, xHCI specification), an interrupter register: how
 /// many entries the event ring segment table holds.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "ERSTSZ")]
 pub const EVENT_RING_SEGMENT_TABLE_SIZE_ENTRIES_REGISTER: u64 = 0x08;
 /// **Event Ring Segment Table Base Address** (`ERSTBA`, xHCI specification), an interrupter
 /// register: the segment table's physical address.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "ERSTBA")]
 pub const EVENT_RING_SEGMENT_TABLE_BASE_PHYSICAL_ADDRESS_REGISTER: u64 = 0x10;
 /// **Event Ring Dequeue Pointer** (`ERDP`, xHCI specification), an interrupter register: the
 /// physical address of the next event the caller will read.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "ERDP")]
 pub const EVENT_RING_DEQUEUE_POINTER_REGISTER: u64 = 0x18;
 
 /// **Interrupt Pending** (`IMAN.IP`, xHCI specification), the bit of
 /// [`INTERRUPTER_MANAGEMENT_REGISTER`] that says an interrupt is waiting; write one to clear.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "IMAN.IP")]
 pub const INTERRUPTER_MANAGEMENT_PENDING: u32 = 1 << 0;
 /// **Interrupt Enable** (`IMAN.IE`, xHCI specification), the bit of
 /// [`INTERRUPTER_MANAGEMENT_REGISTER`] that lets this interrupter interrupt.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "IMAN.IE")]
 pub const INTERRUPTER_MANAGEMENT_ENABLE: u32 = 1 << 1;
 /// **Event Handler Busy** (`ERDP.EHB`, xHCI specification), the bit of
 /// [`EVENT_RING_DEQUEUE_POINTER_REGISTER`] the controller sets when it raises an interrupt; write
 /// one to clear.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "ERDP.EHB")]
 pub const EVENT_RING_DEQUEUE_POINTER_BUSY: u64 = 1 << 3;
 
 /// `USBLEGSUP` Host Controller (HC) Basic Input/Output System (BIOS) Owned Semaphore.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "USBLEGSUP.HC BIOS Owned Semaphore")]
 pub const LEGACY_BIOS_OWNED: u32 = 1 << 16;
 /// `USBLEGSUP` HC OS Owned Semaphore.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "USBLEGSUP.HC OS Owned Semaphore")]
 pub const LEGACY_OPERATING_SYSTEM_OWNED: u32 = 1 << 24;
 /// `USBLEGCTLSTS`, the dword after `USBLEGSUP`: the system management interrupt (SMI) enables (bits 0, 4, 13, 14, 15) to clear,
 /// and the write-one-to-clear SMI events (29, 30, 31), so firmware stops being told about USB.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "USBLEGCTLSTS")]
 pub const LEGACY_SYSTEM_MANAGEMENT_INTERRUPT_ENABLES: u32 = 1 | 1 << 4 | 0b111 << 13;
 
@@ -160,11 +213,15 @@ pub(crate) const LEGACY_ENABLE_BITS_DO_NOT_OVERLAP: () =
 pub(crate) const SCRATCHPAD_FIELDS_DO_NOT_OVERLAP: () = assert!(((0x1fu32 << 5) & 0x1f) == 0);
 
 /// The write-one-to-clear event bits of `USBLEGCTLSTS`.
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub const LEGACY_SYSTEM_MANAGEMENT_INTERRUPT_EVENTS: u32 = 0b111 << 29;
 
 /// **The facts the capability registers state**, decoded. The fields are private and read
 /// through methods of the same names, so that a later release can decode another field without
 /// breaking a caller.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub struct Capabilities {
@@ -202,6 +259,8 @@ impl Capabilities {
     /// assert_eq!(capabilities.extended(), 0x20);
     /// assert!(!capabilities.has_64_bit_addressing());
     /// ```
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn decode(
         capability_registers_length: u32,
         structural_parameters_1: u32,
@@ -232,51 +291,71 @@ impl Capabilities {
     }
 
     /// `CAPLENGTH`: where the operational registers start.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn operational(&self) -> u64 {
         self.operational
     }
 
     /// `HCIVERSION`, in binary-coded decimal (0x0100 for 1.0).
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn version(&self) -> u16 {
         self.version
     }
 
     /// How many device slots the controller has.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn maximum_slots(&self) -> u8 {
         self.maximum_slots
     }
 
     /// How many interrupters.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn maximum_interrupters(&self) -> u16 {
         self.maximum_interrupters
     }
 
     /// How many root hub ports.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn maximum_ports(&self) -> u8 {
         self.maximum_ports
     }
 
     /// How many scratchpad pages the controller wants for itself.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn scratchpads(&self) -> u16 {
         self.scratchpads
     }
 
     /// How many bytes one context is: 32, or 64 when `HCCPARAMS1.CSZ` is set.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn context_size_bytes(&self) -> u64 {
         self.context_size_bytes
     }
 
     /// Where the extended capabilities list starts, in bytes, or 0 for none.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn extended(&self) -> u64 {
         self.extended
     }
 
     /// Where the doorbell array starts.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn doorbells(&self) -> u64 {
         self.doorbells
     }
 
     /// Where the runtime registers start.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn runtime(&self) -> u64 {
         self.runtime
     }
@@ -284,6 +363,8 @@ impl Capabilities {
     /// **Whether the controller reaches memory above 4 GiB** (`HCCPARAMS1.AC64`, bit 0, xHCI 1.2
     /// section 5.3.6). When it does not, every ring, context and buffer address the caller gives
     /// it must lie below 4 GiB, since the controller drops the high dword.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "AC64")]
     #[doc(alias = "64-bit Addressing Capability")]
     pub const fn has_64_bit_addressing(&self) -> bool {
@@ -292,6 +373,8 @@ impl Capabilities {
 
     /// **The most segments an event ring segment table may hold** (`HCSPARAMS2.ERST Max`, bits 4
     /// to 7, xHCI 1.2 section 5.3.4): 2 to the power the field gives, so 1 to 32,768.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "ERST Max")]
     pub const fn maximum_event_ring_segments(&self) -> u16 {
         1 << self.event_ring_segment_table_maximum_exponent
@@ -300,6 +383,8 @@ impl Capabilities {
     /// Port `port_number`'s **Port Status and Control** register (`PORTSC`, xHCI 1.2 section
     /// 5.4.8), as an offset into the register file. `None` for a port past
     /// [`maximum_ports`](Self::maximum_ports): no such register exists.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "PORTSC")]
     pub const fn port_status_and_control(&self, port_number: PortNumber) -> Option<u64> {
         if port_number.get() > self.maximum_ports {
@@ -314,6 +399,8 @@ impl Capabilities {
 
     /// Interrupter 0's register at `register_offset` ([`INTERRUPTER_MANAGEMENT_REGISTER`],
     /// [`EVENT_RING_DEQUEUE_POINTER_REGISTER`], ...), as an offset into the file.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn interrupter(&self, register_offset: u64) -> u64 {
         self.runtime + INTERRUPTER_0_REGISTER + register_offset
     }
@@ -322,6 +409,8 @@ impl Capabilities {
     /// register sets sit 32 bytes apart from interrupter 0's (xHCI 1.2 section 5.5.2), so `None`
     /// for an interrupter at or past [`maximum_interrupters`](Self::maximum_interrupters): no such
     /// register set exists.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn interrupter_register(
         &self,
         interrupter: u16,
@@ -337,6 +426,8 @@ impl Capabilities {
     /// rung for the command ring, and 1 to [`maximum_slots`](Self::maximum_slots) are the device
     /// slots' (xHCI 1.2 section 5.6). The array holds `maximum_slots + 1` doorbells, so `None`
     /// past the last: no such register exists.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn doorbell(&self, target: u8) -> Option<u64> {
         if target > self.maximum_slots {
             return None;
@@ -345,19 +436,19 @@ impl Capabilities {
     }
 }
 
-/// **Find an extended capability** with id `id`, walking the list from `first` (the byte offset
-/// [`Capabilities::extended`] gives) through a `read` of dwords at byte offsets. `Ok(None)` when
-/// the list has no such entry or there is no list (`first` is 0).
+/// **Find an extended capability** with id `id`, walking the list from `first_offset` (the byte
+/// offset [`Capabilities::extended`] gives) through a `read` of dwords at byte offsets. `Ok(None)`
+/// when the list has no such entry or there is no list (`first_offset` is 0).
 ///
-/// Bounded at 64 hops and by `limit`: the list is a linked list in a device's register file, so a
-/// broken controller must end the walk, not hang the caller walking it.
+/// Bounded at 64 hops and by `limit_offset`: the list is a linked list in a device's register
+/// file, so a broken controller must end the walk, not hang the caller walking it.
 ///
 /// # Errors
-/// Each refusal means a broken controller or a `limit` short of the register file, never an absent
-/// capability. [`FindExtendedError::offset`] is where the walk would have read next.
+/// Each refusal means a broken controller or a `limit_offset` short of the register file, never an
+/// absent capability. [`FindExtendedError::offset`] is where the walk would have read next.
 ///
 /// - [`FindExtendedErrorKind::OutsideLimit`] when the next entry's dword does not end at or before
-///   `limit`.
+///   `limit_offset`.
 /// - [`FindExtendedErrorKind::TooManyHops`] when 64 entries were read and the list goes on.
 ///
 /// ```
@@ -378,21 +469,23 @@ impl Capabilities {
 /// let refused = registers::find_extended(0x20, 0x30, id, &mut read).unwrap_err();
 /// assert_eq!((refused.kind(), refused.offset()), (FindExtendedErrorKind::OutsideLimit, 0x30));
 /// ```
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub fn find_extended(
-    first: u64,
-    limit: u64,
+    first_offset: u64,
+    limit_offset: u64,
     id: u8,
     read: &mut dyn FnMut(u64) -> u32,
 ) -> Result<Option<u64>, FindExtendedError> {
-    if first == 0 {
+    if first_offset == 0 {
         return Ok(None);
     }
     let outside = |at: u64| FindExtendedError {
         kind: FindExtendedErrorKind::OutsideLimit,
         offset: at,
     };
-    let inside = |at: u64| at.checked_add(4).is_some_and(|end| end <= limit);
-    let mut at = first;
+    let inside = |at: u64| at.checked_add(4).is_some_and(|end| end <= limit_offset);
+    let mut at = first_offset;
     for _ in 0..64 {
         if !inside(at) {
             return Err(outside(at));
@@ -420,6 +513,8 @@ pub fn find_extended(
 
 /// **Why [`find_extended`] stopped without an answer**: what went wrong, from
 /// [`kind`](Self::kind), and where, from [`offset`](Self::offset).
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub struct FindExtendedError {
@@ -429,24 +524,34 @@ pub struct FindExtendedError {
 
 impl FindExtendedError {
     /// What went wrong.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn kind(&self) -> FindExtendedErrorKind {
         self.kind
     }
 
-    /// The byte offset the walk would have read next: `first`, or the offset an entry's next
-    /// pointer gave. [`u64::MAX`] stands for an offset past the end of the address space.
+    /// The byte offset the walk would have read next: `first_offset`, or the offset an entry's
+    /// next pointer gave. [`u64::MAX`] stands for an offset past the end of the address space.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn offset(&self) -> u64 {
         self.offset
     }
 }
 
 /// **What went wrong in a [`FindExtendedError`].**
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum FindExtendedErrorKind {
-    /// The next entry's dword does not end at or before `limit`.
+    /// The next entry's dword does not end at or before `limit_offset`.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     OutsideLimit,
     /// The walk read 64 entries and the list went on, as a list that loops does.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     TooManyHops,
 }
 
@@ -553,7 +658,10 @@ mod tests {
     /// sections 5.4.1, 5.4.2, 5.5.2 and 7.1, so a shift written the wrong way round fails here.
     #[test]
     fn the_register_bits_are_where_the_specification_puts_them() {
-        assert_eq!([COMMAND_RUN, COMMAND_RESET, COMMAND_INTERRUPTS], [1, 2, 4]);
+        assert_eq!(
+            [COMMAND_RUN, COMMAND_RESET, COMMAND_INTERRUPT_ENABLE],
+            [1, 2, 4]
+        );
         assert_eq!(
             [
                 STATUS_HALTED,

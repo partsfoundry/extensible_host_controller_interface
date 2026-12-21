@@ -3,6 +3,20 @@
 Dates are UTC. One line per release, what changed and why, so a reader of the diff has the
 sentence beside it.
 
+## 0.1.0-pre.9
+
+Every name below that is new is provisional until the first release, except the public names the 2026-12-17 (UTC) name ruling ratifies.
+
+- The 2026-12-17 (UTC) name ruling ratifies every public name in the census, and each now carries
+  a ratified `Name:` block. `context::RouteString::tiers` is now `tier_count`,
+  `context::Hub::ports` is `port_count`, `context::SlotContext::entries` is `context_entries`,
+  and `registers::COMMAND_INTERRUPTS` is `COMMAND_INTERRUPT_ENABLE`. The public parameters take
+  the ruled unit and address words: `base_physical_address`, `maximum_packet_size_bytes`,
+  `dequeue_pointer`, `buffer_physical_address`, `target_physical_address`,
+  `input_context_physical_address`, `length_bytes`, `first_offset`, `limit_offset` and
+  `context_entries`. `dequeue_pointer` stays as the specification's register term, and no value
+  changes.
+
 ## 0.1.0-pre.8
 
 Every name below that is new is provisional until the first release.

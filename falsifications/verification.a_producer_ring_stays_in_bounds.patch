@@ -12,7 +12,7 @@ Region: 1 src/ring.rs ProducerRing::enqueue sha256:567d7dee067aca101cfff0f370d3a
 diff --git a/src/ring.rs b/src/ring.rs
 --- a/src/ring.rs
 +++ b/src/ring.rs
-@@ -217,7 +217,7 @@
+@@ -248,7 +248,7 @@
          let placed = transfer_request_block.with_cycle(self.cycle);
          self.enqueue += 1;
          let mut link = None;

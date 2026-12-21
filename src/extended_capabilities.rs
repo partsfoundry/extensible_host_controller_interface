@@ -1,24 +1,22 @@
-//! **Extended capability ids** (xHCI 1.2 section 7): the ids in the list that starts at
-//! [`Capabilities::extended`](crate::Capabilities::extended), for
-//! [`find_extended`](crate::registers::find_extended) to look for, and [`SupportedProtocol`], the
-//! decoder a driver reaches for to learn which root hub ports are USB 2 and which USB 3.
-//!
-//! Reach for it during bring-up, to find the firmware handoff and to sort the root hub ports by
-//! protocol before resetting any of them.
-
 use crate::PortNumber;
 
 /// Extended capability id: USB Legacy Support, the firmware handoff (xHCI 1.2 section 7.1).
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub const LEGACY_SUPPORT_EXTENDED_CAPABILITY_ID: u8 = 1;
 
 /// Extended capability id: Supported Protocol, which root hub ports speak which USB revision
 /// (xHCI 1.2 section 7.2). A controller has at least one.
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub const SUPPORTED_PROTOCOL_EXTENDED_CAPABILITY_ID: u8 = 2;
 
 /// **One Supported Protocol capability, decoded** (xHCI 1.2 section 7.2, Tables 7-6 to 7-8): the
 /// USB revision a run of root hub ports speaks. A controller with USB 2 and USB 3 ports has one
 /// for each. `decode` takes the capability's first three dwords, read at the byte offset
 /// [`find_extended`](crate::registers::find_extended) returns and the two after it.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "xHCI Supported Protocol Capability")]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
@@ -33,6 +31,8 @@ pub struct SupportedProtocol {
 
 impl SupportedProtocol {
     /// Decode the capability's dwords at offsets 0x00, 0x04 and 0x08.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn decode(double_words: [u32; 3]) -> SupportedProtocol {
         SupportedProtocol {
             major_revision: (double_words[0] >> 24) as u8,
@@ -45,12 +45,16 @@ impl SupportedProtocol {
     }
 
     /// The major revision in binary-coded decimal: 0x02 for USB 2, 0x03 for USB 3.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "Revision Major")]
     pub const fn major_revision(&self) -> u8 {
         self.major_revision
     }
 
     /// The minor revision in binary-coded decimal: 0x00 for USB 2.0, 0x20 for USB 3.2.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "Revision Minor")]
     pub const fn minor_revision(&self) -> u8 {
         self.minor_revision
@@ -58,6 +62,8 @@ impl SupportedProtocol {
 
     /// The name string's four ASCII characters in memory order, `b"USB "` for every revision the
     /// specification defines (Table 7-11).
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "Name String")]
     pub const fn name(&self) -> [u8; 4] {
         self.name
@@ -65,12 +71,16 @@ impl SupportedProtocol {
 
     /// The first root hub port number of the run, or `None` when the field reads 0, which a
     /// broken controller may report and which names no port.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "Compatible Port Offset")]
     pub const fn first_port_number(&self) -> Option<PortNumber> {
         self.first_port_number
     }
 
     /// How many consecutive ports the run holds.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "Compatible Port Count")]
     pub const fn port_count(&self) -> u8 {
         self.port_count
@@ -79,6 +89,8 @@ impl SupportedProtocol {
     /// How many Protocol Speed ID dwords follow. When it is not 0, those dwords define every speed
     /// id the ports report, and the default ids, the associated constants of
     /// [`PortSpeed`](crate::PortSpeed), do not apply.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "PSIC")]
     pub const fn speed_id_count(&self) -> u8 {
         self.speed_id_count
@@ -86,6 +98,8 @@ impl SupportedProtocol {
 
     /// Whether root hub port `port_number` belongs to this run. False for every port of a
     /// capability that names no ports.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn contains_port(&self, port_number: PortNumber) -> bool {
         let first = match self.first_port_number {
             Some(first) => first.get() as u16,

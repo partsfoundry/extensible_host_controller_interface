@@ -12,17 +12,23 @@
 /// assert_eq!(SlotId::new(1).map(SlotId::get), Some(1));
 /// assert_eq!(SlotId::new(0), None);
 /// ```
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[doc(alias = "Slot ID")]
 pub struct SlotId(u8);
 
 impl SlotId {
     /// The slot numbered `id`, or `None` for the reserved 0.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn new(id: u8) -> Option<SlotId> {
         if id == 0 { None } else { Some(SlotId(id)) }
     }
 
     /// The slot's number, 1 to 255.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn get(self) -> u8 {
         self.0
     }
@@ -39,6 +45,8 @@ impl SlotId {
 /// assert_eq!(context::endpoint_index(0x81), DeviceContextIndex::new(3).unwrap());
 /// assert_eq!(DeviceContextIndex::new(32), None);
 /// ```
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[doc(alias = "DCI")]
 #[doc(alias = "Endpoint ID")]
@@ -50,6 +58,8 @@ pub struct DeviceContextIndex(
 
 impl DeviceContextIndex {
     /// The index `index`, or `None` outside 1 to 31.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn new(index: u8) -> Option<DeviceContextIndex> {
         if index == 0 || index > 31 {
             None
@@ -59,6 +69,8 @@ impl DeviceContextIndex {
     }
 
     /// The index, 1 to 31.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn get(self) -> u8 {
         self.0
     }
@@ -74,12 +86,16 @@ impl DeviceContextIndex {
 /// assert_eq!(PortNumber::new(5).map(PortNumber::get), Some(5));
 /// assert_eq!(PortNumber::new(0), None);
 /// ```
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[doc(alias = "Port Number")]
 pub struct PortNumber(u8);
 
 impl PortNumber {
     /// The port numbered `number`, or `None` for the reserved 0.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn new(number: u8) -> Option<PortNumber> {
         if number == 0 {
             None
@@ -89,6 +105,8 @@ impl PortNumber {
     }
 
     /// The port's number, 1 to 255.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn get(self) -> u8 {
         self.0
     }
@@ -106,6 +124,8 @@ impl PortNumber {
 /// assert_eq!(port::speed_of(0x0000_06e1), Some(PortSpeed::FULL));
 /// assert_eq!(PortSpeed::new(16), None);
 /// ```
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[doc(alias = "Port Speed")]
 #[doc(alias = "PSIV")]
@@ -113,17 +133,29 @@ pub struct PortSpeed(u8);
 
 impl PortSpeed {
     /// Full speed, 12 Mb/s: most keyboards.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const FULL: PortSpeed = PortSpeed(1);
     /// Low speed, 1.5 Mb/s: cheap keyboards.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const LOW: PortSpeed = PortSpeed(2);
     /// High speed, 480 Mb/s.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const HIGH: PortSpeed = PortSpeed(3);
     /// `SuperSpeed`, 5 Gb/s.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const SUPER: PortSpeed = PortSpeed(4);
     /// `SuperSpeedPlus`, 10 Gb/s.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const SUPER_PLUS: PortSpeed = PortSpeed(5);
 
     /// The speed id `id`, or `None` outside 1 to 15.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn new(id: u8) -> Option<PortSpeed> {
         if id == 0 || id > 15 {
             None
@@ -133,6 +165,8 @@ impl PortSpeed {
     }
 
     /// The speed id, 1 to 15.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn get(self) -> u8 {
         self.0
     }
