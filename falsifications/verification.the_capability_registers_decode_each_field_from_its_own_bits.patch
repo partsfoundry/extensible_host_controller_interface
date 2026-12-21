@@ -9,7 +9,7 @@ Region: 1 src/registers.rs Capabilities::decode sha256:b15bc9aa88a130604790dd017
 diff --git a/src/registers.rs b/src/registers.rs
 --- a/src/registers.rs
 +++ b/src/registers.rs
-@@ -214,7 +214,7 @@
+@@ -273,7 +273,7 @@
              operational: (capability_registers_length & 0xff) as u64,
              version: (capability_registers_length >> 16) as u16,
              maximum_slots: structural_parameters_1 as u8,

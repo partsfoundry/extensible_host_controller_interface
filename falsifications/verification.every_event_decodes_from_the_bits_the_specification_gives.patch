@@ -4,10 +4,12 @@ The defect: `Event::decode` reads the endpoint id as six bits, so a reserved bit
 
 Expected to fail: the harness's check that the endpoint is the five bits at 16 to 20 of dword 3.
 
+Region: 1 src/event.rs Event::decode sha256:b734e437b8acb77d708873c13e14ea5a4cb915c3d81dff389748be2fa774486a
+
 diff --git a/src/event.rs b/src/event.rs
 --- a/src/event.rs
 +++ b/src/event.rs
-@@ -200,7 +200,7 @@
+@@ -284,7 +284,7 @@
          let virtual_function = (words[3] >> 16) as u8;
          match transfer_request_block.kind() {
              transfer_request_block_type::TRANSFER_EVENT => {

@@ -1,21 +1,23 @@
 Falsifies `extensible_host_controller_interface::verification::the_capability_walk_ends_and_stays_inside_the_limit`.
 
-The defect: `find_extended` checks that the entry's first byte is inside `limit` where it should
-check that the whole dword is. A capability whose dword straddles `limit` is then read, past the end
-of the register window that was mapped.
+The defect: `find_extended` checks that the entry's first byte is inside `limit_offset` where it
+should check that the whole dword is. A capability whose dword straddles `limit_offset` is then
+read, past the end of the register window that was mapped.
 
 Expected to fail: the assertion in the harness's `read` closure that the read at `at` ends at or
 before `limit`.
 
+Region: 1 src/registers.rs find_extended sha256:d1ebf084c8e1ef2b513ffaad4d503e10d9d2a4b3aef018ec3dba47c6adeb9f5c
+
 diff --git a/src/registers.rs b/src/registers.rs
 --- a/src/registers.rs
 +++ b/src/registers.rs
-@@ -391,7 +391,7 @@ pub fn find_extended(
+@@ -484,7 +484,7 @@
          kind: FindExtendedErrorKind::OutsideLimit,
          offset: at,
      };
--    let inside = |at: u64| at.checked_add(4).is_some_and(|end| end <= limit);
-+    let inside = |at: u64| at <= limit;
-     let mut at = first;
+-    let inside = |at: u64| at.checked_add(4).is_some_and(|end| end <= limit_offset);
++    let inside = |at: u64| at <= limit_offset;
+     let mut at = first_offset;
      for _ in 0..64 {
          if !inside(at) {

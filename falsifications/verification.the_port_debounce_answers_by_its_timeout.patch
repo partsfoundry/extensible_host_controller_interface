@@ -9,7 +9,7 @@ Region: 1 src/port.rs PortDebounce::sample sha256:abd593374b3dc983f0f545e024c584
 diff --git a/src/port.rs b/src/port.rs
 --- a/src/port.rs
 +++ b/src/port.rs
-@@ -210,7 +210,7 @@
+@@ -258,7 +258,7 @@
          {
              DebounceVerdict::Settled
          } else if now_milliseconds.saturating_sub(self.start_milliseconds)

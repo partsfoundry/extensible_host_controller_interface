@@ -1,48 +1,62 @@
-//! **The port status and control register** (`PORTSC`, xHCI 1.2 section 5.4.8), and the trap in it.
-//!
-//! Half its bits are write-one-to-clear, and one of those is Port Enabled: writing back what was
-//! read, with a single bit added, **disables the port** and acknowledges every pending change
-//! nobody has looked at yet. So a write is always [`write_value`]: the bits that are safe to write
-//! back, plus the one the caller means.
-//!
-//! Reach for it whenever reading or writing a port status register: on a Port Status Change
-//! Event, to reset a port, and to debounce a connection.
-
 /// Current Connect Status: a device is attached.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "PORTSC.CCS")]
 pub const CONNECTED: u32 = 1 << 0;
 /// Port Enabled. **Write one to clear, which disables the port.**
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "PORTSC.PED")]
 pub const ENABLED: u32 = 1 << 1;
 /// Port Reset: write one to reset the port, reads one until the reset finishes.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "PORTSC.PR")]
 pub const RESET: u32 = 1 << 4;
 /// Port Power.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "PORTSC.PP")]
 pub const POWER: u32 = 1 << 9;
 /// Connect Status Change, write one to clear.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "PORTSC.CSC")]
 pub const CONNECT_CHANGE: u32 = 1 << 17;
 /// Port Enabled/Disabled Change, write one to clear.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "PORTSC.PEC")]
 pub const ENABLE_CHANGE: u32 = 1 << 18;
 /// Warm Port Reset Change, write one to clear.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "PORTSC.WRC")]
 pub const WARM_RESET_CHANGE: u32 = 1 << 19;
 /// Over-current Change, write one to clear.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "PORTSC.OCC")]
 pub const OVER_CURRENT_CHANGE: u32 = 1 << 20;
 /// Port Reset Change, write one to clear.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "PORTSC.PRC")]
 pub const RESET_CHANGE: u32 = 1 << 21;
 /// Port Link State Change, write one to clear.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "PORTSC.PLC")]
 pub const LINK_CHANGE: u32 = 1 << 22;
 /// Port Config Error Change, write one to clear.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "PORTSC.CEC")]
 pub const CONFIGURATION_ERROR_CHANGE: u32 = 1 << 23;
 
 /// Every change bit: what a driver writes back to acknowledge all of them.
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub const CHANGES: u32 = CONNECT_CHANGE
     | ENABLE_CHANGE
     | WARM_RESET_CHANGE
@@ -92,12 +106,16 @@ pub(crate) const PRESERVED_FIELDS_DO_NOT_OVERLAP: () = assert!(
 use crate::PortSpeed;
 
 /// The attached device's speed id, from bits 13:10, or `None` when they read 0: no device.
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub const fn speed_of(port_status_and_control: u32) -> Option<PortSpeed> {
     PortSpeed::new(((port_status_and_control >> 10) & 0xf) as u8)
 }
 
 /// **What to write to set `bits`** without disabling the port or acknowledging a change nobody
 /// asked to: `port_status_and_control`'s preserved bits, plus `bits`.
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub const fn write_value(port_status_and_control: u32, bits: u32) -> u32 {
     (port_status_and_control & PRESERVE) | bits
 }
@@ -106,6 +124,8 @@ pub const fn write_value(port_status_and_control: u32, bits: u32) -> u32 {
 /// and full speed (a full-speed device may want up to 64, which the caller learns from the first
 /// eight bytes of its descriptor and fixes with Evaluate Context), 64 for high speed, 512 above.
 /// `None` for a speed id this table does not know.
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub const fn default_control_packet(speed: PortSpeed) -> Option<u16> {
     match speed {
         PortSpeed::LOW | PortSpeed::FULL => Some(8),
@@ -116,6 +136,8 @@ pub const fn default_control_packet(speed: PortSpeed) -> Option<u16> {
 }
 
 /// The name a bench transcript prints for a speed id.
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub const fn speed_name(speed: PortSpeed) -> &'static str {
     match speed {
         PortSpeed::LOW => "low speed",
@@ -145,6 +167,8 @@ pub const fn speed_name(speed: PortSpeed) -> &'static str {
 /// assert_eq!(debounce.sample(25, port_1), DebounceVerdict::Pending);
 /// assert_eq!(debounce.sample(100, port_1), DebounceVerdict::Settled);
 /// ```
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct PortDebounce {
     start_milliseconds: u64,
@@ -153,44 +177,66 @@ pub struct PortDebounce {
 }
 
 /// Every root port's `CCS`, one bit per port number: 256 bits, since `HCSPARAMS1.MaxPorts` is a byte.
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub type Connections = [u32; 8];
 
 /// USB 2.0's `TATTDB` (section 7.1.7.3), a connection's debounce interval. It also covers USB 2.0's
 /// `TSIGATT` (a device attaches within 100 ms of power). OpenBSD's `USB_PORT_POWERUP_DELAY` waits
 /// longer, 300 ms, to allow for devices that do not conform (`sys/dev/usb/usb.h` 1.65).
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub const DEBOUNCE_STABLE_MILLISECONDS: u64 = 100;
 /// How often to read the ports while they settle. This crate's own choice: the specification states
 /// no figure, and OpenBSD's `uhub_port_connect` sleeps once rather than sampling
 /// (`sys/dev/usb/uhub.c` 1.99).
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub const DEBOUNCE_STEP_MILLISECONDS: u64 = 25;
 /// When to stop waiting for ports that keep changing. This crate's own choice: neither the
 /// specification nor OpenBSD states a limit.
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub const DEBOUNCE_TIMEOUT_MILLISECONDS: u64 = 2000;
 
 /// **How long to wait after setting [`POWER`]** before changing the port's state, on a controller
 /// with Port Power Control (xHCI 1.2 section 5.4.8).
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub const POWER_ON_WAIT_MILLISECONDS: u64 = 20;
 /// **How long to wait for [`RESET_CHANGE`]** after setting [`RESET`]. This crate's own
 /// choice; OpenBSD's `usbd_reset_port` allows ten waits of 50 ms (`sys/dev/usb/usb_subr.c` 1.171).
+///
+/// Name: ratified 2026-12-17 (UTC).
 pub const RESET_TIMEOUT_MILLISECONDS: u64 = 800;
 
 /// **What [`PortDebounce::sample`] says**, after each read of the ports.
+///
+/// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum DebounceVerdict {
     /// Keep reading: the ports have changed within [`DEBOUNCE_STABLE_MILLISECONDS`], and the wait
     /// has not reached [`DEBOUNCE_TIMEOUT_MILLISECONDS`].
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     Pending,
     /// Nothing has changed for [`DEBOUNCE_STABLE_MILLISECONDS`]: the connections read are the
     /// ports' own.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     Settled,
     /// The wait reached [`DEBOUNCE_TIMEOUT_MILLISECONDS`] with the ports still changing, so the
     /// connections read are not a fact.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     TimedOut,
 }
 
 impl PortDebounce {
     /// Start at `now_milliseconds`, when the ports were powered, having read `first`.
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub const fn new(now_milliseconds: u64, first: Connections) -> PortDebounce {
         PortDebounce {
             start_milliseconds: now_milliseconds,
@@ -200,6 +246,8 @@ impl PortDebounce {
     }
 
     /// The ports read `seen` at `now_milliseconds`: what to do next, as a [`DebounceVerdict`].
+    ///
+    /// Name: ratified 2026-12-17 (UTC).
     pub fn sample(&mut self, now_milliseconds: u64, seen: Connections) -> DebounceVerdict {
         if seen != self.last {
             self.last = seen;

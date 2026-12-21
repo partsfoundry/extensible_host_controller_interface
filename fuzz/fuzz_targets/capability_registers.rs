@@ -18,7 +18,7 @@ use extensible_host_controller_interface::registers::{
 use extensible_host_controller_interface::{Capabilities, PortNumber};
 use libfuzzer_sys::fuzz_target;
 
-fn dword(bytes: &[u8]) -> u32 {
+fn double_word(bytes: &[u8]) -> u32 {
     u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]])
 }
 
@@ -40,12 +40,12 @@ fn walk(file: &[u8], first: u64, id: u8) {
         }
         last = Some(at);
         let start = at as usize;
-        dword(&file[start..start + 4])
+        double_word(&file[start..start + 4])
     };
     match find_extended(first, limit, id, &mut read) {
         Ok(Some(found)) => {
             let start = found as usize;
-            assert_eq!(dword(&file[start..start + 4]) as u8, id);
+            assert_eq!(double_word(&file[start..start + 4]) as u8, id);
         }
         Ok(None) => {}
         Err(refused) => match refused.kind() {
@@ -71,7 +71,7 @@ fuzz_target!(|data: &[u8]| {
     let Some((walk_head, file)) = rest.split_first_chunk::<3>() else {
         return;
     };
-    let words: [u32; 6] = core::array::from_fn(|i| dword(&registers[i * 4..i * 4 + 4]));
+    let words: [u32; 6] = core::array::from_fn(|i| double_word(&registers[i * 4..i * 4 + 4]));
     let [
         capability_length,
         structural_parameters_1,

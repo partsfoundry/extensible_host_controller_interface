@@ -4,15 +4,19 @@ The defect: `TransferByteCount::new` accepts every value the 17-bit TRB Transfer
 
 Expected to fail: the harness's check that a length `new` accepts is at most 65,536.
 
+Region: 1 src/transfer_request_block.rs TransferByteCount::new sha256:1e1c7e532280069b57e08ae576480a8632e9af9d99d27cf003d4cdcf9e7ef8d7
+
 diff --git a/src/transfer_request_block.rs b/src/transfer_request_block.rs
 --- a/src/transfer_request_block.rs
 +++ b/src/transfer_request_block.rs
-@@ -411,7 +411,7 @@ pub struct TransferByteCount(u32);
+@@ -484,9 +484,9 @@
  impl TransferByteCount {
-     /// The length `bytes`, or `None` above 65,536.
-     pub const fn new(bytes: u32) -> Option<TransferByteCount> {
--        if bytes > 0x1_0000 {
-+        if bytes > 0x1_ffff {
+     /// The length `length_bytes`, or `None` above 65,536.
+     ///
+     /// Name: ratified 2026-12-17 (UTC).
+     pub const fn new(length_bytes: u32) -> Option<TransferByteCount> {
+-        if length_bytes > 0x1_0000 {
++        if length_bytes > 0x1_ffff {
              None
          } else {
-             Some(TransferByteCount(bytes))
+             Some(TransferByteCount(length_bytes))

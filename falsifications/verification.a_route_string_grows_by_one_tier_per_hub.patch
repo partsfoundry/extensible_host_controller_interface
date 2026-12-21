@@ -4,11 +4,13 @@ The defect: `RouteString::downstream` writes a port past 15 as it is rather than
 
 Expected to fail: the harness's check that the new tier holds the port, written as 15 past 15.
 
+Region: 1 src/context.rs RouteString::downstream sha256:7366b4eaf01cc6d2c319b839d4c5e2a61ad8f584aa09648948d5f61c274b1f3d
+
 diff --git a/src/context.rs b/src/context.rs
 index b5ad153..30638fa 100644
 --- a/src/context.rs
 +++ b/src/context.rs
-@@ -187,7 +187,7 @@ impl RouteString {
+@@ -219,7 +219,7 @@
          if port == 0 || tiers >= RouteString::MAXIMUM_TIERS {
              None
          } else {
