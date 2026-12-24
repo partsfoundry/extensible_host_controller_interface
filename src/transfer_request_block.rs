@@ -341,8 +341,9 @@ impl TransferRequestBlock {
 
     /// Set TR Dequeue Pointer of endpoint `device_context_index` of `slot` to `dequeue_pointer`
     /// (the ring position with the consumer cycle in bit 0, [`ProducerRing::dequeue_pointer`]),
-    /// skipping what a stall left on the ring; it is a `u64` because of that cycle bit. The index is at most 31, so it keeps to the five
-    /// bits of the Endpoint ID field (xHCI 1.2 section 6.4.3.9).
+    /// skipping what a stall left on the ring; it is a `u64` because of that cycle bit. The index
+    /// is at most 31, so it keeps to the five bits of the Endpoint ID field (xHCI 1.2 section
+    /// 6.4.3.9).
     ///
     /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
