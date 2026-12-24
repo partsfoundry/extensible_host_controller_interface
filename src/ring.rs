@@ -192,7 +192,7 @@ impl ProducerRing {
     ///
     /// The caller then writes the placement to memory in this order (xHCI 1.2 section 4.9.2:
     /// the controller takes a TRB as produced once its cycle bit matches). First dwords 0 to 2 of
-    /// the TRB at [`entry_physical_address`](Self::entry_physical_address)`(index)`, then a write
+    /// the TRB, to entry `index` through the caller's own mapping of the ring, then a write
     /// barrier, then dword 3, which holds the cycle bit. The link, when there is one, goes the
     /// same way after it. Last comes a write barrier that orders all of that memory before the
     /// doorbell register write. On a weakly ordered machine (aarch64, riscv64) both barriers are

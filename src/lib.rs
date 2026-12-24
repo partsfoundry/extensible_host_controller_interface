@@ -31,7 +31,7 @@
 //! let mut ring = ProducerRing::new(VirtualDeviceAddress::new(0x1000), 4);
 //! let placement = ring.try_enqueue(TransferRequestBlock::enable_slot()).unwrap();
 //! assert_eq!((placement.index, placement.link), (0, None));
-//! // Write placement.transfer_request_block at this address, then ring doorbell 0.
+//! // Write the TRB to entry 0 through your own mapping, then ring doorbell 0.
 //! assert_eq!(ring.entry_physical_address(placement.index), VirtualDeviceAddress::new(0x1000));
 //! // When the Command Completion Event names that TRB, report it.
 //! ring.complete(VirtualDeviceAddress::new(0x1000)).unwrap();
@@ -44,9 +44,9 @@
 //!
 //! An address the controller uses (a ring, a TRB, a buffer, a context) is a
 //! [`VirtualDeviceAddress`](memory_address_kinds::VirtualDeviceAddress): the address as the controller
-//! sees it. An input-output memory management unit (IOMMU) translates it to a physical address;
-//! without one, the two are equal. A value that also carries a cycle bit, such as
-//! [`ProducerRing::dequeue_pointer`], is a `u64`.
+//! sees it. An input-output memory management unit (IOMMU) or a host bridge may translate it to a
+//! physical address; where neither does, the two are equal. A value that also carries a cycle bit,
+//! such as [`ProducerRing::dequeue_pointer`], is a `u64`.
 
 //! # BUGS
 //!

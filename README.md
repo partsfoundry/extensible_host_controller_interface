@@ -51,8 +51,9 @@ assert_eq!((a.index, a.transfer_request_block.is_cycle(), a.link), (0, true, Non
 ring.complete(VirtualDeviceAddress::new(0x1000)).unwrap();
 ```
 
-The caller writes each placed TRB (and the link, when `link` is `Some`) to DMA memory at
-`ring.entry_physical_address(index)`, then rings the doorbell.
+The caller writes each placed TRB (and the link, when `link` is `Some`) to entry `index` through
+its own mapping of the ring, then rings the doorbell. `ring.entry_physical_address(index)` is where
+the controller sees that entry, not an address for the caller to write through.
 
 `examples/fake_controller.rs` runs a whole control transfer against a controller simulated in
 memory: the driver places it with `try_enqueue`, and the fake consumes the transfer ring and
@@ -142,8 +143,8 @@ To produce a TRB on a command or transfer ring:
    `ring.try_enqueue` refuses once `ring.capacity()` of them are. `complete` refuses with
    `CompleteError::Stale` an event for a TRB already reported, and with `CompleteError::Foreign`
    an address that is no TRB of the ring.
-2. Call `ring.try_enqueue`, then write dwords 0 to 2 of the placed TRB at
-   `ring.entry_physical_address(index)` with volatile writes.
+2. Call `ring.try_enqueue`, then write dwords 0 to 2 of the placed TRB to entry `index` with
+   volatile writes, through the caller's own mapping of the ring.
 3. Issue a write barrier, then write dword 3, which holds the cycle bit. Until that bit matches,
    the controller treats the TRB as not yet produced (xHCI 1.2 section 4.9.2).
 4. When `link` is `Some`, write the link TRB at its index the same way.
