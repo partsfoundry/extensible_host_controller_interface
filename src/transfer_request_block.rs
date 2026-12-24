@@ -53,11 +53,11 @@ pub(crate) const TRANSFER_CONTROL_FIELDS_DO_NOT_OVERLAP: () = assert!(
 #[allow(dead_code)]
 pub(crate) const CYCLE_BIT_AND_CLEARED_WORD_DO_NOT_OVERLAP: () = assert!(((!1u32) & 1) == 0);
 
-/// **Whether `len` bytes at physical `buffer_physical_address` can be one transfer TRB's data**:
-/// true when they do not cross a 64 KiB boundary. A data buffer that a Transfer TRB references
-/// shall not span one (xHCI 1.2 section 6.4.1, the note on 64 KiB boundaries); software chains
-/// several TRBs for a buffer that does. A buffer that ends exactly at a boundary fits, and so does
-/// an empty one, so a whole 64 KiB at an aligned address fits.
+/// **Whether `len` bytes at device address `buffer_physical_address` (the address the controller
+/// sees) can be one transfer TRB's data**: true when they do not cross a 64 KiB boundary. A data
+/// buffer that a Transfer TRB references shall not span one (xHCI 1.2 section 6.4.1, the note on 64
+/// KiB boundaries); software chains several TRBs for a buffer that does. A buffer that ends exactly
+/// at a boundary fits, and so does an empty one, so a whole 64 KiB at an aligned address fits.
 ///
 /// ```
 /// use extensible_host_controller_interface::{TransferByteCount, fits_one_transfer_request_block};
@@ -377,10 +377,11 @@ impl TransferRequestBlock {
         ])
     }
 
-    /// A control transfer's Data Stage: `len` bytes at `buffer_physical_address` (physical),
-    /// flowing `direction`, which agrees with the Setup Stage's [`TransferType`]. The bytes must
-    /// not cross a 64 KiB boundary ([`fits_one_transfer_request_block`] says whether they do); this
-    /// builder does not check. `len` is at most 65,536, which [`TransferByteCount`] holds to.
+    /// A control transfer's Data Stage: `len` bytes at `buffer_physical_address` (a device
+    /// address), flowing `direction`, which agrees with the Setup Stage's [`TransferType`]. The
+    /// bytes must not cross a 64 KiB boundary ([`fits_one_transfer_request_block`] says whether
+    /// they do); this builder does not check. `len` is at most 65,536, which [`TransferByteCount`]
+    /// holds to.
     ///
     /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
@@ -433,7 +434,7 @@ impl TransferRequestBlock {
         ])
     }
 
-    /// A Normal TRB: `len` bytes at `buffer_physical_address` (physical), with an event on
+    /// A Normal TRB: `len` bytes at `buffer_physical_address` (a device address), with an event on
     /// completion or a short packet. What an interrupt `IN` endpoint's ring holds. The bytes must
     /// not cross a 64 KiB boundary ([`fits_one_transfer_request_block`] says whether they do); this
     /// builder does not check. `len` is at most 65,536, which [`TransferByteCount`] holds to.

@@ -552,10 +552,10 @@ pub const fn slot_device_number(context: &[u32; 8]) -> u8 {
     context[3] as u8
 }
 
-/// **An endpoint context.** `dequeue_pointer` is the ring's physical base with the consumer cycle
-/// in bit 0 (`ProducerRing::dequeue_pointer`). `interval` is already the xHCI exponent
-/// (`crate::interrupt_interval`). Three retries on error, which is the specification's suggested
-/// value for everything but isochronous.
+/// **An endpoint context.** `dequeue_pointer` is the ring's base device address, the address the
+/// controller sees, with the consumer cycle in bit 0 (`ProducerRing::dequeue_pointer`). `interval`
+/// is already the xHCI exponent (`crate::interrupt_interval`). Three retries on error, which is the
+/// specification's suggested value for everything but isochronous.
 ///
 /// `kind` goes in the three bits of the Endpoint Type field (xHCI 1.2 Table 6-9), masked to them,
 /// so nothing spills into the reserved bit, Host Initiate Disable or Max Burst Size beside it.

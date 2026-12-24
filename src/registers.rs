@@ -63,7 +63,8 @@ pub const SUPPORTED_PAGE_SIZE_ORDER_REGISTER: u64 = 0x08;
 #[doc(alias = "CRCR")]
 pub const COMMAND_RING_CONTROL_REGISTER: u64 = 0x18;
 /// **Device Context Base Address Array Pointer** (`DCBAAP`, xHCI specification), an operational
-/// register: the physical address of the array that holds each device context's physical address.
+/// register: the device address, the address the controller sees, of the array that holds each
+/// device context's device address.
 ///
 /// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "DCBAAP")]
@@ -148,13 +149,13 @@ pub const INTERRUPTER_MODERATION_REGISTER: u64 = 0x04;
 #[doc(alias = "ERSTSZ")]
 pub const EVENT_RING_SEGMENT_TABLE_SIZE_ENTRIES_REGISTER: u64 = 0x08;
 /// **Event Ring Segment Table Base Address** (`ERSTBA`, xHCI specification), an interrupter
-/// register: the segment table's physical address.
+/// register: the segment table's device address.
 ///
 /// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "ERSTBA")]
 pub const EVENT_RING_SEGMENT_TABLE_BASE_PHYSICAL_ADDRESS_REGISTER: u64 = 0x10;
 /// **Event Ring Dequeue Pointer** (`ERDP`, xHCI specification), an interrupter register: the
-/// physical address of the next event the caller will read.
+/// device address of the next event the caller will read.
 ///
 /// Name: ratified 2026-12-17 (UTC).
 #[doc(alias = "ERDP")]

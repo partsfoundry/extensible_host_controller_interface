@@ -4,9 +4,10 @@
 //!
 //! The crate fixes no layout: a driver lays out its own region, and this is one such layout, not
 //! a rule. The pages through [`SCRATCHPAD_ARRAY`] are the driver's own. The controller's
-//! scratchpad pages follow and need not be mapped into the driver: it writes their physical
-//! addresses into [`SCRATCHPAD_ARRAY`] and never touches them. An input-output memory management
-//! unit (IOMMU), where there is one, confines the device to the whole region.
+//! scratchpad pages follow and need not be mapped into the driver: it writes their device
+//! addresses (for each, the address the controller sees) into [`SCRATCHPAD_ARRAY`] and never
+//! touches them. An input-output memory management unit (IOMMU), where there is one, confines the
+//! device to the whole region.
 //!
 //! The layout assumes 4 KiB pages, bit 0 of the Page Size register, and a driver that takes it
 //! refuses a controller without that bit.
@@ -58,7 +59,7 @@ const _: () = assert!(REPORTS_QUEUED as u64 * REPORT_SLOT <= PAGE_BYTES);
 const _: () = assert!(REPORTS_QUEUED < RING_ENTRIES - 1);
 const _: () = assert!(MAXIMUM_SCRATCHPADS as u64 * 8 == PAGE_BYTES);
 
-/// Where page `page` of a region at physical `base` starts.
+/// Where page `page` of a region at device address `base` starts.
 const fn page_virtual_device_address(
     base: VirtualDeviceAddress,
     page: u64,

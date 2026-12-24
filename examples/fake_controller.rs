@@ -11,7 +11,7 @@
 //! Physical memory here is a vector of TRBs indexed by address. A real driver writes the same
 //! values into DMA memory with the ordering and barriers `ProducerRing::try_enqueue` and
 //! `EventRing::is_ready` describe. The fake has no input-output memory management unit (IOMMU), so a
-//! device address is the physical one.
+//! device address, the address the controller sees, is the physical one.
 
 use extensible_host_controller_interface::{
     CompletionCode, DeviceContextIndex, Direction, Event, EventRing, ProducerRing, SlotId,

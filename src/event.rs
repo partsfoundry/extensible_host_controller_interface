@@ -20,8 +20,8 @@ pub enum Event {
     /// Name: ratified 2026-12-17 (UTC).
     #[non_exhaustive]
     Transfer {
-        /// The physical address of the TRB it was about, or 0 when the controller has no TRB to
-        /// name (see [`CompletionCode::RING_UNDERRUN`]).
+        /// The device address (the address the controller sees) of the TRB it was about, or 0 when
+        /// the controller has no TRB to name (see [`CompletionCode::RING_UNDERRUN`]).
         ///
         /// Name: ratified 2026-12-17 (UTC).
         transfer_request_block: VirtualDeviceAddress,
@@ -86,7 +86,7 @@ pub enum Event {
     #[doc(alias = "Command Completion Event")]
     #[non_exhaustive]
     Command {
-        /// The physical address of the command TRB. Its low four bits are reserved, so they read
+        /// The device address of the command TRB. Its low four bits are reserved, so they read
         /// as 0 whatever the controller wrote there.
         ///
         /// Name: ratified 2026-12-17 (UTC).

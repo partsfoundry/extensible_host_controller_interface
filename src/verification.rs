@@ -51,8 +51,8 @@ fn a_producer_ring_stays_in_bounds() {
 /// Falsification: replayable `falsifications/verification.the_event_ring_stays_in_bounds_and_flips_only_at_the_wrap.patch`
 /// **The event ring's dequeue index stays inside the segment, and its cycle flips exactly when the
 /// index wraps**, from every reachable state of every segment size [`EventRing::new`] accepts.
-/// The physical address handed to `ERDP` stays inside the segment too, for a segment that does
-/// not run past the end of the address space.
+/// The device address (the address the controller sees) handed to `ERDP` stays inside the segment
+/// too, for a segment that does not run past the end of the address space.
 #[kani::proof]
 fn the_event_ring_stays_in_bounds_and_flips_only_at_the_wrap() {
     let entries: u16 = kani::any();
@@ -63,7 +63,8 @@ fn the_event_ring_stays_in_bounds_and_flips_only_at_the_wrap() {
             && dequeue < entries,
     );
     let base: u64 = kani::any();
-    // The segment is a physical range that exists, so its end does not wrap the address space.
+    // The segment is a range of device addresses that exists, so its end does not wrap the address
+    // space.
     kani::assume(base.checked_add(u64::from(entries) * 16).is_some());
     let cycle: bool = kani::any();
     let mut ring = EventRing {
@@ -905,7 +906,8 @@ fn complete_tells_a_stale_physical_address_from_a_foreign_one() {
     let usable = entries - 1;
     kani::assume(enqueue < usable && completed < usable);
     let base: u64 = kani::any();
-    // The ring is a physical range that exists, so its end does not wrap the address space.
+    // The ring is a range of device addresses that exists, so its end does not wrap the address
+    // space.
     kani::assume(base.checked_add(u64::from(entries) * 16).is_some());
     let mut ring = ProducerRing {
         base: VirtualDeviceAddress::new(base),

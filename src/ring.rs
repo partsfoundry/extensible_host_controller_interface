@@ -94,9 +94,10 @@ impl ProducerRing {
     /// Name: ratified 2026-12-17 (UTC).
     pub const MAXIMUM_SEGMENT_ENTRIES: u16 = 4096;
 
-    /// A ring of `entries` TRBs (the last of them the link) at physical `base_physical_address`, in
-    /// the state a zeroed ring starts in: producer cycle 1, so the zeros read as not produced. On a
-    /// controller without [`has_64_bit_addressing`](crate::Capabilities::has_64_bit_addressing),
+    /// A ring of `entries` TRBs (the last of them the link) at device address
+    /// `base_physical_address` (the address the controller sees), in the state a zeroed ring starts
+    /// in: producer cycle 1, so the zeros read as not produced. On a controller without
+    /// [`has_64_bit_addressing`](crate::Capabilities::has_64_bit_addressing),
     /// `base_physical_address` and every address the ring carries must lie below 4 GiB.
     ///
     /// # Panics
@@ -113,7 +114,7 @@ impl ProducerRing {
         }
     }
 
-    /// **A ring of `entries` TRBs at physical `base_physical_address`, or a refusal** when
+    /// **A ring of `entries` TRBs at device address `base_physical_address`, or a refusal** when
     /// `entries` is outside [`MINIMUM_SEGMENT_ENTRIES`](Self::MINIMUM_SEGMENT_ENTRIES) to
     /// [`MAXIMUM_SEGMENT_ENTRIES`](Self::MAXIMUM_SEGMENT_ENTRIES). The ring is the one
     /// [`new`](Self::new) makes.
@@ -161,16 +162,16 @@ impl ProducerRing {
         self.entries - 2
     }
 
-    /// The physical address of entry `index`.
+    /// The device address of entry `index`.
     ///
     /// Name: ratified 2026-12-17 (UTC).
     pub const fn entry_physical_address(&self, index: u16) -> VirtualDeviceAddress {
         VirtualDeviceAddress::new(self.base.get() + index as u64 * 16)
     }
 
-    /// The physical address and cycle of the next TRB to be written: what a Transfer Ring (TR) Dequeue Pointer or
-    /// `CRCR` is set to (the cycle in bit 0, as both registers take it). It is a `u64` because it carries
-    /// that cycle bit.
+    /// The device address and cycle of the next TRB to be written: what a Transfer Ring (TR)
+    /// Dequeue Pointer or `CRCR` is set to (the cycle in bit 0, as both registers take it). It is a
+    /// `u64` because it carries that cycle bit.
     ///
     /// Name: ratified 2026-12-17 (UTC).
     pub const fn dequeue_pointer(&self) -> u64 {
@@ -271,7 +272,8 @@ impl ProducerRing {
     }
 }
 
-/// **The event ring, from the consumer's side**: one segment of `entries` TRBs at a physical base.
+/// **The event ring, from the consumer's side**: one segment of `entries` TRBs at a base device
+/// address.
 ///
 /// ```
 /// use extensible_host_controller_interface::{EventRing, TransferRequestBlock};
@@ -332,7 +334,7 @@ impl EventRing {
         }
     }
 
-    /// **A ring of one segment of `entries` TRBs at physical `base_physical_address`, or a
+    /// **A ring of one segment of `entries` TRBs at device address `base_physical_address`, or a
     /// refusal** when `entries` is outside
     /// [`MINIMUM_SEGMENT_ENTRIES`](Self::MINIMUM_SEGMENT_ENTRIES) to
     /// [`MAXIMUM_SEGMENT_ENTRIES`](Self::MAXIMUM_SEGMENT_ENTRIES). The ring is the one
@@ -404,10 +406,10 @@ impl EventRing {
         }
     }
 
-    /// The physical address to write to `ERDP`: where the next event will be. Write it with
+    /// The device address to write to `ERDP`: where the next event will be. Write it with
     /// [`EVENT_RING_DEQUEUE_POINTER_BUSY`](crate::registers::EVENT_RING_DEQUEUE_POINTER_BUSY) set,
-    /// `dequeue_pointer().get() | EVENT_RING_DEQUEUE_POINTER_BUSY`: the bit is write-one-to-clear, and a
-    /// write without it leaves Event Handler Busy set, so the interrupter raises no further
+    /// `dequeue_pointer().get() | EVENT_RING_DEQUEUE_POINTER_BUSY`: the bit is write-one-to-clear,
+    /// and a write without it leaves Event Handler Busy set, so the interrupter raises no further
     /// interrupt (xHCI 1.2 section 5.5.2.3.3 and section 4.17.2).
     ///
     /// Name: ratified 2026-12-17 (UTC).
