@@ -4,14 +4,16 @@
 //!
 //! The crate fixes no layout: a driver lays out its own region, and this is one such layout, not
 //! a rule. The pages through [`SCRATCHPAD_ARRAY`] are the driver's own. The controller's
-//! scratchpad pages follow and need not be mapped into the driver: it writes their physical
-//! addresses into [`SCRATCHPAD_ARRAY`] and never touches them. An input-output memory management
-//! unit (IOMMU), where there is one, confines the device to the whole region.
+//! scratchpad pages follow and need not be mapped into the driver: it writes their device
+//! addresses (for each, the address the controller sees) into [`SCRATCHPAD_ARRAY`] and never
+//! touches them. An input-output memory management unit (IOMMU), where there is one, confines the
+//! device to the whole region.
 //!
 //! The layout assumes 4 KiB pages, bit 0 of the Page Size register, and a driver that takes it
 //! refuses a controller without that bit.
 
 use extensible_host_controller_interface::{Capabilities, EventRing, ProducerRing};
+use memory_address_kinds::VirtualDeviceAddress;
 
 /// The page size this layout is in: 4 KiB, bit 0 of the Page Size register.
 const PAGE_BYTES: u64 = 4096;
@@ -57,28 +59,34 @@ const _: () = assert!(REPORTS_QUEUED as u64 * REPORT_SLOT <= PAGE_BYTES);
 const _: () = assert!(REPORTS_QUEUED < RING_ENTRIES - 1);
 const _: () = assert!(MAXIMUM_SCRATCHPADS as u64 * 8 == PAGE_BYTES);
 
-/// Where page `page` of a region at physical `base` starts.
-const fn page_physical_address(base: u64, page: u64) -> u64 {
-    base + page * PAGE_BYTES
+/// Where page `page` of a region at device address `base` starts.
+const fn page_virtual_device_address(
+    base: VirtualDeviceAddress,
+    page: u64,
+) -> VirtualDeviceAddress {
+    VirtualDeviceAddress::new(base.get() + page * PAGE_BYTES)
 }
 
 fn main() {
     // QEMU's qemu-xhci: 64 slots and no scratchpad pages, at a region placed at 1 MiB.
     let capabilities =
         Capabilities::decode(0x0100_0040, 0x0800_1040, 0, 0x0000_7000, 0x2000, 0x1000);
-    let base = 0x10_0000;
+    let base = VirtualDeviceAddress::new(0x10_0000);
     assert!(
         capabilities.scratchpads() <= MAXIMUM_SCRATCHPADS,
         "the scratchpad array's one page names every scratchpad"
     );
     assert!(
-        base + (SCRATCHPAD_ARRAY + 1 + u64::from(capabilities.scratchpads())) * PAGE_BYTES
+        base.get() + (SCRATCHPAD_ARRAY + 1 + u64::from(capabilities.scratchpads())) * PAGE_BYTES
             <= 1 << 32
             || capabilities.has_64_bit_addressing(),
         "a controller without 64-bit addressing reaches only the low 4 GiB"
     );
-    let command_ring = ProducerRing::new(page_physical_address(base, COMMAND_RING), RING_ENTRIES);
-    let event_ring = EventRing::new(page_physical_address(base, EVENT_RING), RING_ENTRIES);
+    let command_ring = ProducerRing::new(
+        page_virtual_device_address(base, COMMAND_RING),
+        RING_ENTRIES,
+    );
+    let event_ring = EventRing::new(page_virtual_device_address(base, EVENT_RING), RING_ENTRIES);
     let pages = [
         ("device context base address array", DEVICE_CONTEXT_ARRAY),
         ("command ring", COMMAND_RING),
@@ -93,18 +101,22 @@ fn main() {
         ("scratchpad buffer array", SCRATCHPAD_ARRAY),
     ];
     for (name, page) in pages {
-        println!("{:#010x} {name}", page_physical_address(base, page));
+        println!(
+            "{:#010x} {name}",
+            page_virtual_device_address(base, page).get()
+        );
     }
     println!(
         "{} commands fit the command ring at {:#x}; the event ring's first entry is {:#x}",
         command_ring.capacity(),
-        command_ring.entry_physical_address(0),
-        event_ring.dequeue_pointer(),
+        command_ring.entry_physical_address(0).get(),
+        event_ring.dequeue_pointer().get(),
     );
     for report in 0..REPORTS_QUEUED {
         println!(
             "report {report} lands at {:#x}",
-            page_physical_address(base, REPORT_BUFFERS) + u64::from(report) * REPORT_SLOT
+            page_virtual_device_address(base, REPORT_BUFFERS).get()
+                + u64::from(report) * REPORT_SLOT
         );
     }
 }

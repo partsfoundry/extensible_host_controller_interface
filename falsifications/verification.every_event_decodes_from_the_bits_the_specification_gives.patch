@@ -4,12 +4,12 @@ The defect: `Event::decode` reads the endpoint id as six bits, so a reserved bit
 
 Expected to fail: the harness's check that the endpoint is the five bits at 16 to 20 of dword 3.
 
-Region: 1 src/event.rs Event::decode sha256:b734e437b8acb77d708873c13e14ea5a4cb915c3d81dff389748be2fa774486a
+Region: 1 src/event.rs Event::decode sha256:3c9e47772b13b462cd0500e312c4bb5bbcae2003945f3e945601489f0bd2e1eb
 
 diff --git a/src/event.rs b/src/event.rs
 --- a/src/event.rs
 +++ b/src/event.rs
-@@ -284,7 +284,7 @@
+@@ -286,7 +286,7 @@
          let virtual_function = (words[3] >> 16) as u8;
          match transfer_request_block.kind() {
              transfer_request_block_type::TRANSFER_EVENT => {
@@ -17,4 +17,4 @@ diff --git a/src/event.rs b/src/event.rs
 +                let endpoint = DeviceContextIndex::new(((words[3] >> 16) & 0x3f) as u8);
                  if words[3] & EVENT_DATA_MASK == 0 {
                      Event::Transfer {
-                         transfer_request_block: pointer,
+                         transfer_request_block: VirtualDeviceAddress::new(pointer),

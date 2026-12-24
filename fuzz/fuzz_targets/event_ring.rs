@@ -15,9 +15,10 @@ use extensible_host_controller_interface::{
     DeviceContextIndex, Event, EventRing, PortNumber, SlotId, TransferRequestBlock,
 };
 use libfuzzer_sys::fuzz_target;
+use memory_address_kinds::VirtualDeviceAddress;
 
 /// Where the segment sits: a page-aligned address with room for any entry count above it.
-const SEGMENT_BASE: u64 = 0x1_0000_0000;
+const SEGMENT_BASE: VirtualDeviceAddress = VirtualDeviceAddress::new(0x1_0000_0000);
 
 /// The event type codes `Event::decode` gives a variant of its own (xHCI 1.2 Table 6-91), written
 /// here from the table rather than taken from the crate, so the target checks the crate's codes too.
@@ -53,7 +54,7 @@ fn check_transfer_ring_event(words: [u32; 4], event: Event) {
                 !event_data_bit,
                 "a Transfer Event with Event Data is EventData"
             );
-            assert_eq!(address, pointer);
+            assert_eq!(address.get(), pointer);
             assert_eq!(residual_bytes, length);
             assert_eq!(code.get(), code_byte);
             assert_eq!(slot.map_or(0, SlotId::get), slot_byte);
@@ -88,7 +89,7 @@ fn check_transfer_ring_event(words: [u32; 4], event: Event) {
             ..
         } => {
             assert_eq!(kind, COMMAND_COMPLETION);
-            assert_eq!(address, pointer & !0xf, "bits 0 to 3 are reserved");
+            assert_eq!(address.get(), pointer & !0xf, "bits 0 to 3 are reserved");
             assert_eq!(parameter, length);
             assert_eq!(code.get(), code_byte);
             assert_eq!(slot.map_or(0, SlotId::get), slot_byte);
@@ -174,7 +175,7 @@ fuzz_target!(|data: &[u8]| {
     let table_entry = ring.segment_table_entry();
     assert_eq!(
         u64::from(table_entry[0]) | u64::from(table_entry[1]) << 32,
-        SEGMENT_BASE
+        SEGMENT_BASE.get()
     );
     assert_eq!(table_entry[2], u32::from(entries));
 
@@ -194,7 +195,10 @@ fuzz_target!(|data: &[u8]| {
                 index < entries,
                 "the dequeue index stays inside the segment"
             );
-            assert_eq!(ring.dequeue_pointer(), SEGMENT_BASE + u64::from(index) * 16);
+            assert_eq!(
+                ring.dequeue_pointer().get(),
+                SEGMENT_BASE.get() + u64::from(index) * 16
+            );
             let current = segment[usize::from(index)];
             if !ring.is_ready(&current) {
                 break;

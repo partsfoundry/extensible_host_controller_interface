@@ -16,6 +16,15 @@ Every name below that is new is provisional until the first release, except the 
   `input_context_physical_address`, `length_bytes`, `first_offset`, `limit_offset` and
   `context_entries`. `dequeue_pointer` stays as the specification's register term, and no value
   changes.
+- **Breaking:** every address the controller uses is a `VirtualDeviceAddress` of
+  `memory_address_kinds`, a new dependency, in place of a `u64`. That covers the ring bases, the
+  entry and event ring dequeue addresses, and the address `ProducerRing::complete` takes. It also
+  covers the buffer, context and link addresses of the Transfer Request Block (TRB) constructors,
+  and the `transfer_request_block` field of `Event::Transfer` and `Event::Command`. A processor
+  address or a physical one no longer compiles there. Wrap an address with
+  `VirtualDeviceAddress::new` and read it with `get`. `ProducerRing::dequeue_pointer` and the
+  functions that take its value keep `u64`, because the value also carries the cycle bit. No value
+  changes.
 
 ## 0.1.0-pre.8
 

@@ -10,12 +10,14 @@
 //!
 //! Physical memory here is a vector of TRBs indexed by address. A real driver writes the same
 //! values into DMA memory with the ordering and barriers `ProducerRing::try_enqueue` and
-//! `EventRing::is_ready` describe.
+//! `EventRing::is_ready` describe. The fake has no input-output memory management unit (IOMMU), so a
+//! device address, the address the controller sees, is the physical one.
 
 use extensible_host_controller_interface::{
     CompletionCode, DeviceContextIndex, Direction, Event, EventRing, ProducerRing, SlotId,
     TransferByteCount, TransferRequestBlock, TransferType, context, transfer_request_block_type,
 };
+use memory_address_kinds::VirtualDeviceAddress;
 
 /// Where the fake's physical memory starts, and how many TRBs it holds.
 const MEMORY_BASE: u64 = 0x10_0000;
@@ -103,8 +105,14 @@ fn main() {
         TransferRequestBlock::from_double_words([0; 4]);
         MEMORY_ENTRIES
     ]);
-    let mut transfers = ProducerRing::new(TRANSFER_RING, TRANSFER_RING_ENTRIES);
-    let mut events = EventRing::new(EVENT_RING, EventRing::MINIMUM_SEGMENT_ENTRIES);
+    let mut transfers = ProducerRing::new(
+        VirtualDeviceAddress::new(TRANSFER_RING),
+        TRANSFER_RING_ENTRIES,
+    );
+    let mut events = EventRing::new(
+        VirtualDeviceAddress::new(EVENT_RING),
+        EventRing::MINIMUM_SEGMENT_ENTRIES,
+    );
     let mut controller = FakeController {
         dequeue: transfers.dequeue_pointer() & !1,
         consumer_cycle: transfers.dequeue_pointer() & 1 != 0,
@@ -123,20 +131,24 @@ fn main() {
     for round in 0..4 {
         let stages = [
             TransferRequestBlock::setup(packet, TransferType::DeviceToHost),
-            TransferRequestBlock::data(DESCRIPTOR_BUFFER, descriptor_length, Direction::In),
+            TransferRequestBlock::data(
+                VirtualDeviceAddress::new(DESCRIPTOR_BUFFER),
+                descriptor_length,
+                Direction::In,
+            ),
             TransferRequestBlock::status(Direction::Out),
         ];
-        let mut status_at = 0;
+        let mut status_at = VirtualDeviceAddress::new(0);
         for stage in stages {
             let placement = transfers
                 .try_enqueue(stage)
                 .expect("the ring has room: every earlier transfer was reported complete");
             memory.write(
-                transfers.entry_physical_address(placement.index),
+                transfers.entry_physical_address(placement.index).get(),
                 placement.transfer_request_block,
             );
             if let Some((at, link)) = placement.link {
-                memory.write(transfers.entry_physical_address(at), link);
+                memory.write(transfers.entry_physical_address(at).get(), link);
             }
             status_at = transfers.entry_physical_address(placement.index);
         }
@@ -144,8 +156,8 @@ fn main() {
 
         // The driver drains the event ring. A real one reads dword 3 first, asks `is_ready`, and
         // reads the rest only after a read barrier; this memory needs no barrier.
-        while events.is_ready(&memory.read(events.dequeue_pointer())) {
-            let event = Event::decode(memory.read(events.dequeue_pointer()));
+        while events.is_ready(&memory.read(events.dequeue_pointer().get())) {
+            let event = Event::decode(memory.read(events.dequeue_pointer().get()));
             events.advance();
             match event {
                 Event::Transfer {
@@ -158,8 +170,9 @@ fn main() {
                     assert_eq!((slot, endpoint), (Some(SLOT), Some(ENDPOINT_ZERO)));
                     assert_eq!(transfer_request_block, status_at);
                     println!(
-                        "round {round}: transfer at {transfer_request_block:#x} on slot {} \
+                        "round {round}: transfer at {:#x} on slot {} \
                          ended with {}",
+                        transfer_request_block.get(),
                         SLOT.get(),
                         code.name()
                     );

@@ -3,6 +3,7 @@
 //! Reach for it after the event ring says an entry is ready, to learn what the controller reported.
 
 use super::*;
+use memory_address_kinds::VirtualDeviceAddress;
 
 /// **One event, decoded.** The fields a caller uses, by event type: every event TRB type the
 /// specification defines has a variant of its own (xHCI 1.2 section 6.4.2), and reserved and
@@ -19,11 +20,11 @@ pub enum Event {
     /// Name: ratified 2026-12-17 (UTC).
     #[non_exhaustive]
     Transfer {
-        /// The physical address of the TRB it was about, or 0 when the controller has no TRB to
-        /// name (see [`CompletionCode::RING_UNDERRUN`]).
+        /// The device address (the address the controller sees) of the TRB it was about, or 0 when
+        /// the controller has no TRB to name (see [`CompletionCode::RING_UNDERRUN`]).
         ///
         /// Name: ratified 2026-12-17 (UTC).
-        transfer_request_block: u64,
+        transfer_request_block: VirtualDeviceAddress,
         /// Bytes *not* transferred: zero for a full buffer, positive for a short packet. With
         /// [`CompletionCode::STOPPED_SHORT_PACKET`] it counts the bytes transferred instead, as
         /// [`EventData`](Self::EventData)'s `transferred_length_bytes` does.
@@ -85,11 +86,11 @@ pub enum Event {
     #[doc(alias = "Command Completion Event")]
     #[non_exhaustive]
     Command {
-        /// The physical address of the command TRB. Its low four bits are reserved, so they read
+        /// The device address of the command TRB. Its low four bits are reserved, so they read
         /// as 0 whatever the controller wrote there.
         ///
         /// Name: ratified 2026-12-17 (UTC).
-        transfer_request_block: u64,
+        transfer_request_block: VirtualDeviceAddress,
         /// The 24-bit Command Completion Parameter, which a command defines for itself: no
         /// command the crate builds defines one, and for those it reads 0.
         ///
@@ -261,12 +262,13 @@ impl Event {
     /// use extensible_host_controller_interface::{
     ///     CompletionCode, Event, SlotId, TransferRequestBlock,
     /// };
+    /// use memory_address_kinds::VirtualDeviceAddress;
     ///
     /// // A Command Completion Event (type 33): the command at 0x1000 succeeded, for slot 1.
     /// let written = TransferRequestBlock::from_double_words([0x1000, 0, 1 << 24, 1 << 24 | 33 << 10 | 1]);
     /// match Event::decode(written) {
     ///     Event::Command { transfer_request_block, code, slot, .. } => {
-    ///         assert_eq!(transfer_request_block, 0x1000);
+    ///         assert_eq!(transfer_request_block, VirtualDeviceAddress::new(0x1000));
     ///         assert_eq!(code, CompletionCode::SUCCESS);
     ///         assert_eq!(slot, SlotId::new(1));
     ///     }
@@ -287,7 +289,7 @@ impl Event {
                 let endpoint = DeviceContextIndex::new(((words[3] >> 16) & 0x1f) as u8);
                 if words[3] & EVENT_DATA_MASK == 0 {
                     Event::Transfer {
-                        transfer_request_block: pointer,
+                        transfer_request_block: VirtualDeviceAddress::new(pointer),
                         residual_bytes: length,
                         code,
                         slot,
@@ -304,7 +306,7 @@ impl Event {
                 }
             }
             transfer_request_block_type::COMMAND_COMPLETION => Event::Command {
-                transfer_request_block: pointer & !0xf,
+                transfer_request_block: VirtualDeviceAddress::new(pointer & !0xf),
                 parameter: length,
                 code,
                 slot,

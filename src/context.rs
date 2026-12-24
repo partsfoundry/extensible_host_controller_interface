@@ -552,10 +552,10 @@ pub const fn slot_device_number(context: &[u32; 8]) -> u8 {
     context[3] as u8
 }
 
-/// **An endpoint context.** `dequeue_pointer` is the ring's physical base with the consumer cycle
-/// in bit 0 (`ProducerRing::dequeue_pointer`). `interval` is already the xHCI exponent
-/// (`crate::interrupt_interval`). Three retries on error, which is the specification's suggested
-/// value for everything but isochronous.
+/// **An endpoint context.** `dequeue_pointer` is the ring's base device address, the address the
+/// controller sees, with the consumer cycle in bit 0 (`ProducerRing::dequeue_pointer`). `interval`
+/// is already the xHCI exponent (`crate::interrupt_interval`). Three retries on error, which is the
+/// specification's suggested value for everything but isochronous.
 ///
 /// `kind` goes in the three bits of the Endpoint Type field (xHCI 1.2 Table 6-9), masked to them,
 /// so nothing spills into the reserved bit, Host Initiate Disable or Max Burst Size beside it.
@@ -572,6 +572,8 @@ pub const fn slot_device_number(context: &[u32; 8]) -> u8 {
 /// assert_eq!(endpoint[1], 3 << 1 | 7 << 3 | 8 << 16);
 /// assert_eq!([endpoint[2], endpoint[3]], [0x7001, 0]);
 /// ```
+///
+/// `dequeue_pointer` is a `u64` because bit 0 of it holds the cycle bit.
 ///
 /// Name: ratified 2026-12-17 (UTC).
 #[must_use]
@@ -616,6 +618,8 @@ pub(crate) const ENDPOINT_CONTEXT_FIELDS_DO_NOT_OVERLAP: () = assert!(
 /// Endpoint 0's context with a new packet size, everything else as [`endpoint`] built it for
 /// `dequeue_pointer`: what Evaluate Context takes once the device's descriptor has said its
 /// size.
+///
+/// `dequeue_pointer` is a `u64` because bit 0 of it holds the cycle bit.
 ///
 /// Name: ratified 2026-12-17 (UTC).
 #[must_use]
