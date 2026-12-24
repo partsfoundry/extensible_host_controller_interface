@@ -38,7 +38,7 @@ use memory_address_kinds::VirtualDeviceAddress;
 /// ring.complete(VirtualDeviceAddress::new(0x1010)).unwrap();
 /// let d = ring.try_enqueue(TransferRequestBlock::enable_slot()).unwrap();
 /// assert_eq!((d.index, d.transfer_request_block.is_cycle()), (0, false)); // second lap, cycle flipped
-/// assert_eq!(ring.entry_physical_address(d.index), VirtualDeviceAddress::new(0x1000));
+/// assert_eq!(ring.entry_direct_memory_access_bus_address(d.index), VirtualDeviceAddress::new(0x1000));
 /// ```
 ///
 /// Name: ratified 2026-12-17 (UTC).
@@ -95,10 +95,11 @@ impl ProducerRing {
     pub const MAXIMUM_SEGMENT_ENTRIES: u16 = 4096;
 
     /// A ring of `entries` TRBs (the last of them the link) at device address
-    /// `base_physical_address` (the address the controller sees), in the state a zeroed ring starts
-    /// in: producer cycle 1, so the zeros read as not produced. On a controller without
-    /// [`has_64_bit_addressing`](crate::Capabilities::has_64_bit_addressing),
-    /// `base_physical_address` and every address the ring carries must lie below 4 GiB.
+    /// `base_direct_memory_access_bus_address` (the address the controller sees), in the state a
+    /// zeroed ring starts in: producer cycle 1, so the zeros read as not produced. On a controller
+    /// without [`has_64_bit_addressing`](crate::Capabilities::has_64_bit_addressing),
+    /// `base_direct_memory_access_bus_address` and every address the ring carries must lie below 4
+    /// GiB.
     ///
     /// # Panics
     /// When `entries` is outside [`MINIMUM_SEGMENT_ENTRIES`](Self::MINIMUM_SEGMENT_ENTRIES) to
@@ -107,15 +108,19 @@ impl ProducerRing {
     /// goes to [`try_new`](Self::try_new), which refuses instead.
     ///
     /// Name: ratified 2026-12-17 (UTC).
-    pub const fn new(base_physical_address: VirtualDeviceAddress, entries: u16) -> ProducerRing {
-        match Self::try_new(base_physical_address, entries) {
+    pub const fn new(
+        base_direct_memory_access_bus_address: VirtualDeviceAddress,
+        entries: u16,
+    ) -> ProducerRing {
+        match Self::try_new(base_direct_memory_access_bus_address, entries) {
             Ok(ring) => ring,
             Err(_) => panic!("a producer ring holds 3 to 4096 entries"),
         }
     }
 
-    /// **A ring of `entries` TRBs at device address `base_physical_address`, or a refusal** when
-    /// `entries` is outside [`MINIMUM_SEGMENT_ENTRIES`](Self::MINIMUM_SEGMENT_ENTRIES) to
+    /// **A ring of `entries` TRBs at device address `base_direct_memory_access_bus_address`, or a
+    /// refusal** when `entries` is outside
+    /// [`MINIMUM_SEGMENT_ENTRIES`](Self::MINIMUM_SEGMENT_ENTRIES) to
     /// [`MAXIMUM_SEGMENT_ENTRIES`](Self::MAXIMUM_SEGMENT_ENTRIES). The ring is the one
     /// [`new`](Self::new) makes.
     ///
@@ -133,7 +138,7 @@ impl ProducerRing {
     ///
     /// Name: ratified 2026-12-17 (UTC).
     pub const fn try_new(
-        base_physical_address: VirtualDeviceAddress,
+        base_direct_memory_access_bus_address: VirtualDeviceAddress,
         entries: u16,
     ) -> Result<ProducerRing, NewRingError> {
         if entries < Self::MINIMUM_SEGMENT_ENTRIES || entries > Self::MAXIMUM_SEGMENT_ENTRIES {
@@ -144,7 +149,7 @@ impl ProducerRing {
             });
         }
         Ok(ProducerRing {
-            base: base_physical_address,
+            base: base_direct_memory_access_bus_address,
             entries,
             enqueue: 0,
             cycle: true,
@@ -164,8 +169,10 @@ impl ProducerRing {
 
     /// The device address of entry `index`.
     ///
-    /// Name: ratified 2026-12-17 (UTC).
-    pub const fn entry_physical_address(&self, index: u16) -> VirtualDeviceAddress {
+    /// Name: ratified 2026-12-24 (UTC).
+    #[doc(alias = "bus address")]
+    #[doc(alias = "dma_addr_t")]
+    pub const fn entry_direct_memory_access_bus_address(&self, index: u16) -> VirtualDeviceAddress {
         VirtualDeviceAddress::new(self.base.get() + index as u64 * 16)
     }
 
@@ -175,7 +182,9 @@ impl ProducerRing {
     ///
     /// Name: ratified 2026-12-17 (UTC).
     pub const fn dequeue_pointer(&self) -> u64 {
-        self.entry_physical_address(self.enqueue).get() | self.cycle as u64
+        self.entry_direct_memory_access_bus_address(self.enqueue)
+            .get()
+            | self.cycle as u64
     }
 
     /// **How many TRBs are outstanding**: placed, and not yet reported through
@@ -210,9 +219,10 @@ impl ProducerRing {
         Some(self.enqueue(transfer_request_block))
     }
 
-    /// **Report a completion event** for the TRB at `transfer_request_block_physical_address`
-    /// (the event's TRB pointer): the controller has consumed it and every TRB before it, so
-    /// their entries are free for [`try_enqueue`](Self::try_enqueue).
+    /// **Report a completion event** for the TRB at
+    /// `transfer_request_block_direct_memory_access_bus_address` (the event's TRB pointer): the
+    /// controller has consumed it and every TRB before it, so their entries are free for
+    /// [`try_enqueue`](Self::try_enqueue).
     ///
     /// # Errors
     /// The ring changes nothing on either refusal.
@@ -225,10 +235,10 @@ impl ProducerRing {
     /// Name: ratified 2026-12-17 (UTC).
     pub fn complete(
         &mut self,
-        transfer_request_block_physical_address: VirtualDeviceAddress,
+        transfer_request_block_direct_memory_access_bus_address: VirtualDeviceAddress,
     ) -> Result<(), CompleteError> {
         let usable = self.entries - 1;
-        let Some(offset) = transfer_request_block_physical_address
+        let Some(offset) = transfer_request_block_direct_memory_access_bus_address
             .get()
             .checked_sub(self.base.get())
         else {
@@ -315,8 +325,8 @@ impl EventRing {
 
     /// A zeroed ring: consumer cycle 1, so the zeros read as not yet written. On a controller
     /// without [`has_64_bit_addressing`](crate::Capabilities::has_64_bit_addressing),
-    /// `base_physical_address` must lie below 4 GiB. The ring is one segment, which every
-    /// controller takes, since
+    /// `base_direct_memory_access_bus_address` must lie below 4 GiB. The ring is one segment, which
+    /// every controller takes, since
     /// [`maximum_event_ring_segments`](crate::Capabilities::maximum_event_ring_segments) is at
     /// least 1.
     ///
@@ -327,15 +337,18 @@ impl EventRing {
     /// size from configuration goes to [`try_new`](Self::try_new), which refuses instead.
     ///
     /// Name: ratified 2026-12-17 (UTC).
-    pub const fn new(base_physical_address: VirtualDeviceAddress, entries: u16) -> EventRing {
-        match Self::try_new(base_physical_address, entries) {
+    pub const fn new(
+        base_direct_memory_access_bus_address: VirtualDeviceAddress,
+        entries: u16,
+    ) -> EventRing {
+        match Self::try_new(base_direct_memory_access_bus_address, entries) {
             Ok(ring) => ring,
             Err(_) => panic!("an event ring segment holds 16 to 4096 entries"),
         }
     }
 
-    /// **A ring of one segment of `entries` TRBs at device address `base_physical_address`, or a
-    /// refusal** when `entries` is outside
+    /// **A ring of one segment of `entries` TRBs at device address
+    /// `base_direct_memory_access_bus_address`, or a refusal** when `entries` is outside
     /// [`MINIMUM_SEGMENT_ENTRIES`](Self::MINIMUM_SEGMENT_ENTRIES) to
     /// [`MAXIMUM_SEGMENT_ENTRIES`](Self::MAXIMUM_SEGMENT_ENTRIES). The ring is the one
     /// [`new`](Self::new) makes.
@@ -354,7 +367,7 @@ impl EventRing {
     ///
     /// Name: ratified 2026-12-17 (UTC).
     pub const fn try_new(
-        base_physical_address: VirtualDeviceAddress,
+        base_direct_memory_access_bus_address: VirtualDeviceAddress,
         entries: u16,
     ) -> Result<EventRing, NewRingError> {
         if entries < Self::MINIMUM_SEGMENT_ENTRIES || entries > Self::MAXIMUM_SEGMENT_ENTRIES {
@@ -365,7 +378,7 @@ impl EventRing {
             });
         }
         Ok(EventRing {
-            base: base_physical_address,
+            base: base_direct_memory_access_bus_address,
             entries,
             dequeue: 0,
             cycle: true,

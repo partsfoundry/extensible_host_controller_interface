@@ -144,13 +144,18 @@ fn main() {
                 .try_enqueue(stage)
                 .expect("the ring has room: every earlier transfer was reported complete");
             memory.write(
-                transfers.entry_physical_address(placement.index).get(),
+                transfers
+                    .entry_direct_memory_access_bus_address(placement.index)
+                    .get(),
                 placement.transfer_request_block,
             );
             if let Some((at, link)) = placement.link {
-                memory.write(transfers.entry_physical_address(at).get(), link);
+                memory.write(
+                    transfers.entry_direct_memory_access_bus_address(at).get(),
+                    link,
+                );
             }
-            status_at = transfers.entry_physical_address(placement.index);
+            status_at = transfers.entry_direct_memory_access_bus_address(placement.index);
         }
         controller.ring_doorbell(&mut memory);
 

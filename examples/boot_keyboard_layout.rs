@@ -109,7 +109,7 @@ fn main() {
     println!(
         "{} commands fit the command ring at {:#x}; the event ring's first entry is {:#x}",
         command_ring.capacity(),
-        command_ring.entry_physical_address(0).get(),
+        command_ring.entry_direct_memory_access_bus_address(0).get(),
         event_ring.dequeue_pointer().get(),
     );
     for report in 0..REPORTS_QUEUED {
