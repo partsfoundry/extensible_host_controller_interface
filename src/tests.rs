@@ -3,6 +3,12 @@
 extern crate std;
 use super::*;
 use crate::transfer_request_block::*;
+use memory_address_kinds::VirtualDeviceAddress;
+
+/// The address `value`, as the controller sees it.
+const fn virtual_device_address(value: u64) -> VirtualDeviceAddress {
+    VirtualDeviceAddress::new(value)
+}
 
 /// Slot `n`, for a test that knows `n` is not 0.
 fn slot_id(n: u8) -> SlotId {
@@ -26,7 +32,7 @@ fn events_decode_by_type() {
     assert_eq!(
         Event::decode(t),
         Event::Command {
-            transfer_request_block: 0x1000,
+            transfer_request_block: virtual_device_address(0x1000),
             parameter: 0,
             code: CompletionCode::SUCCESS,
             slot: Some(slot_id(1)),
@@ -38,7 +44,7 @@ fn events_decode_by_type() {
     assert_eq!(
         Event::decode(t),
         Event::Transfer {
-            transfer_request_block: 0x7000,
+            transfer_request_block: virtual_device_address(0x7000),
             residual_bytes: 2,
             code: CompletionCode::SHORT_PACKET,
             slot: Some(slot_id(1)),
@@ -58,9 +64,9 @@ fn events_decode_by_type() {
     assert!(matches!(
         Event::decode(t),
         Event::Command {
-            transfer_request_block: 0x2_0000_1000,
+            transfer_request_block,
             ..
-        }
+        } if transfer_request_block == virtual_device_address(0x2_0000_1000)
     ));
 }
 
@@ -94,7 +100,7 @@ fn transfer_ring_events_decode_their_fields_and_ignore_their_reserved_bits() {
             [0, 0, 0, 0x00e0_03fb]
         ),
         Event::Transfer {
-            transfer_request_block: 0x9_1234_5670,
+            transfer_request_block: virtual_device_address(0x9_1234_5670),
             residual_bytes: 0x10,
             code: CompletionCode::SHORT_PACKET,
             slot: Some(slot_id(5)),
@@ -134,7 +140,7 @@ fn transfer_ring_events_decode_their_fields_and_ignore_their_reserved_bits() {
             [0xf, 0, 0, 0x3ff]
         ),
         Event::Command {
-            transfer_request_block: 0x1_0000_2000,
+            transfer_request_block: virtual_device_address(0x1_0000_2000),
             parameter: 0x00ff_fffe,
             code: CompletionCode::SUCCESS,
             slot: Some(slot_id(9)),
@@ -242,21 +248,21 @@ fn other_event_types_decode_their_fields_and_ignore_their_reserved_bits() {
 /// The event ring's consumer flips its cycle at the wrap, so last lap's events read as stale.
 #[test]
 fn the_event_ring_laps() {
-    let mut ring = EventRing::new(0x2000, 16);
+    let mut ring = EventRing::new(virtual_device_address(0x2000), 16);
     let fresh = TransferRequestBlock([0, 0, 0, 1]);
     assert!(ring.is_ready(&fresh));
     ring.advance();
     assert_eq!(ring.index(), 1);
-    assert_eq!(ring.dequeue_pointer(), 0x2010);
+    assert_eq!(ring.dequeue_pointer(), virtual_device_address(0x2010));
     for _ in 1..16 {
         assert!(ring.is_ready(&fresh));
         ring.advance();
     }
-    assert_eq!(ring.dequeue_pointer(), 0x2000);
+    assert_eq!(ring.dequeue_pointer(), virtual_device_address(0x2000));
     assert!(!ring.is_ready(&fresh));
     assert_eq!(ring.segment_table_entry(), [0x2000, 0, 16, 0]);
     // A ring above 4 GiB: the table entry's second dword is the base's high half.
-    let high = EventRing::new(0x3_0000_2000, 4096);
+    let high = EventRing::new(virtual_device_address(0x3_0000_2000), 4096);
     assert_eq!(high.segment_table_entry(), [0x2000, 3, 4096, 0]);
 }
 
@@ -316,7 +322,7 @@ fn a_simulated_controller_runs_exactly_what_was_produced_across_laps() {
     const ENTRIES: u16 = 4;
     let base = 0x8000;
     let mut memory = [TransferRequestBlock([0; 4]); ENTRIES as usize];
-    let mut ring = ProducerRing::new(base, ENTRIES);
+    let mut ring = ProducerRing::new(virtual_device_address(base), ENTRIES);
     let (mut dequeue, mut consumer_cycle_state) = (0u16, true);
     let run = |memory: &[TransferRequestBlock; ENTRIES as usize],
                dequeue: &mut u16,
@@ -347,7 +353,10 @@ fn a_simulated_controller_runs_exactly_what_was_produced_across_laps() {
     for burst in [2u32, 1, 2, 2, 1, 2, 2] {
         let mut produced = std::vec::Vec::new();
         for _ in 0..burst {
-            let p = ring.enqueue(TransferRequestBlock::normal(u64::from(next), length(8)));
+            let p = ring.enqueue(TransferRequestBlock::normal(
+                virtual_device_address(u64::from(next)),
+                length(8),
+            ));
             memory[p.index as usize] = p.transfer_request_block;
             if let Some((at, link)) = p.link {
                 memory[at as usize] = link;
@@ -390,7 +399,11 @@ fn control_transfers_agree_on_direction_in_all_three_shapes() {
         assert_eq!((status.0[3] >> 16) & 1 != 0, status_in);
         assert!(status.0[3] & INTERRUPT_ON_COMPLETION != 0);
         if let Some(inbound) = data_in {
-            let data = TransferRequestBlock::data(0x1_2345_6000, length(18), direction(inbound));
+            let data = TransferRequestBlock::data(
+                virtual_device_address(0x1_2345_6000),
+                length(18),
+                direction(inbound),
+            );
             assert_eq!(data.kind(), transfer_request_block_type::DATA);
             assert_eq!((data.0[0], data.0[1], data.0[2]), (0x2345_6000, 1, 18));
             assert_eq!((data.0[3] >> 16) & 1 != 0, inbound);
@@ -403,7 +416,7 @@ fn control_transfers_agree_on_direction_in_all_three_shapes() {
             );
         }
     }
-    let normal = TransferRequestBlock::normal(0x4000, length(8));
+    let normal = TransferRequestBlock::normal(virtual_device_address(0x4000), length(8));
     assert_eq!(
         (normal.kind(), normal.0[2]),
         (transfer_request_block_type::NORMAL, 8)
@@ -435,7 +448,10 @@ fn every_command_decodes_back_to_its_slot_endpoint_and_pointer() {
         (transfer_request_block_type::DISABLE_SLOT, 7, 0, 0)
     );
     assert_eq!(
-        decode(TransferRequestBlock::address_device(0x5000, slot_id(1))),
+        decode(TransferRequestBlock::address_device(
+            virtual_device_address(0x5000),
+            slot_id(1)
+        )),
         (
             transfer_request_block_type::DEVICE_ADDRESSING_COMMAND,
             1,
@@ -444,7 +460,10 @@ fn every_command_decodes_back_to_its_slot_endpoint_and_pointer() {
         )
     );
     assert_eq!(
-        decode(TransferRequestBlock::configure_endpoint(0x5000, slot_id(2))),
+        decode(TransferRequestBlock::configure_endpoint(
+            virtual_device_address(0x5000),
+            slot_id(2)
+        )),
         (
             transfer_request_block_type::CONFIGURE_ENDPOINT,
             2,
@@ -453,7 +472,10 @@ fn every_command_decodes_back_to_its_slot_endpoint_and_pointer() {
         )
     );
     assert_eq!(
-        decode(TransferRequestBlock::evaluate_context(0x5000, slot_id(3))),
+        decode(TransferRequestBlock::evaluate_context(
+            virtual_device_address(0x5000),
+            slot_id(3)
+        )),
         (transfer_request_block_type::EVALUATE_CONTEXT, 3, 0, 0x5000)
     );
     assert_eq!(
@@ -485,14 +507,14 @@ fn every_command_decodes_back_to_its_slot_endpoint_and_pointer() {
             code: CompletionCode::EVENT_RING_FULL_ERROR
         }
     );
-    let ring = EventRing::new(0x2000, 16);
+    let ring = EventRing::new(virtual_device_address(0x2000), 16);
     assert_eq!(ring.index(), 0);
 }
 
 /// **The smallest producer ring, three entries, places a link on each lap.**
 #[test]
 fn a_producer_ring_of_three_links_places_a_link_each_lap() {
-    let mut ring = ProducerRing::new(0x9000, 3);
+    let mut ring = ProducerRing::new(virtual_device_address(0x9000), 3);
     assert_eq!(ring.enqueue(TransferRequestBlock::enable_slot()).link, None);
     let p = ring.enqueue(TransferRequestBlock::enable_slot());
     assert_eq!(p.index, 1);
@@ -508,30 +530,39 @@ fn a_producer_ring_of_three_links_places_a_link_each_lap() {
 /// 4.9.2.2).
 #[test]
 fn a_producer_ring_holds_two_fewer_than_its_entries() {
-    assert_eq!(ProducerRing::new(0x1000, 3).capacity(), 1);
-    assert_eq!(ProducerRing::new(0x1000, 4).capacity(), 2);
-    assert_eq!(ProducerRing::new(0x1000, 4096).capacity(), 4094);
+    assert_eq!(
+        ProducerRing::new(virtual_device_address(0x1000), 3).capacity(),
+        1
+    );
+    assert_eq!(
+        ProducerRing::new(virtual_device_address(0x1000), 4).capacity(),
+        2
+    );
+    assert_eq!(
+        ProducerRing::new(virtual_device_address(0x1000), 4096).capacity(),
+        4094
+    );
 }
 
 /// **A producer ring of two entries is refused**: its capacity would be zero.
 #[test]
 #[should_panic(expected = "a producer ring holds 3 to 4096 entries")]
 fn a_producer_ring_of_two_is_refused() {
-    ProducerRing::new(0x1000, 2);
+    ProducerRing::new(virtual_device_address(0x1000), 2);
 }
 
 /// **A producer ring larger than one 64 KiB segment is refused** (xHCI 1.2 Table 6-1).
 #[test]
 #[should_panic(expected = "a producer ring holds 3 to 4096 entries")]
 fn a_producer_ring_of_4097_is_refused() {
-    ProducerRing::new(0x1000, 4097);
+    ProducerRing::new(virtual_device_address(0x1000), 4097);
 }
 
 /// **An event ring segment under 16 entries is refused** (xHCI 1.2 Table 6-95).
 #[test]
 #[should_panic(expected = "an event ring segment holds 16 to 4096 entries")]
 fn an_event_ring_of_15_is_refused() {
-    EventRing::new(0x2000, 15);
+    EventRing::new(virtual_device_address(0x2000), 15);
 }
 
 /// **`try_new` refuses the sizes `new` panics on, naming the size and the range, and makes the
@@ -540,9 +571,12 @@ fn an_event_ring_of_15_is_refused() {
 fn try_new_refuses_what_new_panics_on() {
     use std::string::ToString;
     for (entries, made) in [(2, false), (3, true), (4096, true), (4097, false)] {
-        let ring = ProducerRing::try_new(0x1000, entries);
+        let ring = ProducerRing::try_new(virtual_device_address(0x1000), entries);
         if made {
-            assert_eq!(ring, Ok(ProducerRing::new(0x1000, entries)));
+            assert_eq!(
+                ring,
+                Ok(ProducerRing::new(virtual_device_address(0x1000), entries))
+            );
         } else {
             assert_eq!(
                 ring,
@@ -555,9 +589,12 @@ fn try_new_refuses_what_new_panics_on() {
         }
     }
     for (entries, made) in [(15, false), (16, true), (4096, true), (4097, false)] {
-        let ring = EventRing::try_new(0x2000, entries);
+        let ring = EventRing::try_new(virtual_device_address(0x2000), entries);
         if made {
-            assert_eq!(ring, Ok(EventRing::new(0x2000, entries)));
+            assert_eq!(
+                ring,
+                Ok(EventRing::new(virtual_device_address(0x2000), entries))
+            );
         } else {
             assert_eq!(
                 ring,
@@ -570,7 +607,9 @@ fn try_new_refuses_what_new_panics_on() {
         }
     }
     assert_eq!(
-        ProducerRing::try_new(0, 2).unwrap_err().to_string(),
+        ProducerRing::try_new(virtual_device_address(0), 2)
+            .unwrap_err()
+            .to_string(),
         "2 entries is outside the ring's range of 3 to 4096"
     );
 }
@@ -579,24 +618,51 @@ fn try_new_refuses_what_new_panics_on() {
 #[test]
 #[should_panic(expected = "an event ring segment holds 16 to 4096 entries")]
 fn an_event_ring_of_4097_is_refused() {
-    EventRing::new(0x2000, 4097);
+    EventRing::new(virtual_device_address(0x2000), 4097);
 }
 
 /// **A buffer fits one transfer TRB exactly when it stays inside one 64 KiB block**, ending at the
 /// boundary included (xHCI 1.2 section 6.4.1).
 #[test]
 fn a_buffer_fits_one_transfer_request_block_until_it_crosses_64_kibibytes() {
-    assert!(fits_one_transfer_request_block(0x1_0000, length(65_536)));
-    assert!(!fits_one_transfer_request_block(0x1_0001, length(65_536)));
-    assert!(fits_one_transfer_request_block(0x1_0001, length(65_535)));
-    assert!(!fits_one_transfer_request_block(0x1_0002, length(65_535)));
-    assert!(fits_one_transfer_request_block(0x1_fff8, length(8)));
-    assert!(!fits_one_transfer_request_block(0x1_fff8, length(9)));
-    assert!(fits_one_transfer_request_block(0x1_ffff, length(0)));
-    assert!(fits_one_transfer_request_block(u64::MAX, length(1)));
-    assert!(!fits_one_transfer_request_block(u64::MAX, length(2)));
     assert!(fits_one_transfer_request_block(
-        0xffff_ffff_ffff_0000,
+        virtual_device_address(0x1_0000),
+        length(65_536)
+    ));
+    assert!(!fits_one_transfer_request_block(
+        virtual_device_address(0x1_0001),
+        length(65_536)
+    ));
+    assert!(fits_one_transfer_request_block(
+        virtual_device_address(0x1_0001),
+        length(65_535)
+    ));
+    assert!(!fits_one_transfer_request_block(
+        virtual_device_address(0x1_0002),
+        length(65_535)
+    ));
+    assert!(fits_one_transfer_request_block(
+        virtual_device_address(0x1_fff8),
+        length(8)
+    ));
+    assert!(!fits_one_transfer_request_block(
+        virtual_device_address(0x1_fff8),
+        length(9)
+    ));
+    assert!(fits_one_transfer_request_block(
+        virtual_device_address(0x1_ffff),
+        length(0)
+    ));
+    assert!(fits_one_transfer_request_block(
+        virtual_device_address(u64::MAX),
+        length(1)
+    ));
+    assert!(!fits_one_transfer_request_block(
+        virtual_device_address(u64::MAX),
+        length(2)
+    ));
+    assert!(fits_one_transfer_request_block(
+        virtual_device_address(0xffff_ffff_ffff_0000),
         length(65_536)
     ));
 }
@@ -629,7 +695,7 @@ fn a_transfer_length_refuses_past_64_kibibytes() {
 #[test]
 fn a_whole_64_kibibyte_transfer_request_block_fits_and_encodes() {
     let whole = length(65_536);
-    let buffer = 0x3_0000;
+    let buffer = virtual_device_address(0x3_0000);
     assert!(fits_one_transfer_request_block(buffer, whole));
     for built in [
         TransferRequestBlock::normal(buffer, whole),
@@ -776,7 +842,7 @@ fn every_completion_code_has_its_specification_name() {
 /// reported, across the wrap.
 #[test]
 fn try_enqueue_refuses_at_capacity_until_a_completion_frees_an_entry() {
-    let mut ring = ProducerRing::new(0x1000, 4);
+    let mut ring = ProducerRing::new(virtual_device_address(0x1000), 4);
     let a = ring
         .try_enqueue(TransferRequestBlock::enable_slot())
         .unwrap();
@@ -810,7 +876,7 @@ fn try_enqueue_refuses_at_capacity_until_a_completion_frees_an_entry() {
 /// ring.
 #[test]
 fn complete_refuses_a_foreign_physical_address() {
-    let mut ring = ProducerRing::new(0x1000, 4);
+    let mut ring = ProducerRing::new(virtual_device_address(0x1000), 4);
     for _ in 0..2 {
         assert!(
             ring.try_enqueue(TransferRequestBlock::enable_slot())
@@ -820,7 +886,7 @@ fn complete_refuses_a_foreign_physical_address() {
     let before = ring;
     for physical_address in [0xff0, 0x1008, 0x1030, 0x1040, u64::MAX] {
         assert_eq!(
-            ring.complete(physical_address),
+            ring.complete(virtual_device_address(physical_address)),
             Err(CompleteError::Foreign),
             "{physical_address:#x}"
         );
@@ -832,12 +898,15 @@ fn complete_refuses_a_foreign_physical_address() {
 /// changes nothing: an entry with none placed yet, and one already reported.
 #[test]
 fn complete_refuses_a_stale_physical_address() {
-    let mut ring = ProducerRing::new(0x1000, 4);
+    let mut ring = ProducerRing::new(virtual_device_address(0x1000), 4);
     let a = ring
         .try_enqueue(TransferRequestBlock::enable_slot())
         .unwrap();
     let before = ring;
-    assert_eq!(ring.complete(0x1020), Err(CompleteError::Stale));
+    assert_eq!(
+        ring.complete(virtual_device_address(0x1020)),
+        Err(CompleteError::Stale)
+    );
     assert_eq!(ring, before);
     assert!(
         ring.try_enqueue(TransferRequestBlock::enable_slot())
@@ -850,9 +919,15 @@ fn complete_refuses_a_stale_physical_address() {
         Err(CompleteError::Stale)
     );
     assert_eq!(ring, before);
-    assert_eq!(ring.complete(0x1010), Ok(()));
-    assert_eq!(ring.complete(0x1010), Err(CompleteError::Stale));
-    assert_eq!(ring.complete(0x1000), Err(CompleteError::Stale));
+    assert_eq!(ring.complete(virtual_device_address(0x1010)), Ok(()));
+    assert_eq!(
+        ring.complete(virtual_device_address(0x1010)),
+        Err(CompleteError::Stale)
+    );
+    assert_eq!(
+        ring.complete(virtual_device_address(0x1000)),
+        Err(CompleteError::Stale)
+    );
 }
 
 /// **Each refusal of `complete` reads as its cause**, in lower case with no closing period.
@@ -878,14 +953,14 @@ fn a_complete_refusal_says_its_cause() {
 /// not.
 #[test]
 fn complete_counts_by_entry_index_across_the_wrap() {
-    let mut ring = ProducerRing::new(0x1000, 4);
+    let mut ring = ProducerRing::new(virtual_device_address(0x1000), 4);
     for _ in 0..2 {
         assert!(
             ring.try_enqueue(TransferRequestBlock::enable_slot())
                 .is_some()
         );
     }
-    assert_eq!(ring.complete(0x1010), Ok(()));
+    assert_eq!(ring.complete(virtual_device_address(0x1010)), Ok(()));
     assert!(
         ring.try_enqueue(TransferRequestBlock::enable_slot())
             .is_some()
@@ -895,17 +970,20 @@ fn complete_counts_by_entry_index_across_the_wrap() {
             .is_some()
     );
     let before = ring;
-    assert_eq!(ring.complete(0x1030), Err(CompleteError::Foreign));
+    assert_eq!(
+        ring.complete(virtual_device_address(0x1030)),
+        Err(CompleteError::Foreign)
+    );
     assert_eq!(ring, before);
 
-    let mut ring = ProducerRing::new(0x1000, 8);
+    let mut ring = ProducerRing::new(virtual_device_address(0x1000), 8);
     for _ in 0..3 {
         assert!(
             ring.try_enqueue(TransferRequestBlock::enable_slot())
                 .is_some()
         );
     }
-    assert_eq!(ring.complete(0x1010), Ok(()));
+    assert_eq!(ring.complete(virtual_device_address(0x1010)), Ok(()));
     for _ in 0..5 {
         assert!(
             ring.try_enqueue(TransferRequestBlock::enable_slot())

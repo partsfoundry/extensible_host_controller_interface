@@ -3,6 +3,7 @@
 //! Reach for it to build each command and transfer before placing it on a producer ring.
 
 use super::*;
+use memory_address_kinds::VirtualDeviceAddress;
 
 /// **One TRB**: four dwords, the cycle bit in bit 0 of the last. The controller reads each dword
 /// little-endian; [`TransferRequestBlock::double_words`] gives them in the host's order.
@@ -60,18 +61,19 @@ pub(crate) const CYCLE_BIT_AND_CLEARED_WORD_DO_NOT_OVERLAP: () = assert!(((!1u32
 ///
 /// ```
 /// use extensible_host_controller_interface::{TransferByteCount, fits_one_transfer_request_block};
+/// use memory_address_kinds::VirtualDeviceAddress;
 ///
 /// let whole = TransferByteCount::new(65_536).unwrap();
-/// assert!(fits_one_transfer_request_block(0x2_0000, whole));
-/// assert!(!fits_one_transfer_request_block(0x2_0001, whole));
+/// assert!(fits_one_transfer_request_block(VirtualDeviceAddress::new(0x2_0000), whole));
+/// assert!(!fits_one_transfer_request_block(VirtualDeviceAddress::new(0x2_0001), whole));
 /// ```
 ///
 /// Name: ratified 2026-12-17 (UTC).
 pub const fn fits_one_transfer_request_block(
-    buffer_physical_address: u64,
+    buffer_physical_address: VirtualDeviceAddress,
     len: TransferByteCount,
 ) -> bool {
-    (buffer_physical_address & 0xffff) + len.get() as u64 <= 0x1_0000
+    (buffer_physical_address.get() & 0xffff) + len.get() as u64 <= 0x1_0000
 }
 
 /// **A control transfer's shape**: the Transfer Type field of its Setup Stage TRB (xHCI 1.2
@@ -225,13 +227,8 @@ impl TransferRequestBlock {
         TransferRequestBlock(words)
     }
 
-    const fn pointer(physical_address: u64, rest: [u32; 2]) -> TransferRequestBlock {
-        TransferRequestBlock([
-            physical_address as u32,
-            (physical_address >> 32) as u32,
-            rest[0],
-            rest[1],
-        ])
+    const fn pointer(parameter: u64, rest: [u32; 2]) -> TransferRequestBlock {
+        TransferRequestBlock([parameter as u32, (parameter >> 32) as u32, rest[0], rest[1]])
     }
 
     /// A link TRB back to `target_physical_address` with Toggle Cycle set, which is what flips the
@@ -239,9 +236,9 @@ impl TransferRequestBlock {
     ///
     /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
-    pub const fn link(target_physical_address: u64) -> TransferRequestBlock {
+    pub const fn link(target_physical_address: VirtualDeviceAddress) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
-            target_physical_address,
+            target_physical_address.get(),
             [0, control(transfer_request_block_type::LINK) | 1 << 1],
         )
     }
@@ -274,11 +271,11 @@ impl TransferRequestBlock {
     #[doc(alias = "Address Device command")]
     #[must_use]
     pub const fn address_device(
-        input_context_physical_address: u64,
+        input_context_physical_address: VirtualDeviceAddress,
         slot: SlotId,
     ) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
-            input_context_physical_address,
+            input_context_physical_address.get(),
             [
                 0,
                 control(transfer_request_block_type::DEVICE_ADDRESSING_COMMAND)
@@ -292,11 +289,11 @@ impl TransferRequestBlock {
     /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
     pub const fn configure_endpoint(
-        input_context_physical_address: u64,
+        input_context_physical_address: VirtualDeviceAddress,
         slot: SlotId,
     ) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
-            input_context_physical_address,
+            input_context_physical_address.get(),
             [
                 0,
                 control(transfer_request_block_type::CONFIGURE_ENDPOINT)
@@ -311,11 +308,11 @@ impl TransferRequestBlock {
     /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
     pub const fn evaluate_context(
-        input_context_physical_address: u64,
+        input_context_physical_address: VirtualDeviceAddress,
         slot: SlotId,
     ) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
-            input_context_physical_address,
+            input_context_physical_address.get(),
             [
                 0,
                 control(transfer_request_block_type::EVALUATE_CONTEXT) | (slot.get() as u32) << 24,
@@ -344,7 +341,7 @@ impl TransferRequestBlock {
 
     /// Set TR Dequeue Pointer of endpoint `device_context_index` of `slot` to `dequeue_pointer`
     /// (the ring position with the consumer cycle in bit 0, [`ProducerRing::dequeue_pointer`]),
-    /// skipping what a stall left on the ring. The index is at most 31, so it keeps to the five
+    /// skipping what a stall left on the ring; it is a `u64` because of that cycle bit. The index is at most 31, so it keeps to the five
     /// bits of the Endpoint ID field (xHCI 1.2 section 6.4.3.9).
     ///
     /// Name: ratified 2026-12-17 (UTC).
@@ -388,12 +385,12 @@ impl TransferRequestBlock {
     /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
     pub const fn data(
-        buffer_physical_address: u64,
+        buffer_physical_address: VirtualDeviceAddress,
         len: TransferByteCount,
         direction: Direction,
     ) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
-            buffer_physical_address,
+            buffer_physical_address.get(),
             [
                 len.get(),
                 control(transfer_request_block_type::DATA)
@@ -411,12 +408,13 @@ impl TransferRequestBlock {
     /// use extensible_host_controller_interface::{
     ///     Direction, TransferByteCount, TransferRequestBlock, TransferType,
     /// };
+    /// use memory_address_kinds::VirtualDeviceAddress;
     ///
     /// // GET_DESCRIPTOR: the device sends 18 bytes, and the status stage answers host to device.
     /// let eighteen = TransferByteCount::new(18).unwrap();
     /// let stages = [
     ///     TransferRequestBlock::setup(0x0012_0000_0100_0680, TransferType::DeviceToHost),
-    ///     TransferRequestBlock::data(0x20_0000, eighteen, Direction::In),
+    ///     TransferRequestBlock::data(VirtualDeviceAddress::new(0x20_0000), eighteen, Direction::In),
     ///     TransferRequestBlock::status(Direction::Out),
     /// ];
     /// assert!(stages[2].interrupt_on_completion());
@@ -443,11 +441,11 @@ impl TransferRequestBlock {
     /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
     pub const fn normal(
-        buffer_physical_address: u64,
+        buffer_physical_address: VirtualDeviceAddress,
         len: TransferByteCount,
     ) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
-            buffer_physical_address,
+            buffer_physical_address.get(),
             [
                 len.get(),
                 control(transfer_request_block_type::NORMAL)
@@ -469,9 +467,10 @@ impl TransferRequestBlock {
 ///
 /// ```
 /// use extensible_host_controller_interface::{TransferByteCount, TransferRequestBlock};
+/// use memory_address_kinds::VirtualDeviceAddress;
 ///
 /// let whole = TransferByteCount::new(65_536).unwrap();
-/// assert_eq!(TransferRequestBlock::normal(0x2_0000, whole).double_words()[2], 0x1_0000);
+/// assert_eq!(TransferRequestBlock::normal(VirtualDeviceAddress::new(0x2_0000), whole).double_words()[2], 0x1_0000);
 /// assert_eq!(TransferByteCount::new(65_537), None);
 /// ```
 ///

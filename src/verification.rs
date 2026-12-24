@@ -3,6 +3,7 @@ use crate::context::{
     Hub, RouteString, SlotContext, TransactionTranslator, TransactionTranslatorThinkTime,
 };
 use crate::registers::find_extended;
+use memory_address_kinds::VirtualDeviceAddress;
 
 /// Any value `make` accepts: a byte Kani chooses, kept to the ones `make` does not refuse.
 fn any_of<T>(make: fn(u8) -> Option<T>) -> T {
@@ -32,7 +33,7 @@ fn a_producer_ring_stays_in_bounds() {
             && enqueue < entries - 1,
     );
     let mut ring = ProducerRing {
-        base: kani::any(),
+        base: VirtualDeviceAddress::new(kani::any()),
         entries,
         enqueue,
         cycle: kani::any(),
@@ -66,7 +67,7 @@ fn the_event_ring_stays_in_bounds_and_flips_only_at_the_wrap() {
     kani::assume(base.checked_add(u64::from(entries) * 16).is_some());
     let cycle: bool = kani::any();
     let mut ring = EventRing {
-        base,
+        base: VirtualDeviceAddress::new(base),
         entries,
         dequeue,
         cycle,
@@ -75,7 +76,7 @@ fn the_event_ring_stays_in_bounds_and_flips_only_at_the_wrap() {
     assert!(ring.dequeue < entries);
     assert_eq!(ring.cycle != cycle, dequeue == entries - 1);
     assert_eq!(ring.dequeue == 0, dequeue == entries - 1);
-    let event_ring_dequeue_pointer = ring.dequeue_pointer();
+    let event_ring_dequeue_pointer = ring.dequeue_pointer().get();
     assert!(
         event_ring_dequeue_pointer >= base
             && event_ring_dequeue_pointer < base + u64::from(entries) * 16
@@ -494,7 +495,7 @@ fn assert_transfer_ring_event(words: [u32; 4], event: Event) {
         } => {
             assert_eq!(kind, transfer_request_block_type::TRANSFER_EVENT);
             assert!(!event_data_bit);
-            assert_eq!(transfer_request_block, pointer);
+            assert_eq!(transfer_request_block.get(), pointer);
             assert_eq!(residual_bytes, words[2] & 0x00ff_ffff);
             assert_code_and_slot(words, code, slot);
             assert_eq!(
@@ -527,7 +528,7 @@ fn assert_transfer_ring_event(words: [u32; 4], event: Event) {
             virtual_function,
         } => {
             assert_eq!(kind, transfer_request_block_type::COMMAND_COMPLETION);
-            assert_eq!(transfer_request_block, pointer & !0xf);
+            assert_eq!(transfer_request_block.get(), pointer & !0xf);
             assert_eq!(parameter, words[2] & 0x00ff_ffff);
             assert_code_and_slot(words, code, slot);
             assert_eq!(virtual_function as u32, (words[3] >> 16) & 0xff);
@@ -644,15 +645,15 @@ fn every_command_trb_puts_its_slot_endpoint_and_pointer_in_their_fields() {
 
     let with_pointer = [
         (
-            TransferRequestBlock::address_device(pointer, slot),
+            TransferRequestBlock::address_device(VirtualDeviceAddress::new(pointer), slot),
             transfer_request_block_type::DEVICE_ADDRESSING_COMMAND,
         ),
         (
-            TransferRequestBlock::configure_endpoint(pointer, slot),
+            TransferRequestBlock::configure_endpoint(VirtualDeviceAddress::new(pointer), slot),
             transfer_request_block_type::CONFIGURE_ENDPOINT,
         ),
         (
-            TransferRequestBlock::evaluate_context(pointer, slot),
+            TransferRequestBlock::evaluate_context(VirtualDeviceAddress::new(pointer), slot),
             transfer_request_block_type::EVALUATE_CONTEXT,
         ),
     ];
@@ -690,17 +691,17 @@ fn every_command_trb_puts_its_slot_endpoint_and_pointer_in_their_fields() {
     );
 
     for built in [
-        TransferRequestBlock::data(pointer, len, direction),
-        TransferRequestBlock::normal(pointer, len),
+        TransferRequestBlock::data(VirtualDeviceAddress::new(pointer), len, direction),
+        TransferRequestBlock::normal(VirtualDeviceAddress::new(pointer), len),
     ] {
         assert_eq!(built.0[..3], [lo, hi, len.get()]);
         assert!(!built.is_cycle());
     }
-    let data = TransferRequestBlock::data(pointer, len, direction);
+    let data = TransferRequestBlock::data(VirtualDeviceAddress::new(pointer), len, direction);
     assert_eq!(data.kind(), transfer_request_block_type::DATA);
     assert_eq!(data.0[3] >> 16 & 1 != 0, inbound);
     assert_eq!(
-        TransferRequestBlock::normal(pointer, len).kind(),
+        TransferRequestBlock::normal(VirtualDeviceAddress::new(pointer), len).kind(),
         transfer_request_block_type::NORMAL
     );
 }
@@ -734,8 +735,8 @@ fn a_transfer_length_is_at_most_64_kibibytes_and_fits_one_block() {
         Direction::Out
     };
     for built in [
-        TransferRequestBlock::data(buffer, len, direction),
-        TransferRequestBlock::normal(buffer, len),
+        TransferRequestBlock::data(VirtualDeviceAddress::new(buffer), len, direction),
+        TransferRequestBlock::normal(VirtualDeviceAddress::new(buffer), len),
     ] {
         assert_eq!(built.0[2] & 0x1_ffff, len.get());
         assert_eq!(built.0[2] & !0x1_ffff, 0);
@@ -743,7 +744,10 @@ fn a_transfer_length_is_at_most_64_kibibytes_and_fits_one_block() {
 
     let first = u128::from(buffer);
     let one_block = len.get() == 0 || first >> 16 == (first + u128::from(len.get()) - 1) >> 16;
-    assert_eq!(fits_one_transfer_request_block(buffer, len), one_block);
+    assert_eq!(
+        fits_one_transfer_request_block(VirtualDeviceAddress::new(buffer), len),
+        one_block
+    );
 }
 
 /// Falsification: replayable `falsifications/verification.the_capability_registers_decode_each_field_from_its_own_bits.patch`
@@ -850,7 +854,7 @@ fn a_producer_and_a_consumer_agree_across_the_wrap() {
     kani::assume((3..=MOST as u16).contains(&entries));
     let base: u64 = 0x1000;
     let mut memory = [TransferRequestBlock([0; 4]); MOST];
-    let mut ring = ProducerRing::new(base, entries);
+    let mut ring = ProducerRing::new(VirtualDeviceAddress::new(base), entries);
     let (mut dequeue, mut consumer_cycle) = (0usize, true);
     let (mut produced, mut consumed) = (0u32, 0u32);
     for _ in 0..10 {
@@ -858,7 +862,7 @@ fn a_producer_and_a_consumer_agree_across_the_wrap() {
         if kani::any() && outstanding < u32::from(ring.capacity()) {
             produced += 1;
             let p = ring.enqueue(TransferRequestBlock::normal(
-                u64::from(produced),
+                VirtualDeviceAddress::new(u64::from(produced)),
                 TransferByteCount::new(8).unwrap(),
             ));
             memory[p.index as usize] = p.transfer_request_block;
@@ -897,14 +901,14 @@ fn complete_tells_a_stale_physical_address_from_a_foreign_one() {
     let entries: u16 = kani::any();
     let enqueue: u16 = kani::any();
     let completed: u16 = kani::any();
-    kani::assume(ProducerRing::try_new(0, entries).is_ok());
+    kani::assume(ProducerRing::try_new(VirtualDeviceAddress::new(0), entries).is_ok());
     let usable = entries - 1;
     kani::assume(enqueue < usable && completed < usable);
     let base: u64 = kani::any();
     // The ring is a physical range that exists, so its end does not wrap the address space.
     kani::assume(base.checked_add(u64::from(entries) * 16).is_some());
     let mut ring = ProducerRing {
-        base,
+        base: VirtualDeviceAddress::new(base),
         entries,
         enqueue,
         cycle: kani::any(),
@@ -916,7 +920,7 @@ fn complete_tells_a_stale_physical_address_from_a_foreign_one() {
         address >= base && (address - base) % 16 == 0 && (address - base) / 16 < u64::from(usable);
     let index = ((address.wrapping_sub(base)) / 16) as u16;
     let outstanding = entry && (index + usable - completed) % usable < before.outstanding();
-    match ring.complete(address) {
+    match ring.complete(VirtualDeviceAddress::new(address)) {
         Err(CompleteError::Foreign) => {
             assert!(!entry);
             assert_eq!(ring, before);

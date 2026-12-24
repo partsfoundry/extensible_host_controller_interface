@@ -4,15 +4,15 @@ The defect: the link TRB loses its Toggle Cycle bit, so the controller keeps its
 
 Expected to fail: the harness's check that the controller sees a TRB exactly when one is outstanding.
 
-Region: 1 src/transfer_request_block.rs TransferRequestBlock::link sha256:8eb6a684de75cc2437a9876a7d6ae791bacd191f324a6f718ce6d74c101093b1
+Region: 1 src/transfer_request_block.rs TransferRequestBlock::link sha256:6c04b8f963bca2d73f97e4567fa55f1087e4120df15e5b76f8105c0f60afa992
 
 diff --git a/src/transfer_request_block.rs b/src/transfer_request_block.rs
 --- a/src/transfer_request_block.rs
 +++ b/src/transfer_request_block.rs
-@@ -242,7 +242,7 @@
-     pub const fn link(target_physical_address: u64) -> TransferRequestBlock {
+@@ -239,7 +239,7 @@
+     pub const fn link(target_physical_address: VirtualDeviceAddress) -> TransferRequestBlock {
          TransferRequestBlock::pointer(
-             target_physical_address,
+             target_physical_address.get(),
 -            [0, control(transfer_request_block_type::LINK) | 1 << 1],
 +            [0, control(transfer_request_block_type::LINK)],
          )

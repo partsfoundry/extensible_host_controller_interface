@@ -18,6 +18,7 @@
 //! use extensible_host_controller_interface::{
 //!     Capabilities, PortNumber, ProducerRing, TransferRequestBlock,
 //! };
+//! use memory_address_kinds::VirtualDeviceAddress;
 //!
 //! // QEMU's qemu-xhci: 0x40 bytes of capability registers, 64 slots, 16 interrupters and 8
 //! // ports, runtime at 0x1000, doorbells at 0x2000.
@@ -27,18 +28,25 @@
 //! assert_eq!(capabilities.doorbell(0), Some(0x2000));
 //!
 //! // A four-entry command ring: three usable slots, then a link TRB back to the first.
-//! let mut ring = ProducerRing::new(0x1000, 4);
+//! let mut ring = ProducerRing::new(VirtualDeviceAddress::new(0x1000), 4);
 //! let placement = ring.try_enqueue(TransferRequestBlock::enable_slot()).unwrap();
 //! assert_eq!((placement.index, placement.link), (0, None));
 //! // Write placement.transfer_request_block at this address, then ring doorbell 0.
-//! assert_eq!(ring.entry_physical_address(placement.index), 0x1000);
+//! assert_eq!(ring.entry_physical_address(placement.index), VirtualDeviceAddress::new(0x1000));
 //! // When the Command Completion Event names that TRB, report it.
-//! ring.complete(0x1000).unwrap();
+//! ring.complete(VirtualDeviceAddress::new(0x1000)).unwrap();
 //! ```
 //!
 //! `examples/fake_controller.rs` in the repository runs whole control transfers against a
 //! simulated controller, and `examples/boot_keyboard_layout.rs` lays out one driver's DMA region.
 //! The crate itself fixes no layout.
+
+//!
+//! An address the controller uses (a ring, a TRB, a buffer, a context) is a
+//! [`VirtualDeviceAddress`](memory_address_kinds::VirtualDeviceAddress): the address as the controller
+//! sees it. An input-output memory management unit (IOMMU) translates it to a physical address;
+//! without one, the two are equal. A value that also carries a cycle bit, such as
+//! [`ProducerRing::dequeue_pointer`], is a `u64`.
 
 //! # BUGS
 //!

@@ -14,10 +14,26 @@ suits a model checker. It does not touch hardware, allocate, or drive a controll
 
 ## EXAMPLES
 
+The crate is not on crates.io. Depend on it by git, pinned to the commit of this repository's `main`
+whose README you are reading, and never to a branch. The example also imports
+`memory_address_kinds::VirtualDeviceAddress`, the type of every address the controller uses. That
+crate is not on crates.io and this crate does not re-export it, so add it at the revision this
+crate's `Cargo.toml` pins:
+
+```toml
+[dependencies]
+extensible_host_controller_interface = { git = "https://github.com/partsfoundry/extensible_host_controller_interface", rev = "<full commit hash>" }
+memory_address_kinds = { git = "https://github.com/partsfoundry/memory_address_kinds", rev = "708ac40ed8bbff77d27d8727938f4d90e5e0404d" }
+```
+
+Two revisions of `memory_address_kinds` give two `VirtualDeviceAddress` types, and the example does
+not compile.
+
 ```rust
 use extensible_host_controller_interface::{
     Capabilities, PortNumber, ProducerRing, TransferRequestBlock,
 };
+use memory_address_kinds::VirtualDeviceAddress;
 
 // QEMU's qemu-xhci: 0x40 bytes of capability registers, 64 slots, 16 interrupters and 8 ports
 // (4 USB 2 and 4 USB 3, the defaults), runtime at 0x1000, doorbells at 0x2000. Port 1's status
@@ -28,11 +44,11 @@ assert_eq!(caps.port_status_and_control(port_1), Some(0x440));
 assert_eq!(caps.doorbell(0), Some(0x2000));
 
 // A four-entry command ring: three usable slots, then a link TRB back to the first.
-let mut ring = ProducerRing::new(0x1000, 4);
+let mut ring = ProducerRing::new(VirtualDeviceAddress::new(0x1000), 4);
 let a = ring.try_enqueue(TransferRequestBlock::enable_slot()).unwrap();
 assert_eq!((a.index, a.transfer_request_block.is_cycle(), a.link), (0, true, None));
 // When the Command Completion Event names that TRB, report it, which frees its entry.
-ring.complete(0x1000).unwrap();
+ring.complete(VirtualDeviceAddress::new(0x1000)).unwrap();
 ```
 
 The caller writes each placed TRB (and the link, when `link` is `Some`) to DMA memory at
@@ -140,7 +156,7 @@ To consume an event:
 2. When `event_ring.is_ready` says no, stop. Otherwise issue a read barrier, then read dwords 0 to
    2, and decode the four with `Event::decode`.
 3. Call `event_ring.advance()`, and after the events of this pass, write
-   `event_ring.dequeue_pointer() | registers::EVENT_RING_DEQUEUE_POINTER_BUSY` to the
+   `event_ring.dequeue_pointer().get() | registers::EVENT_RING_DEQUEUE_POINTER_BUSY` to the
    interrupter's `ERDP` register (xHCI 1.2 section 4.9.4). The busy bit clears Event Handler Busy,
    and without it the interrupter raises no further interrupt (section 4.17.2).
 

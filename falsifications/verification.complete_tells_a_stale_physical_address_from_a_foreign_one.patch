@@ -7,13 +7,13 @@ holds no TRB the caller placed.
 Expected to fail: the harness's check that a refusal as stale, or an accepted report, names an
 entry of the ring.
 
-Region: 1 src/ring.rs ProducerRing::complete sha256:877209d43875569b71b1f1d096ae065c064f6ba6cdf9d2b35e110d2fccae6c80
+Region: 1 src/ring.rs ProducerRing::complete sha256:61a1fe821920de6471c07855c774e2027903cb0b457fc0e8b9cc5e8c825ea463
 
 diff --git a/src/ring.rs b/src/ring.rs
 --- a/src/ring.rs
 +++ b/src/ring.rs
-@@ -226,7 +226,7 @@
-         let Some(offset) = transfer_request_block_physical_address.checked_sub(self.base) else {
+@@ -233,7 +233,7 @@
+         else {
              return Err(CompleteError::Foreign);
          };
 -        if offset % 16 != 0 || offset / 16 >= u64::from(usable) {

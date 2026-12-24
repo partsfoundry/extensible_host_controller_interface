@@ -3,6 +3,7 @@
 //! Reach for them to know where the next TRB goes, when to write a link, and which event is next.
 
 use super::*;
+use memory_address_kinds::VirtualDeviceAddress;
 
 /// **A ring the caller produces into**: the command ring and every transfer ring. Its last entry is
 /// always a link TRB back to the first.
@@ -16,33 +17,34 @@ use super::*;
 ///
 /// ```
 /// use extensible_host_controller_interface::{CompleteError, ProducerRing, TransferRequestBlock};
+/// use memory_address_kinds::VirtualDeviceAddress;
 ///
-/// let mut ring = ProducerRing::new(0x1000, 4);
+/// let mut ring = ProducerRing::new(VirtualDeviceAddress::new(0x1000), 4);
 /// assert_eq!(ring.capacity(), 2);
 /// let a = ring.try_enqueue(TransferRequestBlock::enable_slot()).unwrap();
 /// assert_eq!((a.index, a.transfer_request_block.is_cycle(), a.link), (0, true, None));
 /// ring.try_enqueue(TransferRequestBlock::enable_slot()).unwrap();
 /// assert_eq!(ring.try_enqueue(TransferRequestBlock::enable_slot()), None); // two outstanding
 ///
-/// assert_eq!(ring.complete(0x1000), Ok(())); // the event for the first TRB frees its entry
-/// assert_eq!(ring.complete(0x1000), Err(CompleteError::Stale)); // reported once already
-/// assert_eq!(ring.complete(0x8000), Err(CompleteError::Foreign)); // not an entry of this ring
+/// assert_eq!(ring.complete(VirtualDeviceAddress::new(0x1000)), Ok(())); // the event for the first TRB frees its entry
+/// assert_eq!(ring.complete(VirtualDeviceAddress::new(0x1000)), Err(CompleteError::Stale)); // reported once already
+/// assert_eq!(ring.complete(VirtualDeviceAddress::new(0x8000)), Err(CompleteError::Foreign)); // not an entry of this ring
 /// let c = ring.try_enqueue(TransferRequestBlock::enable_slot()).unwrap();
 /// assert_eq!(c.index, 2);
 /// let (at, link) = c.link.unwrap(); // the third TRB fills the lap, so the link is written too
 /// assert_eq!(at, 3);
 /// assert!(link.is_cycle()); // stamped with the lap it ends, so the controller follows it
 ///
-/// ring.complete(0x1010).unwrap();
+/// ring.complete(VirtualDeviceAddress::new(0x1010)).unwrap();
 /// let d = ring.try_enqueue(TransferRequestBlock::enable_slot()).unwrap();
 /// assert_eq!((d.index, d.transfer_request_block.is_cycle()), (0, false)); // second lap, cycle flipped
-/// assert_eq!(ring.entry_physical_address(d.index), 0x1000);
+/// assert_eq!(ring.entry_physical_address(d.index), VirtualDeviceAddress::new(0x1000));
 /// ```
 ///
 /// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ProducerRing {
-    pub(crate) base: u64,
+    pub(crate) base: VirtualDeviceAddress,
     pub(crate) entries: u16,
     pub(crate) enqueue: u16,
     pub(crate) cycle: bool,
@@ -104,7 +106,7 @@ impl ProducerRing {
     /// goes to [`try_new`](Self::try_new), which refuses instead.
     ///
     /// Name: ratified 2026-12-17 (UTC).
-    pub const fn new(base_physical_address: u64, entries: u16) -> ProducerRing {
+    pub const fn new(base_physical_address: VirtualDeviceAddress, entries: u16) -> ProducerRing {
         match Self::try_new(base_physical_address, entries) {
             Ok(ring) => ring,
             Err(_) => panic!("a producer ring holds 3 to 4096 entries"),
@@ -121,15 +123,16 @@ impl ProducerRing {
     ///
     /// ```
     /// use extensible_host_controller_interface::{NewRingError, ProducerRing};
+    /// use memory_address_kinds::VirtualDeviceAddress;
     ///
-    /// assert_eq!(ProducerRing::try_new(0x1000, 4).unwrap().capacity(), 2);
-    /// let refused = ProducerRing::try_new(0x1000, 2).unwrap_err();
+    /// assert_eq!(ProducerRing::try_new(VirtualDeviceAddress::new(0x1000), 4).unwrap().capacity(), 2);
+    /// let refused = ProducerRing::try_new(VirtualDeviceAddress::new(0x1000), 2).unwrap_err();
     /// assert!(matches!(refused, NewRingError::EntriesOutOfRange { entries: 2, .. }));
     /// ```
     ///
     /// Name: ratified 2026-12-17 (UTC).
     pub const fn try_new(
-        base_physical_address: u64,
+        base_physical_address: VirtualDeviceAddress,
         entries: u16,
     ) -> Result<ProducerRing, NewRingError> {
         if entries < Self::MINIMUM_SEGMENT_ENTRIES || entries > Self::MAXIMUM_SEGMENT_ENTRIES {
@@ -161,16 +164,17 @@ impl ProducerRing {
     /// The physical address of entry `index`.
     ///
     /// Name: ratified 2026-12-17 (UTC).
-    pub const fn entry_physical_address(&self, index: u16) -> u64 {
-        self.base + index as u64 * 16
+    pub const fn entry_physical_address(&self, index: u16) -> VirtualDeviceAddress {
+        VirtualDeviceAddress::new(self.base.get() + index as u64 * 16)
     }
 
     /// The physical address and cycle of the next TRB to be written: what a Transfer Ring (TR) Dequeue Pointer or
-    /// `CRCR` is set to (the cycle in bit 0, as both registers take it).
+    /// `CRCR` is set to (the cycle in bit 0, as both registers take it). It is a `u64` because it carries
+    /// that cycle bit.
     ///
     /// Name: ratified 2026-12-17 (UTC).
     pub const fn dequeue_pointer(&self) -> u64 {
-        self.entry_physical_address(self.enqueue) | self.cycle as u64
+        self.entry_physical_address(self.enqueue).get() | self.cycle as u64
     }
 
     /// **How many TRBs are outstanding**: placed, and not yet reported through
@@ -220,10 +224,13 @@ impl ProducerRing {
     /// Name: ratified 2026-12-17 (UTC).
     pub fn complete(
         &mut self,
-        transfer_request_block_physical_address: u64,
+        transfer_request_block_physical_address: VirtualDeviceAddress,
     ) -> Result<(), CompleteError> {
         let usable = self.entries - 1;
-        let Some(offset) = transfer_request_block_physical_address.checked_sub(self.base) else {
+        let Some(offset) = transfer_request_block_physical_address
+            .get()
+            .checked_sub(self.base.get())
+        else {
             return Err(CompleteError::Foreign);
         };
         if offset % 16 != 0 || offset / 16 >= u64::from(usable) {
@@ -268,8 +275,9 @@ impl ProducerRing {
 ///
 /// ```
 /// use extensible_host_controller_interface::{EventRing, TransferRequestBlock};
+/// use memory_address_kinds::VirtualDeviceAddress;
 ///
-/// let mut events = EventRing::new(0x3000, 16);
+/// let mut events = EventRing::new(VirtualDeviceAddress::new(0x3000), 16);
 /// // A zeroed entry has cycle 0, so it is not yet an event.
 /// assert!(!events.is_ready(&TransferRequestBlock::from_double_words([0; 4])));
 /// // The controller writes a Port Status Change Event (type 34) for port 1 with cycle 1.
@@ -277,7 +285,7 @@ impl ProducerRing {
 /// assert!(events.is_ready(&written));
 /// // Handle it, then advance and write the dequeue pointer to ERDP.
 /// events.advance();
-/// assert_eq!(events.dequeue_pointer(), 0x3010);
+/// assert_eq!(events.dequeue_pointer(), VirtualDeviceAddress::new(0x3010));
 /// // The one segment table entry the ERSTBA register points at.
 /// assert_eq!(events.segment_table_entry(), [0x3000, 0, 16, 0]);
 /// ```
@@ -285,7 +293,7 @@ impl ProducerRing {
 /// Name: ratified 2026-12-17 (UTC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct EventRing {
-    pub(crate) base: u64,
+    pub(crate) base: VirtualDeviceAddress,
     pub(crate) entries: u16,
     pub(crate) dequeue: u16,
     pub(crate) cycle: bool,
@@ -317,7 +325,7 @@ impl EventRing {
     /// size from configuration goes to [`try_new`](Self::try_new), which refuses instead.
     ///
     /// Name: ratified 2026-12-17 (UTC).
-    pub const fn new(base_physical_address: u64, entries: u16) -> EventRing {
+    pub const fn new(base_physical_address: VirtualDeviceAddress, entries: u16) -> EventRing {
         match Self::try_new(base_physical_address, entries) {
             Ok(ring) => ring,
             Err(_) => panic!("an event ring segment holds 16 to 4096 entries"),
@@ -335,15 +343,16 @@ impl EventRing {
     ///
     /// ```
     /// use extensible_host_controller_interface::{EventRing, NewRingError};
+    /// use memory_address_kinds::VirtualDeviceAddress;
     ///
-    /// assert_eq!(EventRing::try_new(0x3000, 16).unwrap().dequeue_pointer(), 0x3000);
-    /// let refused = EventRing::try_new(0x3000, 8).unwrap_err();
+    /// assert_eq!(EventRing::try_new(VirtualDeviceAddress::new(0x3000), 16).unwrap().dequeue_pointer(), VirtualDeviceAddress::new(0x3000));
+    /// let refused = EventRing::try_new(VirtualDeviceAddress::new(0x3000), 8).unwrap_err();
     /// assert_eq!(refused.to_string(), "8 entries is outside the ring's range of 16 to 4096");
     /// ```
     ///
     /// Name: ratified 2026-12-17 (UTC).
     pub const fn try_new(
-        base_physical_address: u64,
+        base_physical_address: VirtualDeviceAddress,
         entries: u16,
     ) -> Result<EventRing, NewRingError> {
         if entries < Self::MINIMUM_SEGMENT_ENTRIES || entries > Self::MAXIMUM_SEGMENT_ENTRIES {
@@ -397,13 +406,13 @@ impl EventRing {
 
     /// The physical address to write to `ERDP`: where the next event will be. Write it with
     /// [`EVENT_RING_DEQUEUE_POINTER_BUSY`](crate::registers::EVENT_RING_DEQUEUE_POINTER_BUSY) set,
-    /// `dequeue_pointer() | EVENT_RING_DEQUEUE_POINTER_BUSY`: the bit is write-one-to-clear, and a
+    /// `dequeue_pointer().get() | EVENT_RING_DEQUEUE_POINTER_BUSY`: the bit is write-one-to-clear, and a
     /// write without it leaves Event Handler Busy set, so the interrupter raises no further
     /// interrupt (xHCI 1.2 section 5.5.2.3.3 and section 4.17.2).
     ///
     /// Name: ratified 2026-12-17 (UTC).
-    pub const fn dequeue_pointer(&self) -> u64 {
-        self.base + self.dequeue as u64 * 16
+    pub const fn dequeue_pointer(&self) -> VirtualDeviceAddress {
+        VirtualDeviceAddress::new(self.base.get() + self.dequeue as u64 * 16)
     }
 
     /// The one event ring segment table entry describing this ring.
@@ -411,8 +420,8 @@ impl EventRing {
     /// Name: ratified 2026-12-17 (UTC).
     pub const fn segment_table_entry(&self) -> [u32; 4] {
         [
-            self.base as u32,
-            (self.base >> 32) as u32,
+            self.base.get() as u32,
+            (self.base.get() >> 32) as u32,
             self.entries as u32,
             0,
         ]

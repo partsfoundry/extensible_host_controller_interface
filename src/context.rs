@@ -573,6 +573,8 @@ pub const fn slot_device_number(context: &[u32; 8]) -> u8 {
 /// assert_eq!([endpoint[2], endpoint[3]], [0x7001, 0]);
 /// ```
 ///
+/// `dequeue_pointer` is a `u64` because bit 0 of it holds the cycle bit.
+///
 /// Name: ratified 2026-12-17 (UTC).
 #[must_use]
 pub const fn endpoint(
@@ -616,6 +618,8 @@ pub(crate) const ENDPOINT_CONTEXT_FIELDS_DO_NOT_OVERLAP: () = assert!(
 /// Endpoint 0's context with a new packet size, everything else as [`endpoint`] built it for
 /// `dequeue_pointer`: what Evaluate Context takes once the device's descriptor has said its
 /// size.
+///
+/// `dequeue_pointer` is a `u64` because bit 0 of it holds the cycle bit.
 ///
 /// Name: ratified 2026-12-17 (UTC).
 #[must_use]
