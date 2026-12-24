@@ -851,7 +851,10 @@ fn try_enqueue_refuses_at_capacity_until_a_completion_frees_an_entry() {
         .unwrap();
     assert_eq!((a.index, b.index), (0, 1));
     assert_eq!(ring.try_enqueue(TransferRequestBlock::enable_slot()), None);
-    assert_eq!(ring.complete(ring.entry_physical_address(a.index)), Ok(()));
+    assert_eq!(
+        ring.complete(ring.entry_direct_memory_access_bus_address(a.index)),
+        Ok(())
+    );
     let c = ring
         .try_enqueue(TransferRequestBlock::enable_slot())
         .unwrap();
@@ -859,7 +862,10 @@ fn try_enqueue_refuses_at_capacity_until_a_completion_frees_an_entry() {
     assert!(c.link.is_some());
     assert_eq!(ring.try_enqueue(TransferRequestBlock::enable_slot()), None);
     // One event for the newest TRB frees both before it.
-    assert_eq!(ring.complete(ring.entry_physical_address(c.index)), Ok(()));
+    assert_eq!(
+        ring.complete(ring.entry_direct_memory_access_bus_address(c.index)),
+        Ok(())
+    );
     let d = ring
         .try_enqueue(TransferRequestBlock::enable_slot())
         .unwrap();
@@ -912,10 +918,13 @@ fn complete_refuses_a_stale_physical_address() {
         ring.try_enqueue(TransferRequestBlock::enable_slot())
             .is_some()
     );
-    assert_eq!(ring.complete(ring.entry_physical_address(a.index)), Ok(()));
+    assert_eq!(
+        ring.complete(ring.entry_direct_memory_access_bus_address(a.index)),
+        Ok(())
+    );
     let before = ring;
     assert_eq!(
-        ring.complete(ring.entry_physical_address(a.index)),
+        ring.complete(ring.entry_direct_memory_access_bus_address(a.index)),
         Err(CompleteError::Stale)
     );
     assert_eq!(ring, before);

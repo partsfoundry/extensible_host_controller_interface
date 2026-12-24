@@ -32,7 +32,7 @@
 //! let placement = ring.try_enqueue(TransferRequestBlock::enable_slot()).unwrap();
 //! assert_eq!((placement.index, placement.link), (0, None));
 //! // Write the TRB to entry 0 through your own mapping, then ring doorbell 0.
-//! assert_eq!(ring.entry_physical_address(placement.index), VirtualDeviceAddress::new(0x1000));
+//! assert_eq!(ring.entry_direct_memory_access_bus_address(placement.index), VirtualDeviceAddress::new(0x1000));
 //! // When the Command Completion Event names that TRB, report it.
 //! ring.complete(VirtualDeviceAddress::new(0x1000)).unwrap();
 //! ```

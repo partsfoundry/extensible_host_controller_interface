@@ -53,11 +53,12 @@ pub(crate) const TRANSFER_CONTROL_FIELDS_DO_NOT_OVERLAP: () = assert!(
 #[allow(dead_code)]
 pub(crate) const CYCLE_BIT_AND_CLEARED_WORD_DO_NOT_OVERLAP: () = assert!(((!1u32) & 1) == 0);
 
-/// **Whether `len` bytes at device address `buffer_physical_address` (the address the controller
-/// sees) can be one transfer TRB's data**: true when they do not cross a 64 KiB boundary. A data
-/// buffer that a Transfer TRB references shall not span one (xHCI 1.2 section 6.4.1, the note on 64
-/// KiB boundaries); software chains several TRBs for a buffer that does. A buffer that ends exactly
-/// at a boundary fits, and so does an empty one, so a whole 64 KiB at an aligned address fits.
+/// **Whether `len` bytes at device address `buffer_direct_memory_access_bus_address` (the address
+/// the controller sees) can be one transfer TRB's data**: true when they do not cross a 64 KiB
+/// boundary. A data buffer that a Transfer TRB references shall not span one (xHCI 1.2 section
+/// 6.4.1, the note on 64 KiB boundaries); software chains several TRBs for a buffer that does. A
+/// buffer that ends exactly at a boundary fits, and so does an empty one, so a whole 64 KiB at an
+/// aligned address fits.
 ///
 /// ```
 /// use extensible_host_controller_interface::{TransferByteCount, fits_one_transfer_request_block};
@@ -70,10 +71,10 @@ pub(crate) const CYCLE_BIT_AND_CLEARED_WORD_DO_NOT_OVERLAP: () = assert!(((!1u32
 ///
 /// Name: ratified 2026-12-17 (UTC).
 pub const fn fits_one_transfer_request_block(
-    buffer_physical_address: VirtualDeviceAddress,
+    buffer_direct_memory_access_bus_address: VirtualDeviceAddress,
     len: TransferByteCount,
 ) -> bool {
-    (buffer_physical_address.get() & 0xffff) + len.get() as u64 <= 0x1_0000
+    (buffer_direct_memory_access_bus_address.get() & 0xffff) + len.get() as u64 <= 0x1_0000
 }
 
 /// **A control transfer's shape**: the Transfer Type field of its Setup Stage TRB (xHCI 1.2
@@ -231,14 +232,16 @@ impl TransferRequestBlock {
         TransferRequestBlock([parameter as u32, (parameter >> 32) as u32, rest[0], rest[1]])
     }
 
-    /// A link TRB back to `target_physical_address` with Toggle Cycle set, which is what flips the
-    /// consumer's cycle as it follows the link.
+    /// A link TRB back to `target_direct_memory_access_bus_address` with Toggle Cycle set, which is
+    /// what flips the consumer's cycle as it follows the link.
     ///
     /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
-    pub const fn link(target_physical_address: VirtualDeviceAddress) -> TransferRequestBlock {
+    pub const fn link(
+        target_direct_memory_access_bus_address: VirtualDeviceAddress,
+    ) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
-            target_physical_address.get(),
+            target_direct_memory_access_bus_address.get(),
             [0, control(transfer_request_block_type::LINK) | 1 << 1],
         )
     }
@@ -265,17 +268,18 @@ impl TransferRequestBlock {
     }
 
     /// (`address_device`, xHCI 1.2 specification section 4.6.5) Address Device: take the input
-    /// context at `input_context_physical_address` for `slot`, and send the device its address.
+    /// context at `input_context_direct_memory_access_bus_address` for `slot`, and send the device
+    /// its address.
     ///
     /// Name: ratified 2026-12-17 (UTC).
     #[doc(alias = "Address Device command")]
     #[must_use]
     pub const fn address_device(
-        input_context_physical_address: VirtualDeviceAddress,
+        input_context_direct_memory_access_bus_address: VirtualDeviceAddress,
         slot: SlotId,
     ) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
-            input_context_physical_address.get(),
+            input_context_direct_memory_access_bus_address.get(),
             [
                 0,
                 control(transfer_request_block_type::DEVICE_ADDRESSING_COMMAND)
@@ -289,11 +293,11 @@ impl TransferRequestBlock {
     /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
     pub const fn configure_endpoint(
-        input_context_physical_address: VirtualDeviceAddress,
+        input_context_direct_memory_access_bus_address: VirtualDeviceAddress,
         slot: SlotId,
     ) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
-            input_context_physical_address.get(),
+            input_context_direct_memory_access_bus_address.get(),
             [
                 0,
                 control(transfer_request_block_type::CONFIGURE_ENDPOINT)
@@ -308,11 +312,11 @@ impl TransferRequestBlock {
     /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
     pub const fn evaluate_context(
-        input_context_physical_address: VirtualDeviceAddress,
+        input_context_direct_memory_access_bus_address: VirtualDeviceAddress,
         slot: SlotId,
     ) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
-            input_context_physical_address.get(),
+            input_context_direct_memory_access_bus_address.get(),
             [
                 0,
                 control(transfer_request_block_type::EVALUATE_CONTEXT) | (slot.get() as u32) << 24,
@@ -378,21 +382,21 @@ impl TransferRequestBlock {
         ])
     }
 
-    /// A control transfer's Data Stage: `len` bytes at `buffer_physical_address` (a device
-    /// address), flowing `direction`, which agrees with the Setup Stage's [`TransferType`]. The
-    /// bytes must not cross a 64 KiB boundary ([`fits_one_transfer_request_block`] says whether
+    /// A control transfer's Data Stage: `len` bytes at `buffer_direct_memory_access_bus_address` (a
+    /// device address), flowing `direction`, which agrees with the Setup Stage's [`TransferType`].
+    /// The bytes must not cross a 64 KiB boundary ([`fits_one_transfer_request_block`] says whether
     /// they do); this builder does not check. `len` is at most 65,536, which [`TransferByteCount`]
     /// holds to.
     ///
     /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
     pub const fn data(
-        buffer_physical_address: VirtualDeviceAddress,
+        buffer_direct_memory_access_bus_address: VirtualDeviceAddress,
         len: TransferByteCount,
         direction: Direction,
     ) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
-            buffer_physical_address.get(),
+            buffer_direct_memory_access_bus_address.get(),
             [
                 len.get(),
                 control(transfer_request_block_type::DATA)
@@ -435,19 +439,20 @@ impl TransferRequestBlock {
         ])
     }
 
-    /// A Normal TRB: `len` bytes at `buffer_physical_address` (a device address), with an event on
-    /// completion or a short packet. What an interrupt `IN` endpoint's ring holds. The bytes must
-    /// not cross a 64 KiB boundary ([`fits_one_transfer_request_block`] says whether they do); this
-    /// builder does not check. `len` is at most 65,536, which [`TransferByteCount`] holds to.
+    /// A Normal TRB: `len` bytes at `buffer_direct_memory_access_bus_address` (a device address),
+    /// with an event on completion or a short packet. What an interrupt `IN` endpoint's ring holds.
+    /// The bytes must not cross a 64 KiB boundary ([`fits_one_transfer_request_block`] says whether
+    /// they do); this builder does not check. `len` is at most 65,536, which [`TransferByteCount`]
+    /// holds to.
     ///
     /// Name: ratified 2026-12-17 (UTC).
     #[must_use]
     pub const fn normal(
-        buffer_physical_address: VirtualDeviceAddress,
+        buffer_direct_memory_access_bus_address: VirtualDeviceAddress,
         len: TransferByteCount,
     ) -> TransferRequestBlock {
         TransferRequestBlock::pointer(
-            buffer_physical_address.get(),
+            buffer_direct_memory_access_bus_address.get(),
             [
                 len.get(),
                 control(transfer_request_block_type::NORMAL)

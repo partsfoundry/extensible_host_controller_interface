@@ -52,8 +52,9 @@ ring.complete(VirtualDeviceAddress::new(0x1000)).unwrap();
 ```
 
 The caller writes each placed TRB (and the link, when `link` is `Some`) to entry `index` through
-its own mapping of the ring, then rings the doorbell. `ring.entry_physical_address(index)` is where
-the controller sees that entry, not an address for the caller to write through.
+its own mapping of the ring, then rings the doorbell.
+`ring.entry_direct_memory_access_bus_address(index)` is where the controller sees that entry, not
+an address for the caller to write through.
 
 `examples/fake_controller.rs` runs a whole control transfer against a controller simulated in
 memory: the driver places it with `try_enqueue`, and the fake consumes the transfer ring and
@@ -123,8 +124,9 @@ Eighteen [Kani](https://github.com/model-checking/kani) harnesses, in `src/verif
 - `a_producer_and_a_consumer_agree_across_the_wrap`: a modeled controller follows the cycle bits
   and the link of a ring of 3 to 5 entries, through any ten steps within the ring's capacity. It
   sees a TRB exactly when one is outstanding, in the order the producer placed them.
-- `complete_tells_a_stale_physical_address_from_a_foreign_one`: from every reachable state of every ring
-  size, `ProducerRing::complete` refuses an address as foreign exactly when it is no TRB entry of
+- `complete_tells_a_stale_direct_memory_access_bus_address_from_a_foreign_one`: from every
+  reachable state of every ring size, `ProducerRing::complete` refuses an address as foreign
+  exactly when it is no TRB entry of
   the ring, and as stale exactly when it is an entry with no outstanding TRB. A refusal changes
   nothing, and an accepted report leaves outstanding only the TRBs after the one it names.
 

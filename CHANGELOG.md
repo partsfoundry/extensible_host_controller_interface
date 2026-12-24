@@ -3,6 +3,24 @@
 Dates are UTC. One line per release, what changed and why, so a reader of the diff has the
 sentence beside it.
 
+## 0.1.0-pre.10
+
+- **Breaking:** the names that call the address a device sees a physical one take the term of the
+  2026-12-24 18:03 UTC name ruling at
+  [issue #80](https://github.com/partsfoundry/extensible_host_controller_interface/issues/80).
+  `ProducerRing::entry_physical_address` is now `entry_direct_memory_access_bus_address`. The
+  parameter names are `base_direct_memory_access_bus_address` for `new` and `try_new` on
+  `ProducerRing` and `EventRing`, `transfer_request_block_direct_memory_access_bus_address` for
+  `ProducerRing::complete`, `target_direct_memory_access_bus_address` for
+  `TransferRequestBlock::link`, `input_context_direct_memory_access_bus_address` for
+  `address_device`, `configure_endpoint` and `evaluate_context`, and
+  `buffer_direct_memory_access_bus_address` for `data`, `normal` and
+  `fits_one_transfer_request_block`.
+  `registers::DEVICE_CONTEXT_BASE_PHYSICAL_ADDRESS_ARRAY_POINTER_REGISTER` is now
+  `registers::DEVICE_CONTEXT_BASE_ADDRESS_ARRAY_POINTER_REGISTER`, and
+  `registers::EVENT_RING_SEGMENT_TABLE_BASE_PHYSICAL_ADDRESS_REGISTER` is now
+  `registers::EVENT_RING_SEGMENT_TABLE_BASE_ADDRESS_REGISTER`. No value changes.
+
 ## 0.1.0-pre.9
 
 Every name below that is new is provisional until the first release, except the public names the 2026-12-17 (UTC) name ruling ratifies.
