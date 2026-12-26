@@ -20,6 +20,9 @@ sentence beside it.
   `registers::DEVICE_CONTEXT_BASE_ADDRESS_ARRAY_POINTER_REGISTER`, and
   `registers::EVENT_RING_SEGMENT_TABLE_BASE_PHYSICAL_ADDRESS_REGISTER` is now
   `registers::EVENT_RING_SEGMENT_TABLE_BASE_ADDRESS_REGISTER`. No value changes.
+- **Breaking:** `memory_address_kinds` is pinned by its release tag `v0.1.0-pre.1` in place of a
+  commit. A caller that pins it by `rev` must name the same `tag`, because Cargo reads the two as
+  different sources and the `VirtualDeviceAddress` types do not match.
 
 ## 0.1.0-pre.9
 

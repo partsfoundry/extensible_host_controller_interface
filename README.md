@@ -17,17 +17,17 @@ suits a model checker. It does not touch hardware, allocate, or drive a controll
 The crate is not on crates.io. Depend on it by git, pinned to the commit of this repository's `main`
 whose README you are reading, and never to a branch. The example also imports
 `memory_address_kinds::VirtualDeviceAddress`, the type of every address the controller uses. That
-crate is not on crates.io and this crate does not re-export it, so add it at the revision this
+crate is not on crates.io and this crate does not re-export it, so add it at the release tag this
 crate's `Cargo.toml` pins:
 
 ```toml
 [dependencies]
 extensible_host_controller_interface = { git = "https://github.com/partsfoundry/extensible_host_controller_interface", rev = "<full commit hash>" }
-memory_address_kinds = { git = "https://github.com/partsfoundry/memory_address_kinds", rev = "708ac40ed8bbff77d27d8727938f4d90e5e0404d" }
+memory_address_kinds = { git = "https://github.com/partsfoundry/memory_address_kinds", tag = "v0.1.0-pre.1" }
 ```
 
-Two revisions of `memory_address_kinds` give two `VirtualDeviceAddress` types, and the example does
-not compile.
+Two tags of `memory_address_kinds`, or a tag and a `rev` of the same commit, give two
+`VirtualDeviceAddress` types, and the example does not compile.
 
 ```rust
 use extensible_host_controller_interface::{
