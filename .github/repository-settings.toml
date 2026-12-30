@@ -1,0 +1,2 @@
+profile = "unpublished-crate"
+topics = ["driver", "embedded", "usb", "usb-host", "xhci"]
