@@ -246,8 +246,11 @@ impl TransferRequestBlock {
     }
 
     /// The TRB's pointer field from a device address: dwords 0 and 1 hold the address's bare word.
-    const fn pointer_at(address: VirtualDeviceAddress, rest: [u32; 2]) -> TransferRequestBlock {
-        TransferRequestBlock::pointer(address.get(), rest)
+    const fn pointer_at(
+        direct_memory_access_bus_address: VirtualDeviceAddress,
+        rest: [u32; 2],
+    ) -> TransferRequestBlock {
+        TransferRequestBlock::pointer(direct_memory_access_bus_address.get(), rest)
     }
 
     /// A link TRB back to `target_direct_memory_access_bus_address` with Toggle Cycle set, which is

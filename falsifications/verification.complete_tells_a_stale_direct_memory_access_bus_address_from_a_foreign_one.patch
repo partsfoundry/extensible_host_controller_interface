@@ -10,7 +10,6 @@ entry of the ring.
 Region: 1 src/ring.rs ProducerRing::complete sha256:03cce1bc210b2269abd541d3d34f7f87214f867a702ff2c20d89bb73fa85366a
 
 diff --git a/src/ring.rs b/src/ring.rs
-index e9bda3c..ba25006 100644
 --- a/src/ring.rs
 +++ b/src/ring.rs
 @@ -255,7 +255,7 @@

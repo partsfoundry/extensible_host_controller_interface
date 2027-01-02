@@ -7,10 +7,9 @@ Expected to fail: the harness's check that the controller sees a TRB exactly whe
 Region: 1 src/transfer_request_block.rs TransferRequestBlock::link sha256:5b43010c968c0907b5793d35eda559a6b7adeb0bfb6e035c20f5652cda3cb4a1
 
 diff --git a/src/transfer_request_block.rs b/src/transfer_request_block.rs
-index d87418d..a3a5ccd 100644
 --- a/src/transfer_request_block.rs
 +++ b/src/transfer_request_block.rs
-@@ -260,7 +260,7 @@
+@@ -263,7 +263,7 @@
      ) -> TransferRequestBlock {
          TransferRequestBlock::pointer_at(
              target_direct_memory_access_bus_address,
