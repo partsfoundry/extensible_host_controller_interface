@@ -169,16 +169,25 @@ impl ProducerRing {
 
     /// The device address of entry `index`.
     ///
+    /// # Panics
+    /// When the address of entry `index` lies past the end of the address space.
+    ///
     /// Name: ratified 2026-12-24 (UTC).
     #[doc(alias = "bus address")]
     #[doc(alias = "dma_addr_t")]
     pub const fn entry_direct_memory_access_bus_address(&self, index: u16) -> VirtualDeviceAddress {
-        VirtualDeviceAddress::new(self.base.get() + index as u64 * 16)
+        match self.base.checked_add(index as u64 * 16) {
+            Some(address) => address,
+            None => panic!("a producer ring entry address stays in the address space"),
+        }
     }
 
     /// The device address and cycle of the next TRB to be written: what a Transfer Ring (TR)
     /// Dequeue Pointer or `CRCR` is set to (the cycle in bit 0, as both registers take it). It is a
     /// `u64` because it carries that cycle bit.
+    ///
+    /// # Panics
+    /// When the address of the next entry lies past the end of the address space.
     ///
     /// Name: ratified 2026-12-17 (UTC).
     pub const fn dequeue_pointer(&self) -> u64 {
@@ -238,12 +247,14 @@ impl ProducerRing {
         transfer_request_block_direct_memory_access_bus_address: VirtualDeviceAddress,
     ) -> Result<(), CompleteError> {
         let usable = self.entries - 1;
-        let Some(offset) = transfer_request_block_direct_memory_access_bus_address
-            .get()
-            .checked_sub(self.base.get())
-        else {
+        if transfer_request_block_direct_memory_access_bus_address < self.base {
             return Err(CompleteError::Foreign);
-        };
+        }
+        // `memory_address_kinds` v0.1.0-pre.1 has no address-difference method, so the byte
+        // offset from the base is the difference of the two bare words; the comparison above
+        // keeps it non-negative.
+        let offset =
+            transfer_request_block_direct_memory_access_bus_address.get() - self.base.get();
         if offset % 16 != 0 || offset / 16 >= u64::from(usable) {
             return Err(CompleteError::Foreign);
         }
@@ -425,21 +436,23 @@ impl EventRing {
     /// and a write without it leaves Event Handler Busy set, so the interrupter raises no further
     /// interrupt (xHCI 1.2 section 5.5.2.3.3 and section 4.17.2).
     ///
+    /// # Panics
+    /// When the next entry's address lies past the end of the address space.
+    ///
     /// Name: ratified 2026-12-17 (UTC).
     pub const fn dequeue_pointer(&self) -> VirtualDeviceAddress {
-        VirtualDeviceAddress::new(self.base.get() + self.dequeue as u64 * 16)
+        match self.base.checked_add(self.dequeue as u64 * 16) {
+            Some(address) => address,
+            None => panic!("an event ring entry address stays in the address space"),
+        }
     }
 
     /// The one event ring segment table entry describing this ring.
     ///
     /// Name: ratified 2026-12-17 (UTC).
     pub const fn segment_table_entry(&self) -> [u32; 4] {
-        [
-            self.base.get() as u32,
-            (self.base.get() >> 32) as u32,
-            self.entries as u32,
-            0,
-        ]
+        let base = self.base.get();
+        [base as u32, (base >> 32) as u32, self.entries as u32, 0]
     }
 }
 

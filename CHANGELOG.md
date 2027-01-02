@@ -3,6 +3,12 @@
 Dates are UTC. One line per release, what changed and why, so a reader of the diff has the
 sentence beside it.
 
+## Unreleased
+
+- `ProducerRing::entry_direct_memory_access_bus_address`, `ProducerRing::dequeue_pointer` and
+  `EventRing::dequeue_pointer` panic in every build when the address would pass the end of the
+  address space. A release build used to wrap the address.
+
 ## 0.1.0-pre.10
 
 - **Breaking:** the names that call the address a device sees a physical one take the term of the

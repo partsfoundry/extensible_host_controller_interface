@@ -74,7 +74,20 @@ pub const fn fits_one_transfer_request_block(
     buffer_direct_memory_access_bus_address: VirtualDeviceAddress,
     len: TransferByteCount,
 ) -> bool {
-    (buffer_direct_memory_access_bus_address.get() & 0xffff) + len.get() as u64 <= 0x1_0000
+    let Some(last_byte) =
+        buffer_direct_memory_access_bus_address.checked_add((len.get() as u64).saturating_sub(1))
+    else {
+        return false;
+    };
+    let first_block =
+        buffer_direct_memory_access_bus_address.checked_previous_multiple_of(0x1_0000);
+    let last_block = last_byte.checked_previous_multiple_of(0x1_0000);
+    // A `const fn` cannot call the derived `PartialEq`, so the two block bases are
+    // compared as their bare words; the addresses themselves stay in the type.
+    match (first_block, last_block) {
+        (Some(first), Some(last)) => first.get() == last.get(),
+        _ => false,
+    }
 }
 
 /// **A control transfer's shape**: the Transfer Type field of its Setup Stage TRB (xHCI 1.2
@@ -232,6 +245,14 @@ impl TransferRequestBlock {
         TransferRequestBlock([parameter as u32, (parameter >> 32) as u32, rest[0], rest[1]])
     }
 
+    /// The TRB's pointer field from a device address: dwords 0 and 1 hold the address's bare word.
+    const fn pointer_at(
+        direct_memory_access_bus_address: VirtualDeviceAddress,
+        rest: [u32; 2],
+    ) -> TransferRequestBlock {
+        TransferRequestBlock::pointer(direct_memory_access_bus_address.get(), rest)
+    }
+
     /// A link TRB back to `target_direct_memory_access_bus_address` with Toggle Cycle set, which is
     /// what flips the consumer's cycle as it follows the link.
     ///
@@ -240,8 +261,8 @@ impl TransferRequestBlock {
     pub const fn link(
         target_direct_memory_access_bus_address: VirtualDeviceAddress,
     ) -> TransferRequestBlock {
-        TransferRequestBlock::pointer(
-            target_direct_memory_access_bus_address.get(),
+        TransferRequestBlock::pointer_at(
+            target_direct_memory_access_bus_address,
             [0, control(transfer_request_block_type::LINK) | 1 << 1],
         )
     }
@@ -278,8 +299,8 @@ impl TransferRequestBlock {
         input_context_direct_memory_access_bus_address: VirtualDeviceAddress,
         slot: SlotId,
     ) -> TransferRequestBlock {
-        TransferRequestBlock::pointer(
-            input_context_direct_memory_access_bus_address.get(),
+        TransferRequestBlock::pointer_at(
+            input_context_direct_memory_access_bus_address,
             [
                 0,
                 control(transfer_request_block_type::DEVICE_ADDRESSING_COMMAND)
@@ -296,8 +317,8 @@ impl TransferRequestBlock {
         input_context_direct_memory_access_bus_address: VirtualDeviceAddress,
         slot: SlotId,
     ) -> TransferRequestBlock {
-        TransferRequestBlock::pointer(
-            input_context_direct_memory_access_bus_address.get(),
+        TransferRequestBlock::pointer_at(
+            input_context_direct_memory_access_bus_address,
             [
                 0,
                 control(transfer_request_block_type::CONFIGURE_ENDPOINT)
@@ -315,8 +336,8 @@ impl TransferRequestBlock {
         input_context_direct_memory_access_bus_address: VirtualDeviceAddress,
         slot: SlotId,
     ) -> TransferRequestBlock {
-        TransferRequestBlock::pointer(
-            input_context_direct_memory_access_bus_address.get(),
+        TransferRequestBlock::pointer_at(
+            input_context_direct_memory_access_bus_address,
             [
                 0,
                 control(transfer_request_block_type::EVALUATE_CONTEXT) | (slot.get() as u32) << 24,
@@ -395,8 +416,8 @@ impl TransferRequestBlock {
         len: TransferByteCount,
         direction: Direction,
     ) -> TransferRequestBlock {
-        TransferRequestBlock::pointer(
-            buffer_direct_memory_access_bus_address.get(),
+        TransferRequestBlock::pointer_at(
+            buffer_direct_memory_access_bus_address,
             [
                 len.get(),
                 control(transfer_request_block_type::DATA)
@@ -451,8 +472,8 @@ impl TransferRequestBlock {
         buffer_direct_memory_access_bus_address: VirtualDeviceAddress,
         len: TransferByteCount,
     ) -> TransferRequestBlock {
-        TransferRequestBlock::pointer(
-            buffer_direct_memory_access_bus_address.get(),
+        TransferRequestBlock::pointer_at(
+            buffer_direct_memory_access_bus_address,
             [
                 len.get(),
                 control(transfer_request_block_type::NORMAL)

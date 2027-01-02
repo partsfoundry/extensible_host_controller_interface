@@ -7,15 +7,15 @@ holds no TRB the caller placed.
 Expected to fail: the harness's check that a refusal as stale, or an accepted report, names an
 entry of the ring.
 
-Region: 1 src/ring.rs ProducerRing::complete sha256:61a1fe821920de6471c07855c774e2027903cb0b457fc0e8b9cc5e8c825ea463
+Region: 1 src/ring.rs ProducerRing::complete sha256:03cce1bc210b2269abd541d3d34f7f87214f867a702ff2c20d89bb73fa85366a
 
 diff --git a/src/ring.rs b/src/ring.rs
 --- a/src/ring.rs
 +++ b/src/ring.rs
-@@ -233,7 +233,7 @@
-         else {
-             return Err(CompleteError::Foreign);
-         };
+@@ -255,7 +255,7 @@
+         // keeps it non-negative.
+         let offset =
+             transfer_request_block_direct_memory_access_bus_address.get() - self.base.get();
 -        if offset % 16 != 0 || offset / 16 >= u64::from(usable) {
 +        if offset % 16 != 0 || offset / 16 > u64::from(usable) {
              return Err(CompleteError::Foreign);

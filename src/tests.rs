@@ -614,6 +614,25 @@ fn try_new_refuses_what_new_panics_on() {
     );
 }
 
+/// **A producer ring entry address past the end of the address space panics** rather than
+/// wrapping.
+#[test]
+#[should_panic(expected = "a producer ring entry address stays in the address space")]
+fn a_producer_ring_entry_past_the_address_space_panics() {
+    let ring = ProducerRing::new(virtual_device_address(u64::MAX), 4);
+    let _ = ring.entry_direct_memory_access_bus_address(1);
+}
+
+/// **An event ring dequeue address past the end of the address space panics** rather than
+/// wrapping.
+#[test]
+#[should_panic(expected = "an event ring entry address stays in the address space")]
+fn an_event_ring_entry_past_the_address_space_panics() {
+    let mut ring = EventRing::new(virtual_device_address(u64::MAX), 16);
+    ring.advance();
+    let _ = ring.dequeue_pointer();
+}
+
 /// **An event ring segment over 4096 entries is refused** (xHCI 1.2 Table 6-95).
 #[test]
 #[should_panic(expected = "an event ring segment holds 16 to 4096 entries")]
